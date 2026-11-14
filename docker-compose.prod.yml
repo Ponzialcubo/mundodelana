@@ -45,8 +45,8 @@ services:
       - uploads_data:/app/uploads
     # Kept here (not only "docker update") so every deploy keeps them.
     cpus: 1.5
-    mem_limit: 768m
-    memswap_limit: 768m
+    mem_limit: 512m
+    memswap_limit: 512m
     pids_limit: 256
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
