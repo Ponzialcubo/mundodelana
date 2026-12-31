@@ -240,9 +240,9 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
       const r = max * Math.cbrt(undone);
       b.group.visible = r > 0.03;
       b.setProgress(Math.max(0.001, r));
-      const x0 = (i === 0 ? 1 : -1) * Math.min(1.5, half * 0.9 - r - 0.03);
+      const x0 = (i === 0 ? 1 : -1) * Math.min(1.5, half * (i ? 0.78 : 0.88) - r);
       const x1 = i === 0 ? -0.24 : 0.68;
-      b.group.position.set(x0 + (x1 - x0) * gather, -1.18 + r, i === 0 ? 0.35 : 0.6);
+      b.group.position.set(x0 + (x1 - x0) * gather, (i ? -1.09 : -1.18) + r, i === 0 ? 0.35 : 0.6);
       b.group.rotation.set(wound * 0.7, 0.4 + i, -wound * (i ? -1 : 1));
     });
 

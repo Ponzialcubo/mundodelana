@@ -101,7 +101,7 @@ export function HomeHero({ phrases, text }: { phrases: string[]; text: string })
             <p className="min-h-[21px] px-14 text-center text-[13.5px] text-ink/80 md:px-0">
               {progress > 0.02 ? <><span ref={count} className="font-semibold tabular-nums">5.300</span> puntos. Baja y se desteje, sube y lo vuelvo a tejer.</> : "Toda esta lana para un solo globo."}
             </p>
-            <div className="px-14 md:px-0"><YarnPicker value={yarn} onChange={setHomeYarn} label="Color de la lana del globo" /></div>
+            <div className="px-10 md:px-0"><YarnPicker value={yarn} onChange={setHomeYarn} label="Color de la lana del globo" /></div>
           </div>
         </div>
       </div>
