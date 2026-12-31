@@ -95,7 +95,7 @@ export function HomeHero({ phrases, text }: { phrases: string[]; text: string })
             <TurnStrip target={globe} strip={strip} color={WORLD.main} label="Girar el globo de lana" />
             {/* Room on phones for the WhatsApp button */}
             <p className="min-h-[21px] px-14 text-center text-[13.5px] text-ink/80 md:px-0">
-              {progress > 0.02 ? <><span ref={count} className="font-semibold tabular-nums">5.300</span> puntos. Baja y se desteje, sube y lo vuelvo a tejer.</> : "Toda esta lana para un solo mundo."}
+              {progress > 0.02 ? <><span ref={count} className="font-semibold tabular-nums">11.587</span> puntos. Baja y se desteje, sube y lo vuelvo a tejer.</> : "Toda esta lana para un solo mundo."}
             </p>
           </div>
         </div>
