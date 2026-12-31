@@ -192,11 +192,11 @@ function PhrasesEditor({ initial, onSaved, saved }: { initial: string[]; onSaved
 
 /** Status of a prepared banner, in words. */
 function visibilityLabel(meta: ImageMeta) {
-  if (meta.hidden) return { text: "Oculto", tone: "#EFE7DE" };
+  if (meta.hidden) return { text: "Oculto", tone: "#F1E8EE" };
   const today = todayMadrid();
-  if (meta.startsOn && today < meta.startsOn) return { text: `Programado · desde el ${fmt(meta.startsOn)}`, tone: "#F6E7D3" };
-  if (meta.endsOn && today > meta.endsOn) return { text: `Terminado el ${fmt(meta.endsOn)}`, tone: "#EFE7DE" };
-  return { text: meta.endsOn ? `Visible hasta el ${fmt(meta.endsOn)}` : "Visible en la web", tone: "#E3EADB" };
+  if (meta.startsOn && today < meta.startsOn) return { text: `Programado · desde el ${fmt(meta.startsOn)}`, tone: "#FDEFD0" };
+  if (meta.endsOn && today > meta.endsOn) return { text: `Terminado el ${fmt(meta.endsOn)}`, tone: "#F1E8EE" };
+  return { text: meta.endsOn ? `Visible hasta el ${fmt(meta.endsOn)}` : "Visible en la web", tone: "#DDF0E4" };
 }
 
 const fmt = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString("es-ES", { day: "numeric", month: "long" });

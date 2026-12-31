@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/public/ProductCard";
 import { Pagination } from "@/components/public/Pagination";
 import { SearchLauncher } from "@/components/public/SearchLauncher";
+import { PageBanner } from "@/components/public/PageBanner";
 import { FooterWithSettings } from "@/components/public/FooterWithSettings";
 
 const PAGE_SIZE = 24;
@@ -31,16 +32,11 @@ export default async function TodoPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <section className="flex flex-col gap-4 px-5 pb-5 pt-7 md:px-14 md:pt-12">
-        <Link href="/catalogo" className="text-[13.5px] text-ink/60">‹ Categorías</Link>
-        <div className="flex items-end justify-between gap-3">
-          <h1 className="font-serif text-[30px] font-normal leading-tight md:text-[42px]">Todas las piezas</h1>
-          <span className="pb-1.5 text-[13px] text-ink/60">{total} piezas</span>
-        </div>
+      <PageBanner title="Todas las piezas" text={`${total} piezas tejidas a mano, de las más nuevas a las de siempre.`} piece="ovillo" main="#C79BEB" tint="#EFE3FB" spin back={{ href: "/catalogo", label: "Categorías" }}>
         <SearchLauncher />
-      </section>
+      </PageBanner>
 
-      <section className="px-5 pb-12 md:px-14">
+      <section className="mx-auto w-full max-w-[1240px] px-5 pb-12 pt-6 md:px-8 md:pt-8">
         <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-8 xl:grid-cols-4">
           {products.map((p, i) => (
             <ProductCard

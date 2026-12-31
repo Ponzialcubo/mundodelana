@@ -98,7 +98,7 @@ export function FocalPointEditor({
             <button type="button" onClick={() => setPoint({ x: 0.5, y: 0.5 })} className="flex-1 rounded-full bg-white/15 px-4 py-3 text-sm font-medium">
               Centrar
             </button>
-            <button type="button" onClick={done} className="flex-1 rounded-full bg-pink px-4 py-3 text-sm font-medium text-admin-ink">
+            <button type="button" onClick={done} className="flex-1 rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-3 text-sm font-medium">
               Listo
             </button>
           </div>

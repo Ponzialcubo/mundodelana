@@ -184,7 +184,7 @@ export function PostComposer({
       </div>
 
       {post.status === "PUBLICADA" && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-[#E3EADB] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-2xl bg-[#DDF0E4] p-4 sm:flex-row sm:items-center sm:justify-between">
           <span className="text-sm">
             ✓ Publicada en Instagram{post.publishedAt ? ` el ${when(post.publishedAt)}` : ""}. Instagram no deja cambiar las fotos de una
             publicación ya hecha; el texto se puede editar desde la app.
@@ -202,7 +202,7 @@ export function PostComposer({
         </div>
       )}
       {post.status === "PROGRAMADA" && post.scheduledFor && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-[#F6E7D3] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-2xl bg-[#FDEFD0] p-4 sm:flex-row sm:items-center sm:justify-between">
           <span className="text-sm">⏰ Programada para el {when(post.scheduledFor)}. Se publicará sola; puedes seguir editándola hasta entonces.</span>
           <button type="button" onClick={() => schedule(null)} disabled={busy !== null} className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-medium">
             Cancelar programación
@@ -290,7 +290,7 @@ export function PostComposer({
           <section className={CARD}>
             <span className="font-serif text-lg">2. Texto y hashtags</span>
             {!locked && product && (
-              <div className="flex flex-col gap-3 rounded-xl bg-[#FBF3E4] p-4">
+              <div className="flex flex-col gap-3 rounded-xl bg-[#FDF3DC] p-4">
                 <span className="text-[13px] font-medium">✨ Que la IA lo escriba (con los datos de la ficha)</span>
                 <div className="flex flex-wrap gap-2">
                   {ANGLES.map((a) => (
@@ -364,7 +364,7 @@ export function PostComposer({
                 <div className="flex flex-col gap-2 rounded-xl border border-admin-ink/10 p-4">
                   <span className="text-sm font-medium">Ahora</span>
                   <span className="text-xs text-admin-ink-soft">Sale en tu Instagram en menos de un minuto.</span>
-                  <button type="button" onClick={publish} disabled={busy !== null || media.length === 0} className="mt-auto rounded-full bg-pink px-5 py-3 text-sm font-medium disabled:opacity-50">
+                  <button type="button" onClick={publish} disabled={busy !== null || media.length === 0} className="mt-auto rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-5 py-3 text-sm font-medium disabled:opacity-50">
                     {busy === "publish" ? "Publicando… no cierres la página" : "Publicar en Instagram"}
                   </button>
                 </div>

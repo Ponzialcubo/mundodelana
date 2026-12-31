@@ -90,7 +90,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             {!index && <span className="shimmer h-10 w-full rounded-full" />}
             {index && index.campaigns.length > 0 && (
               <div className="flex flex-col gap-2">
-                <span className="text-[11.5px] uppercase tracking-[.14em] text-ink-soft">Ahora</span>
+                <span className="text-[13.5px] font-medium text-ink-soft">Ahora</span>
                 <div className="flex flex-wrap gap-2">
                   {index.campaigns.map((c) => (
                     <Link key={c.slug} href={`/fechas/${c.slug}`} onClick={onClose} className={`${chip} border-pink bg-pink/30`}>
@@ -102,7 +102,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             )}
             {index && (
               <div className="flex flex-col gap-2">
-                <span className="text-[11.5px] uppercase tracking-[.14em] text-ink-soft">Categorías</span>
+                <span className="text-[13.5px] font-medium text-ink-soft">Categorías</span>
                 <div className="flex flex-wrap gap-2">
                   {index.categories.map((c) => (
                     <Link key={c.slug} href={`/categoria/${c.slug}`} onClick={onClose} className={chip}>
@@ -114,7 +114,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             )}
             {index && index.brands.length > 0 && (
               <div className="flex flex-col gap-2">
-                <span className="text-[11.5px] uppercase tracking-[.14em] text-ink-soft">Personajes y colecciones</span>
+                <span className="text-[13.5px] font-medium text-ink-soft">Personajes y colecciones</span>
                 <div className="flex flex-wrap gap-2">
                   {index.brands.map((b) => (
                     <Link key={b.slug} href={`/marca/${b.slug}`} onClick={onClose} className={chip}>

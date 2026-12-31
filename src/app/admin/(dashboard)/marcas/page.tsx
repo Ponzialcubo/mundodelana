@@ -18,7 +18,7 @@ export default async function AdminMarcasPage() {
             {brands.length} marcas · {withProducts} con productos publicados
           </p>
         </div>
-        <Link href="/admin/marcas/nuevo" className="rounded-full bg-pink px-4 py-2.5 text-sm font-medium">
+        <Link href="/admin/marcas/nuevo" className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-2.5 text-sm font-medium">
           + Nueva marca
         </Link>
       </div>
@@ -60,7 +60,7 @@ export default async function AdminMarcasPage() {
                   <td className="px-4 py-3">
                     <span
                       className="rounded-full px-2.5 py-1 text-xs font-medium"
-                      style={visible ? { background: "#EAF0E4", color: "#5C7245" } : { background: "#F3F1EE", color: "#6E6663" }}
+                      style={visible ? { background: "#E4F4EA", color: "#2F6B48" } : { background: "#F4F1F6", color: "#6B5C6F" }}
                     >
                       {visible ? "Visible" : "Oculta"}
                     </span>

@@ -44,7 +44,7 @@ export function RestablecerForm({ token }: { token: string }) {
           placeholder="Mínimo 8 caracteres"
           className="rounded-lg border border-ink/16 bg-white px-4 py-3 text-sm outline-none"
         />
-        <button type="submit" disabled={loading} className="rounded-full bg-pink px-6 py-3.5 text-[14.5px] font-medium disabled:opacity-60">
+        <button type="submit" disabled={loading} className="rounded-full bg-ink px-6 py-3.5 text-[14.5px] font-medium text-surface transition hover:bg-pink-deep disabled:opacity-60">
           {loading ? "Guardando…" : "Guardar contraseña"}
         </button>
         {error && (

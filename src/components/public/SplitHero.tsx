@@ -1,47 +1,51 @@
 import Image from "next/image";
 import { frameStyle } from "@/lib/framing";
-import { YarnBackdrop } from "@/components/public/YarnBackdrop";
+import { WoolPiece } from "@/components/public/wool/WoolPiece";
+import type { PieceKey } from "@/lib/wool/colors";
 
 type Photo = { url: string; focalX: number; focalY: number; zoom?: number } | null | undefined;
 
 /**
  * Page header with the text on one side and the owner's portrait photo (4:5)
- * on the other, in a rounded frame. Without a photo the frame shows the yarn
- * backdrop, so the layout never looks empty.
+ * on the other, in a rounded frame. Without a photo, the page's crocheted 3D
+ * piece takes its place.
  */
 export function SplitHero({
-  eyebrow,
   title,
   text,
   photo,
   photoAlt = "",
   badge,
+  piece = "ovillo",
+  main,
+  accent,
+  tint = "#FCE1EC",
   children,
 }: {
-  eyebrow: string;
   title: React.ReactNode;
   text?: string;
   photo: Photo;
   photoAlt?: string;
   /** Small floating card over the photo's corner. */
   badge?: React.ReactNode;
+  /** 3D piece shown while there is no photo. */
+  piece?: PieceKey;
+  main?: string;
+  accent?: string;
+  tint?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <section className="bg-gradient-to-b from-cream to-surface px-5 pb-12 pt-8 md:px-14 md:pb-16 md:pt-14">
+    <section className="scallop-b px-5 pb-10 pt-8 md:px-8 md:pb-14 md:pt-12" style={{ background: tint, "--band": tint } as React.CSSProperties}>
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-9 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
         <div className="flex flex-col gap-5">
-          <span className="flex items-center gap-2.5 text-[11.5px] font-medium uppercase tracking-[.2em] text-ink-soft">
-            <span className="h-px w-7 bg-ink/30" />
-            {eyebrow}
-          </span>
-          <h1 className="font-serif text-[36px] font-normal leading-[1.06] tracking-[-.015em] md:text-[54px]">{title}</h1>
+          <h1 className="font-serif text-[36px] font-normal leading-[1.06] tracking-[-.01em] md:text-[54px]">{title}</h1>
           {text && <p className="max-w-xl text-[16px] font-light leading-relaxed text-ink/78 md:text-[17.5px]">{text}</p>}
           {children}
         </div>
 
         <figure className="relative mx-auto w-full max-w-[480px] lg:mx-0 lg:justify-self-end">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-cream shadow-[0_24px_60px_rgba(74,63,59,.14)] sm:aspect-[4/5]">
+          <div className={photo ? "relative aspect-[4/3] overflow-hidden rounded-[28px] bg-cream shadow-[0_24px_60px_rgba(59,36,56,.14)] sm:aspect-[4/5]" : "relative aspect-square"}>
             {photo ? (
               <Image
                 src={photo.url}
@@ -54,7 +58,7 @@ export function SplitHero({
                 style={frameStyle(photo)}
               />
             ) : (
-              <YarnBackdrop />
+              <WoolPiece piece={piece} main={main} accent={accent} spin={piece === "ovillo"} intro className="h-full w-full" />
             )}
           </div>
           {badge && <div className="absolute -bottom-5 left-4 right-4 sm:-left-6 sm:right-auto sm:max-w-[290px]">{badge}</div>}

@@ -54,9 +54,9 @@ const HERO_SCENES = [
 const HERO_SLOTS: SiteImageSlot[] = HERO_SCENES.map((scene, i) => ({
   key: i === 0 ? "hero" : `hero-${i + 1}`,
   label: `Banner ${i + 1}`,
-  tips: "Fondos amplios y tranquilos: mesa de madera, ovillos, luz de ventana. Si quieres que salgan piezas, adjunta sus fotos a ChatGPT/Gemini. El título va a la izquierda en ordenador y abajo en móvil, así que ahí no debe haber nada.",
+  tips: "Fondos amplios y tranquilos: mesa de madera, ovillos, luz de ventana. Si quieres que salgan piezas, adjunta sus fotos a ChatGPT/Gemini. El texto va a la izquierda en ordenador y abajo en móvil, así que ahí no debe haber nada.",
   schedulable: true,
-  ...bannerVersions("el banner principal de la portada", scene, FORMATS.heroDesktop, FORMATS.heroMobile, [FRAMES.heroDesktop, FRAMES.heroMobile]),
+  ...bannerVersions("el banner final de la portada", scene, FORMATS.heroDesktop, FORMATS.heroMobile, [FRAMES.heroDesktop, FRAMES.heroMobile]),
 }));
 
 const SEGMENTS: { key: string; title: string; examples: string; background: string }[] = [
@@ -149,10 +149,11 @@ export const SITE_PAGES: SitePage[] = [
     href: "/",
     summary: "La portada: lo primero que ve quien entra.",
     sections: [
-      { id: "banner", title: "Banner principal", where: "Arriba del todo. Las imágenes van rotando y las frases cambian solas.", phrases: true, texts: keys(TEXTS.home, "heroText"), slots: ["hero", "hero-2", "hero-3", "hero-4"] },
+      { id: "banner", title: "Portada", where: "Arriba del todo, junto al globo de lana en 3D. Las frases cambian solas.", phrases: true, texts: keys(TEXTS.home, "heroText") },
       { id: "fecha", title: "Fecha especial", where: "Debajo del banner, solo mientras hay una fecha en marcha.", elsewhere: { text: "Se prepara en Fechas especiales: texto, imagen y cuándo se muestra.", href: "/admin/fechas", label: "Ir a Fechas especiales" } },
       { id: "buscando", title: "¿Qué estás buscando?", where: "Tarjetas de los bloques de la tienda.", elsewhere: { text: "Usan las mismas fotos que las tarjetas de la Tienda.", href: "/admin/imagenes-web?pagina=tienda", label: "Ir a Tienda" } },
       { id: "sobre-mi", title: "Bloque «Sobre mí»", where: "Hacia el final, junto a tu foto (la foto principal de Sobre mí).", texts: keys(TEXTS.home, "aboutTitle", "aboutText") },
+      { id: "fotos", title: "Banner «¿Tienes una idea?»", where: "Al final de la portada. Tus fotos van rotando de fondo; sin fotos sale un ovillo en 3D.", slots: ["hero", "hero-2", "hero-3", "hero-4"] },
     ],
   },
   {

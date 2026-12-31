@@ -51,7 +51,7 @@ export default async function AdminPedidoDetallePage({ params }: { params: Promi
             {order.referenceImages.length > 0 ? (
               <div className="grid grid-cols-3 gap-3">
                 {order.referenceImages.map((img) => (
-                  <div key={img.id} className="h-24 rounded-lg" style={{ background: "repeating-linear-gradient(45deg,#EDEBE8 0 9px,#F7F6F4 9px 18px)" }} />
+                  <div key={img.id} className="h-24 rounded-lg" style={{ background: "repeating-linear-gradient(45deg,#EFEBF1 0 9px,#F8F6F9 9px 18px)" }} />
                 ))}
               </div>
             ) : (

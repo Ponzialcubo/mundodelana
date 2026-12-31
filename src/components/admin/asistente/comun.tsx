@@ -41,11 +41,11 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
 }
 
 export const ESTADO: Record<Estado, { label: string; cls: string }> = {
-  abierta: { label: "Abierto", cls: "bg-[#F1E4E5] text-[#7A4E52]" },
-  enviada: { label: "En marcha", cls: "bg-[#F6E7D3] text-[#7A5A2E]" },
-  hecha: { label: "Terminado", cls: "bg-[#E3EADB] text-[#4F6645]" },
+  abierta: { label: "Abierto", cls: "bg-[#FBE7F1] text-[#8C2F60]" },
+  enviada: { label: "En marcha", cls: "bg-[#FDEFD0] text-[#7A5410]" },
+  hecha: { label: "Terminado", cls: "bg-[#DDF0E4] text-[#2F6B48]" },
   fallida: { label: "No se pudo hacer", cls: "bg-[#F3DEDC] text-[#8A3F3A]" },
-  archivada: { label: "Archivado", cls: "bg-[#EDEBE8] text-[#8B837F]" },
+  archivada: { label: "Archivado", cls: "bg-[#EFEBF1] text-[#87798A]" },
 };
 
 /** Agent dates come in UTC as "YYYY-MM-DD HH:MM:SS". Today shows the time; other days, the date. */

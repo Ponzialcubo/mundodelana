@@ -14,8 +14,8 @@ export function PhotoCard({
   title,
   subtitle,
   eyebrow,
-  tint = "#EDE4DA",
-  ink = "#4A3F3B",
+  tint = "#F8EAF3",
+  ink = "#3B2438",
   sizes = "(min-width: 768px) 25vw, 50vw",
   className = "",
   large = false,
@@ -45,7 +45,7 @@ export function PhotoCard({
             className="-z-10 object-cover transition duration-700 ease-out group-hover:scale-[1.05]"
             style={{ objectPosition: `${photo.focalX * 100}% ${photo.focalY * 100}%` }}
           />
-          <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#2f2623]/80 via-[#2f2623]/20 to-transparent" />
+          <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#3B2438]/80 via-[#3B2438]/20 to-transparent" />
         </>
       ) : (
         <span aria-hidden="true" className="absolute -right-8 -top-8 -z-10 h-32 w-32 rounded-full border-[14px] opacity-20" style={{ borderColor: ink }} />

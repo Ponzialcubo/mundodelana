@@ -12,11 +12,11 @@ const STATE_LABEL: Record<OrderState, string> = {
 };
 
 const STATE_DOT: Record<OrderState, string> = {
-  NUEVO: "#E8B4B8",
-  COTIZADO: "#D9A566",
-  CONFIRMADO: "#6F8A64",
-  ENVIADO: "#8FA3B0",
-  ENTREGADO: "#9CAF88",
+  NUEVO: "#F5A0C4",
+  COTIZADO: "#EFB040",
+  CONFIRMADO: "#3F7A55",
+  ENVIADO: "#86A9C9",
+  ENTREGADO: "#7DB58D",
 };
 
 export default async function AdminPedidosPage({

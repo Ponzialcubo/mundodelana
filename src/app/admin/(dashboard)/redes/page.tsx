@@ -14,11 +14,11 @@ const TABS = [
 ] as const;
 
 const STATUS: Record<SocialPostStatus, { label: string; style: React.CSSProperties }> = {
-  BORRADOR: { label: "Borrador", style: { background: "#EDEBE8", color: "#6E6663" } },
-  PROGRAMADA: { label: "Programada", style: { background: "#F6E7D3", color: "#7A5A2E" } },
-  PUBLICANDO: { label: "Publicando…", style: { background: "#DCE6EC", color: "#45606E" } },
-  PUBLICADA: { label: "Publicada", style: { background: "#E3EADB", color: "#4F6645" } },
-  ERROR: { label: "No se pudo publicar", style: { background: "#F6E9E8", color: "#9A6360" } },
+  BORRADOR: { label: "Borrador", style: { background: "#EFEBF1", color: "#6B5C6F" } },
+  PROGRAMADA: { label: "Programada", style: { background: "#FDEFD0", color: "#7A5410" } },
+  PUBLICANDO: { label: "Publicando…", style: { background: "#DDEAF7", color: "#2F5878" } },
+  PUBLICADA: { label: "Publicada", style: { background: "#DDF0E4", color: "#2F6B48" } },
+  ERROR: { label: "No se pudo publicar", style: { background: "#FBE9F2", color: "#A63A73" } },
 };
 
 const when = (d: Date) => d.toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
@@ -104,7 +104,7 @@ export default async function AdminRedesPage({ searchParams }: { searchParams: P
                     const media = parseMedia(post.media);
                     const cover = media.find((m) => m.kind === "image");
                     return (
-                      <Link key={post.id} href={`/admin/redes/${post.id}`} className="flex gap-3 rounded-2xl border border-admin-ink/10 bg-white p-3 transition hover:shadow-[0_8px_24px_rgba(31,27,26,.07)]">
+                      <Link key={post.id} href={`/admin/redes/${post.id}`} className="flex gap-3 rounded-2xl border border-admin-ink/10 bg-white p-3 transition hover:shadow-[0_8px_24px_rgba(42,27,46,.07)]">
                         <span className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-lg bg-admin-bg">
                           {cover && (
                             // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail with the post's crop

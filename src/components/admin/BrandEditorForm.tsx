@@ -66,7 +66,7 @@ export function BrandEditorForm({ initial }: { initial?: BrandFormData }) {
           <button onClick={() => router.push("/admin/marcas")} className="rounded-full border border-admin-ink/16 bg-white px-4 py-2.5 text-sm font-medium">
             Cancelar
           </button>
-          <button onClick={save} disabled={loading} className="rounded-full bg-pink px-4 py-2.5 text-sm font-medium disabled:opacity-60">
+          <button onClick={save} disabled={loading} className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-2.5 text-sm font-medium disabled:opacity-60">
             {loading ? "Guardando…" : "Guardar marca"}
           </button>
         </div>

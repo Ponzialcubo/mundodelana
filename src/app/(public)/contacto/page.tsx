@@ -61,17 +61,12 @@ const ICONS: Record<string, React.ReactNode> = {
 export default async function ContactoPage() {
   const [{ phone, publicEmail, instagramUrl, hours }, images, customerId, texts] = await Promise.all([getSiteSettings(), getSiteImages(), getCustomerSession(), getSiteTexts()]);
   const customer = customerId ? await prisma.customer.findUnique({ where: { id: customerId }, select: { name: true, email: true } }) : null;
-  // Until the owner uploads this page's photo, a real delivered order fills the frame.
-  const delivered = images.contact
-    ? null
-    : await prisma.libraryMedia.findFirst({ where: { showInGallery: true, mediaType: "IMAGE" }, orderBy: { takenAt: "desc" }, skip: 1 });
-  const photo = images.contact ?? (delivered && { url: delivered.url, focalX: 0.5, focalY: 0.5 });
 
   const channels = [
     { title: "WhatsApp", detail: "La vía más rápida", href: `https://wa.me/${phoneDigits(phone)}`, cta: "Abrir chat", color: "#1FAF55", tint: "#E3F5E9" },
     instagramUrl && { title: "Instagram", detail: handle(instagramUrl), href: absoluteUrl(instagramUrl), cta: "Ver perfil", color: "#C8467E", tint: "#FBE6EF" },
-    { title: "Email", detail: publicEmail, href: `mailto:${publicEmail}`, cta: "Escribir", color: "#4A3F3B", tint: "#EFE7DE" },
-    { title: "Teléfono", detail: phone, href: `tel:${phoneDigits(phone)}`, cta: "Llamar", color: "#4A3F3B", tint: "#EFE7DE" },
+    { title: "Email", detail: publicEmail, href: `mailto:${publicEmail}`, cta: "Escribir", color: "#3B2438", tint: "#F1E8EE" },
+    { title: "Teléfono", detail: phone, href: `tel:${phoneDigits(phone)}`, cta: "Llamar", color: "#3B2438", tint: "#F1E8EE" },
   ].filter(Boolean) as { title: string; detail: string; href: string; cta: string; color: string; tint: string }[];
 
   const channelCard = (c: (typeof channels)[number]) => (
@@ -80,7 +75,7 @@ export default async function ContactoPage() {
       href={c.href}
       target={c.href.startsWith("http") ? "_blank" : undefined}
       rel="noopener noreferrer"
-      className="group flex items-center gap-3.5 rounded-2xl border border-ink/8 bg-white p-4 shadow-[0_6px_24px_rgba(74,63,59,.05)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(74,63,59,.10)] md:p-5"
+      className="group flex items-center gap-3.5 rounded-2xl border border-ink/8 bg-white p-4 shadow-[0_6px_24px_rgba(59,36,56,.05)] transition hover:shadow-[0_12px_30px_rgba(59,36,56,.10)] md:p-5"
     >
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full" style={{ background: c.tint, color: c.color }}>
         <svg viewBox="0 0 32 32" className="h-[22px] w-[22px]" aria-hidden="true">
@@ -100,16 +95,19 @@ export default async function ContactoPage() {
   return (
     <>
       <SplitHero
-        eyebrow="Contacto"
+        piece="conejo"
+        main="#C79BEB"
+        accent="#F7B3CF"
+        tint="#EFE3FB"
         title={
           <>
             {texts["contact.title"]} <em className="text-pink-deep">{texts["contact.titleHighlight"]}</em>
           </>
         }
         text={texts["contact.intro"]}
-        photo={photo}
+        photo={images.contact}
         badge={
-          <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-[0_12px_32px_rgba(74,63,59,.14)]">
+          <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-[0_12px_32px_rgba(59,36,56,.14)]">
             <span className="flex items-center gap-2 text-[13px] font-medium">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-60" />
@@ -131,9 +129,9 @@ export default async function ContactoPage() {
         <div className="flex flex-col gap-2.5">{channels.map(channelCard)}</div>
       </SplitHero>
 
-      <section className="px-5 py-12 md:px-14 md:py-16">
+      <section className="px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-[1.15fr_.85fr] lg:gap-10">
-          <div className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-[0_14px_44px_rgba(74,63,59,.07)] md:p-9">
+          <div className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-[0_14px_44px_rgba(59,36,56,.07)] md:p-9">
             <div className="flex flex-col gap-1.5">
               <h2 className="font-serif text-[26px] font-normal md:text-[32px]">¿Prefieres dejarlo por escrito?</h2>
               <p className="text-[14.5px] font-light text-ink/72">

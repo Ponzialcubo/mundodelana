@@ -192,7 +192,7 @@ export function FramingEditor({
             onChange(value);
             onClose();
           }}
-          className="flex-1 rounded-full bg-pink px-6 py-3 text-sm font-medium text-admin-ink md:flex-none"
+          className="flex-1 rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-6 py-3 text-sm font-medium md:flex-none"
         >
           Guardar encuadre
         </button>

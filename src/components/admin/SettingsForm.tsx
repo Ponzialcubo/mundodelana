@@ -104,7 +104,7 @@ export function SettingsForm({
   const current = SETTINGS_TABS.find((t) => t.key === tab)!;
   const saveBar = (
     <div className="flex items-center gap-3">
-      <button onClick={saveSettings} disabled={saving} className="rounded-full bg-pink px-6 py-2.5 text-sm font-medium disabled:opacity-60">
+      <button onClick={saveSettings} disabled={saving} className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-6 py-2.5 text-sm font-medium disabled:opacity-60">
         {saving ? "Guardando…" : "Guardar cambios"}
       </button>
       {saved && <span className="text-sm font-medium text-admin-link">✓ Guardado</span>}

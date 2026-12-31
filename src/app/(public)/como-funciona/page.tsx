@@ -49,15 +49,16 @@ export default async function ComoFuncionaPage() {
     prisma.faq.findMany({ orderBy: { order: "asc" } }),
     prisma.testimonial.findMany({ where: { visible: true }, orderBy: { order: "asc" }, take: 3 }),
   ]);
-  // Until the owner uploads this page's photo, a real delivered order fills the frame.
-  const delivered = images.how ? null : await prisma.libraryMedia.findFirst({ where: { showInGallery: true, mediaType: "IMAGE" }, orderBy: { takenAt: "desc" } });
   const wa = `https://wa.me/${phoneDigits(phone)}?text=${encodeURIComponent("Hola Elvira, me gustaría encargar una pieza.")}`;
   const keyFaqs = FAQ_KEYWORDS.map((k) => faqs.find((f) => f.question.toLowerCase().includes(k.toLowerCase()))).filter((f) => f !== undefined);
 
   return (
     <>
       <SplitHero
-        eyebrow="Cómo funciona"
+        piece="flor"
+        main="#F07F6B"
+        accent="#86B8E6"
+        tint="#FDEFD0"
         title={
           <>
             {texts["how.title"]}
@@ -66,9 +67,9 @@ export default async function ComoFuncionaPage() {
           </>
         }
         text={texts["how.intro"]}
-        photo={images.how ?? (delivered && { url: delivered.url, focalX: 0.5, focalY: 0.5 })}
+        photo={images.how}
         badge={
-          <div className="flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-[0_12px_32px_rgba(74,63,59,.14)]">
+          <div className="flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-[0_12px_32px_rgba(59,36,56,.14)]">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E3F5E9] text-[#1FAF55]">
               <Icon name="chat" />
             </span>
@@ -100,15 +101,15 @@ export default async function ComoFuncionaPage() {
       </SplitHero>
 
       {/* Two ways to order */}
-      <section className="px-5 py-12 md:px-14 md:py-16">
+      <section className="px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto max-w-6xl">
           <h2 className="mb-6 font-serif text-[28px] font-normal md:mb-8 md:text-center md:text-[36px]">Dos formas de pedir</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
             {[
-              { icon: "shop" as const, title: "Elige algo de la tienda", text: `Hay ${total} piezas que puedo tejer igual o en los colores que prefieras.`, href: "/catalogo", cta: "Ver la tienda", tint: "#F1DCDD" },
-              { icon: "pencil" as const, title: "Pide algo a medida", text: "Mándame una foto de referencia o descríbeme tu idea y lo tejo desde cero.", href: "/encargo", cta: "Contar mi idea", tint: "#E3EADB" },
+              { icon: "shop" as const, title: "Elige algo de la tienda", text: `Hay ${total} piezas que puedo tejer igual o en los colores que prefieras.`, href: "/catalogo", cta: "Ver la tienda", tint: "#FCE1EC" },
+              { icon: "pencil" as const, title: "Pide algo a medida", text: "Mándame una foto de referencia o descríbeme tu idea y lo tejo desde cero.", href: "/encargo", cta: "Contar mi idea", tint: "#DDF0E4" },
             ].map((c) => (
-              <Link key={c.href} href={c.href} className="group flex items-start gap-4 rounded-3xl bg-white p-6 shadow-[0_6px_24px_rgba(74,63,59,.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(74,63,59,.10)] md:p-8">
+              <Link key={c.href} href={c.href} className="group flex items-start gap-4 rounded-3xl bg-white p-6 shadow-[0_6px_24px_rgba(59,36,56,.06)] transition hover:shadow-[0_14px_36px_rgba(59,36,56,.10)] md:p-8">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl" style={{ background: c.tint }}>
                   <Icon name={c.icon} className="h-6 w-6" />
                 </span>
@@ -126,17 +127,17 @@ export default async function ComoFuncionaPage() {
       </section>
 
       {/* Steps */}
-      <section className="bg-cream px-5 py-12 md:px-14 md:py-16">
+      <section className="bg-cream px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto max-w-6xl">
           <div className="mb-8 flex flex-col gap-1.5 md:mb-10 md:items-center md:text-center">
-            <h2 className="font-serif text-[28px] font-normal md:text-[36px]">Paso a paso</h2>
+            <h2 className="font-serif text-[30px] font-normal md:text-[40px]">Paso a paso</h2>
             <p className="max-w-lg text-[15px] font-light text-ink/70">De la idea a tu casa en unas dos semanas.</p>
           </div>
           <ol className="relative grid grid-cols-1 gap-4 md:grid-cols-5 md:gap-4">
             <span aria-hidden="true" className="absolute bottom-8 left-[27px] top-8 border-l-2 border-dashed border-pink-deep/25 md:hidden" />
             {STEPS.map((s, i) => (
-              <li key={s.title} className="relative flex gap-4 md:flex-col md:gap-0 md:rounded-3xl md:bg-white md:p-6 md:shadow-[0_6px_24px_rgba(74,63,59,.05)]">
-                <span className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white font-serif text-[22px] text-pink-deep shadow-[0_6px_18px_rgba(74,63,59,.08)] md:mb-4 md:h-12 md:w-12 md:bg-pink/40 md:text-[20px] md:text-ink md:shadow-none">
+              <li key={s.title} className="relative flex gap-4 md:flex-col md:gap-0 md:rounded-3xl md:bg-white md:p-6 md:shadow-[0_6px_24px_rgba(59,36,56,.05)]">
+                <span className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white font-serif text-[22px] text-pink-deep shadow-[0_6px_18px_rgba(59,36,56,.08)] md:mb-4 md:h-12 md:w-12 md:bg-pink/40 md:text-[20px] md:text-ink md:shadow-none">
                   {i + 1}
                 </span>
                 <span className="flex flex-col gap-1.5 rounded-2xl bg-white p-4 md:bg-transparent md:p-0">
@@ -151,7 +152,7 @@ export default async function ComoFuncionaPage() {
       </section>
 
       {/* What every order includes */}
-      <section className="px-5 py-12 md:px-14 md:py-16">
+      <section className="px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto max-w-6xl">
           <h2 className="mb-6 font-serif text-[28px] font-normal md:mb-8 md:text-center md:text-[36px]">Lo que incluye cada encargo</h2>
           <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -171,12 +172,12 @@ export default async function ComoFuncionaPage() {
       </section>
 
       {testimonials.length > 0 && (
-        <section className="bg-cream px-5 py-12 md:px-14 md:py-16">
+        <section className="bg-cream px-5 py-12 md:px-8 md:py-16">
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 md:grid-cols-3">
             {testimonials.map((t) => (
               <figure key={t.id} className="flex flex-col gap-4 rounded-2xl bg-white p-6">
                 <span className="text-sm tracking-[.14em] text-sage">★★★★★</span>
-                <blockquote className="font-serif text-[16px] leading-relaxed">«{t.text}»</blockquote>
+                <blockquote className="text-[16px] leading-relaxed">«{t.text}»</blockquote>
                 <figcaption className="mt-auto text-[13.5px] font-medium">{t.author}</figcaption>
               </figure>
             ))}
@@ -185,10 +186,10 @@ export default async function ComoFuncionaPage() {
       )}
 
       {keyFaqs.length > 0 && (
-        <section className="px-5 pb-12 md:px-14 md:pb-16">
+        <section className="px-5 pb-12 md:px-8 md:pb-16">
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-[.8fr_1.2fr] lg:gap-14">
             <div className="flex flex-col gap-2">
-              <h2 className="font-serif text-[28px] font-normal md:text-[36px]">Antes de pedir</h2>
+              <h2 className="font-serif text-[30px] font-normal md:text-[40px]">Antes de pedir</h2>
               <p className="text-[15px] font-light text-ink/70">Las dudas más habituales. Si te queda alguna, pregúntame sin compromiso.</p>
               <Link href="/faq" className="mt-2 w-fit border-b border-pink pb-0.5 text-[14px] font-medium">
                 Ver todas las preguntas
@@ -199,7 +200,7 @@ export default async function ComoFuncionaPage() {
         </section>
       )}
 
-      <section className="px-5 pb-14 md:px-14 md:pb-20">
+      <section className="px-5 pb-14 md:px-8 md:pb-20">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 rounded-[28px] bg-ink px-6 py-12 text-center text-surface md:py-16">
           <h2 className="max-w-xl font-serif text-[30px] font-normal leading-tight md:text-[40px]">¿Tienes una idea en la cabeza?</h2>
           <p className="max-w-md text-[15.5px] font-light text-surface/80">

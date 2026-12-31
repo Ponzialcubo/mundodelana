@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/public/ProductCard";
 import { CatalogChip } from "@/components/public/CatalogFilters";
 import { segmentOf } from "@/lib/catalog-segments";
+import { PageBanner } from "@/components/public/PageBanner";
+import { SEGMENT_LOOK } from "@/lib/wool/colors";
 import { FooterWithSettings } from "@/components/public/FooterWithSettings";
 import { categoryMetaFallback } from "@/lib/seo";
 
@@ -59,25 +61,21 @@ export default async function CategoriaPage({ params }: { params: Promise<{ slug
 
   return (
     <>
-      <section className="flex flex-col gap-3 px-5 pb-4 pt-6 md:flex-row md:items-end md:justify-between md:px-14 md:pb-5 md:pt-11">
-        <div className="flex max-w-2xl flex-col gap-2.5">
-          <Link href={segment ? `/catalogo#${segment.key}` : "/catalogo"} className="text-[13.5px] text-ink/60">
-            ‹ {segment ? segment.title : "Tienda"}
-          </Link>
-          <h1 className="font-serif text-[30px] font-normal leading-tight md:text-[42px]">{category.name}</h1>
-          <p className="text-[14px] font-light leading-relaxed text-ink/75 md:text-[15.5px]">
-            {category.description || `Piezas de ${category.name}. Todo se teje a mano y por encargo.`}
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        title={category.name}
+        text={category.description || `Piezas de ${category.name}. Todo se teje a mano y por encargo.`}
+        {...(slug === "navidad" ? { piece: "arbol" as const } : slug === "temporada" ? { piece: "calabaza" as const, main: "#F08A3C" } : SEGMENT_LOOK[segment?.key ?? "munecos"])}
+        tint={segment?.tint}
+        back={{ href: segment ? `/catalogo#${segment.key}` : "/catalogo", label: segment ? segment.title : "Tienda" }}
+      />
 
-      <nav className="flex gap-2 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:flex-wrap md:px-14">
-        {siblings.length > 1 && siblings.map((c) => (
+      <nav className={siblings.length > 1 ? "mx-auto flex w-full max-w-[1240px] gap-2 overflow-x-auto px-5 pt-5 [scrollbar-width:none] md:flex-wrap md:px-8" : "hidden"}>
+        {siblings.map((c) => (
           <CatalogChip key={c.id} label={c.name} active={c.slug === slug} href={`/categoria/${c.slug}`} />
         ))}
       </nav>
 
-      <section className="flex items-center justify-between border-b border-ink/10 px-5 pb-3 pt-1.5 md:px-14">
+      <section className="mx-auto flex w-full max-w-[1240px] items-center justify-between px-5 pt-5 md:px-8">
         <span className="text-[13px] text-ink/65">
           {products.length} {products.length === 1 ? "pieza" : "piezas"}
         </span>
@@ -86,7 +84,7 @@ export default async function CategoriaPage({ params }: { params: Promise<{ slug
         </Link>
       </section>
 
-      <section className="px-5 py-6 md:px-14 md:py-8">
+      <section className="mx-auto w-full max-w-[1240px] px-5 py-6 md:px-8">
         {products.length > 0 ? (
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-8 xl:grid-cols-4">
             {products.map((p, i) => (

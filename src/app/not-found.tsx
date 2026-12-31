@@ -7,11 +7,8 @@ export default function NotFound() {
     <div className="flex min-h-screen flex-col bg-cream text-ink">
       <Header />
       <main className="flex flex-1 flex-col items-center justify-center gap-5 bg-surface px-5 py-20 text-center">
-        <div className="relative h-20 w-20">
-          <div className="absolute inset-0 rounded-full border-[10px] border-pink" />
-          <div className="absolute right-0 top-1 h-5 w-5 rotate-45 rounded-sm border-2 border-ink/40" />
-        </div>
-        <span className="font-mono text-[11px] uppercase tracking-[.16em] text-ink-soft">Error 404</span>
+        {/* eslint-disable-next-line @next/next/no-img-element -- static picture */}
+        <img src="/lana/ovillo.webp" alt="" width={200} height={200} />
         <h1 className="max-w-md font-serif text-[26px] font-normal leading-tight md:text-[34px]">
           Vaya, esta página se ha perdido como un ovillo debajo del sofá
         </h1>

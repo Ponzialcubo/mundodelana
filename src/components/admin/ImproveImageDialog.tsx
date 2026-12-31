@@ -188,7 +188,7 @@ export function ImproveImageDialog({
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
-            className="rounded-full bg-pink px-4 py-3 text-sm font-medium disabled:opacity-60"
+            className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-3 text-sm font-medium disabled:opacity-60"
           >
             {uploading ? "Subiendo y optimizando…" : "Elegir imagen y subir"}
           </button>

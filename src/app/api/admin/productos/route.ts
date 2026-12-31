@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/session";
+import { slugify } from "@/lib/slugify";
 import { productMetaFallback } from "@/lib/seo";
 
 export async function POST(req: Request) {
@@ -16,10 +17,18 @@ export async function POST(req: Request) {
     description: body.description,
   });
 
+  const name = String(body.name ?? "").trim();
+  if (!name) return NextResponse.json({ error: "Ponle un nombre al producto antes de guardar." }, { status: 400 });
+
+  // Two pieces can share a name ("Osito"): the address gets a number instead of failing.
+  const base = slugify(body.slug || name) || "pieza";
+  let slug = base;
+  for (let n = 2; await prisma.product.findUnique({ where: { slug }, select: { id: true } }); n++) slug = `${base}-${n}`;
+
   const product = await prisma.product.create({
     data: {
-      name: body.name,
-      slug: body.slug,
+      name,
+      slug,
       shortDescription: body.shortDescription || null,
       description: body.description || null,
       materials: body.materials || null,

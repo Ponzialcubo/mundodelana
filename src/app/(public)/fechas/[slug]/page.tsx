@@ -4,6 +4,8 @@ import { BannerImage } from "@/components/public/BannerImage";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/public/ProductCard";
+import { WoolPiece } from "@/components/public/wool/WoolPiece";
+import { campaignLook } from "@/lib/wool/colors";
 import { FooterWithSettings } from "@/components/public/FooterWithSettings";
 import { deadlinePending, formatMD, isInWindow } from "@/lib/campaigns";
 
@@ -48,10 +50,12 @@ export default async function FechaPage({ params }: { params: Promise<{ slug: st
             mobile={campaign.bannerImageMobile ? { url: campaign.bannerImageMobile, focalX: campaign.bannerMobileFocalX, focalY: campaign.bannerMobileFocalY, zoom: campaign.bannerMobileZoom } : undefined}
           />
         ) : (
-          <span className="absolute inset-0" style={{ background: `linear-gradient(150deg, ${campaign.accent} 0%, #F7F1EA 85%)` }} />
+          <span className="absolute inset-0 flex items-start justify-center md:items-center md:justify-end md:pr-[6%]" style={{ background: campaign.accent }}>
+            <WoolPiece {...campaignLook(campaign.slug)} intro className="h-[54%] w-full md:h-[94%] md:w-[42%]" />
+          </span>
         )}
         {image && <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent md:bg-gradient-to-r md:from-black/55 md:via-black/20" />}
-        <div className={`relative flex max-w-2xl flex-col gap-3 px-5 pb-9 pt-16 md:px-14 md:pb-14 ${image ? "text-white" : "text-ink"}`}>
+        <div className={`relative mx-auto flex w-full max-w-[1240px] flex-col gap-3 px-5 pb-9 pt-16 md:px-8 md:pb-14 [&>*]:max-w-[560px] ${image ? "text-white" : "text-ink"}`}>
           <Link href="/catalogo" className="text-[13px] opacity-80">‹ Tienda</Link>
           <h1 className="font-serif text-[36px] font-normal leading-[1.06] md:text-[54px]">{campaign.bannerTitle}</h1>
           <p className="max-w-lg text-[15.5px] font-light leading-relaxed opacity-90">{campaign.bannerText}</p>
@@ -68,7 +72,7 @@ export default async function FechaPage({ params }: { params: Promise<{ slug: st
         </div>
       </section>
 
-      <section className="px-5 py-10 md:px-14 md:py-14">
+      <section className="mx-auto w-full max-w-[1240px] px-5 py-10 md:px-8 md:py-14">
         {campaign.products.length > 0 ? (
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-8 xl:grid-cols-4">
             {campaign.products.map((p, i) => (

@@ -4,18 +4,15 @@ import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 // Self-hosted (variable, latin subset) so builds never depend on reaching Google Fonts.
-const lora = localFont({
-  variable: "--font-lora",
-  src: [
-    { path: "./fonts/Lora-normal.woff2", weight: "400 700", style: "normal" },
-    { path: "./fonts/Lora-italic.woff2", weight: "400 700", style: "italic" },
-  ],
+const display = localFont({
+  variable: "--font-display",
+  src: [{ path: "./fonts/YoungSerif.woff2", weight: "400 500", style: "normal" }],
   display: "swap",
 });
 
-const workSans = localFont({
-  variable: "--font-work-sans",
-  src: [{ path: "./fonts/WorkSans-normal.woff2", weight: "300 600", style: "normal" }],
+const text = localFont({
+  variable: "--font-text",
+  src: [{ path: "./fonts/Figtree.woff2", weight: "300 900", style: "normal" }],
   display: "swap",
 });
 
@@ -26,6 +23,7 @@ const workSans = localFont({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#FCE1EC",
 };
 
 export const metadata: Metadata = {
@@ -45,7 +43,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${lora.variable} ${workSans.variable} h-full antialiased`}>
+    <html lang="es" className={`${display.variable} ${text.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

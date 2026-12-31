@@ -141,7 +141,7 @@ export function MediaLibrary({ groups, status }: { groups: LibraryGroup[]; statu
           <button
             onClick={importInstagram}
             disabled={busy}
-            className="rounded-full bg-pink px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+            className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-2.5 text-sm font-medium disabled:opacity-60"
           >
             Traer de Instagram
           </button>
@@ -213,7 +213,7 @@ export function MediaLibrary({ groups, status }: { groups: LibraryGroup[]; statu
                     key={item.id}
                     onClick={() => toggle(item.id)}
                     className="relative aspect-[4/5] overflow-hidden rounded-lg bg-admin-bg"
-                    style={position >= 0 ? { outline: "3px solid #E8B4B8", outlineOffset: -3 } : {}}
+                    style={position >= 0 ? { outline: "3px solid #F5A0C4", outlineOffset: -3 } : {}}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- thumbnails of arbitrary aspect, no optimisation needed in the admin */}
                     <img
@@ -274,7 +274,7 @@ export function MediaLibrary({ groups, status }: { groups: LibraryGroup[]; statu
             <button
               onClick={createProduct}
               disabled={busy}
-              className="rounded-full bg-pink px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+              className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-2.5 text-sm font-medium disabled:opacity-60"
             >
               Crear producto
             </button>

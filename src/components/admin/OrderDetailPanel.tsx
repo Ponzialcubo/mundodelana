@@ -37,8 +37,8 @@ export function OrderStateChips({ id, current }: { id: string; current: string }
           className="rounded-full px-3 py-1.5 text-[13px] disabled:opacity-60"
           style={
             current === s
-              ? { background: "#1F1B1A", color: "#F7F6F4", fontWeight: 500 }
-              : { background: "#fff", border: "1px solid rgba(31,27,26,.14)" }
+              ? { background: "#2A1B2E", color: "#F8F6F9", fontWeight: 500 }
+              : { background: "#fff", border: "1px solid rgba(42,27,46,.14)" }
           }
         >
           {STATE_LABEL[s]}

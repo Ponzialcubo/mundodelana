@@ -41,7 +41,7 @@ export function FaqAccordion({ faqs }: { faqs: Faq[] }) {
                   <span className="font-serif text-[16px] font-medium md:text-[17px]">{f.question}</span>
                   <span
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm"
-                    style={{ background: open ? "#E8B4B8" : "#F7F1EA" }}
+                    style={{ background: open ? "#F5A0C4" : "#FFFBFD" }}
                   >
                     {open ? "–" : "+"}
                   </span>

@@ -52,7 +52,6 @@ export default async function SobreMiPage() {
   return (
     <>
       <SplitHero
-        eyebrow="Sobre mí"
         title={
           <>
             {texts["about.title"]}
@@ -64,7 +63,7 @@ export default async function SobreMiPage() {
         photo={images.about ?? WORKSHOP_FALLBACK[0]}
         photoAlt="Elvira tejiendo en su taller"
         badge={
-          <div className="rounded-2xl bg-white px-5 py-4 shadow-[0_12px_32px_rgba(74,63,59,.14)]">
+          <div className="rounded-2xl bg-white px-5 py-4 shadow-[0_12px_32px_rgba(59,36,56,.14)]">
             <span className="block font-serif text-[22px] italic leading-none text-pink-deep">Elvira</span>
             <span className="mt-1 block text-[12px] text-ink/60">Mundolana · taller en Galicia</span>
           </div>
@@ -89,7 +88,7 @@ export default async function SobreMiPage() {
       </SplitHero>
 
       {/* Story */}
-      <section className="px-5 py-12 md:px-14 md:py-20">
+      <section className="px-5 py-12 md:px-8 md:py-20">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="order-2 grid grid-cols-2 gap-3 lg:order-1 lg:gap-4">
             {workshop.map((photo, i) => (
@@ -106,7 +105,6 @@ export default async function SobreMiPage() {
             ))}
           </div>
           <div className="order-1 flex flex-col gap-4 lg:order-2">
-            <span className="text-[11.5px] font-medium uppercase tracking-[.2em] text-ink-soft">Mi historia</span>
             <h2 className="font-serif text-[30px] font-normal leading-tight md:text-[38px]">{texts["about.storyTitle"]}</h2>
             <p className="text-[16px] font-light leading-relaxed text-ink/80">
               {texts["about.story1"]}
@@ -119,7 +117,7 @@ export default async function SobreMiPage() {
       </section>
 
       {/* Quote */}
-      <section className="bg-pink/25 px-5 py-14 md:px-14 md:py-20">
+      <section className="bg-pink/25 px-5 py-14 md:px-8 md:py-20">
         <figure className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
           <span className="font-serif text-[56px] leading-none text-pink-deep/50" aria-hidden="true">
             “
@@ -132,12 +130,12 @@ export default async function SobreMiPage() {
       </section>
 
       {/* How I work */}
-      <section className="px-5 py-12 md:px-14 md:py-16">
+      <section className="px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto max-w-6xl">
           <h2 className="mb-6 font-serif text-[28px] font-normal md:mb-10 md:text-center md:text-[36px]">Cómo trabajo</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
             {VALUES.map((v) => (
-              <div key={v.title} className="flex gap-4 rounded-3xl bg-white p-6 shadow-[0_6px_24px_rgba(74,63,59,.05)] md:flex-col md:p-8">
+              <div key={v.title} className="flex gap-4 rounded-3xl bg-white p-6 shadow-[0_6px_24px_rgba(59,36,56,.05)] md:flex-col md:p-8">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-pink/35">
                   <Icon name={v.icon} className="h-6 w-6" />
                 </span>
@@ -152,11 +150,11 @@ export default async function SobreMiPage() {
       </section>
 
       {gallery.length > 0 && (
-        <section className="pb-12 md:px-14 md:pb-16">
+        <section className="pb-12 md:px-8 md:pb-16">
           <div className="mx-auto max-w-6xl">
             <div className="mb-5 flex items-end justify-between gap-4 px-5 md:px-0">
               <div className="flex flex-col gap-1">
-                <h2 className="font-serif text-[28px] font-normal md:text-[36px]">Trabajos entregados</h2>
+                <h2 className="font-serif text-[30px] font-normal md:text-[40px]">Trabajos entregados</h2>
                 <p className="text-[14.5px] font-light text-ink/70">Algunos encargos que ya están en su nueva casa.</p>
               </div>
             </div>
@@ -174,7 +172,7 @@ export default async function SobreMiPage() {
         </section>
       )}
 
-      <section className="px-5 pb-14 md:px-14 md:pb-20">
+      <section className="px-5 pb-14 md:px-8 md:pb-20">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 rounded-[28px] bg-ink px-6 py-12 text-center text-surface md:py-16">
           <h2 className="max-w-xl font-serif text-[30px] font-normal leading-tight md:text-[40px]">¿Empezamos con tu pieza?</h2>
           <p className="max-w-md text-[15.5px] font-light text-surface/80">Mira lo que hay hecho o cuéntame tu idea. Presupuesto sin compromiso.</p>

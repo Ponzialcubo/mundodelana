@@ -65,7 +65,7 @@ export function ProductGallery({ productName, items }: { productName: string; it
               type="button"
               onClick={() => selectTab(t)}
               className="rounded-full px-4 py-1.5 text-[13px] font-medium"
-              style={tab === t ? { background: "#fff" } : { color: "rgba(74,63,59,.6)" }}
+              style={tab === t ? { background: "#fff" } : { color: "rgba(59,36,56,.6)" }}
             >
               {t === "photos" ? `Fotos (${photos.length})` : `Vídeos (${videos.length})`}
             </button>

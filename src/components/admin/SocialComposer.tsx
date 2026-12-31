@@ -230,7 +230,7 @@ export function SocialComposer({ products, posts }: { products: Product[]; posts
                   className="rounded-full border px-3 py-1.5 text-xs font-medium"
                   style={
                     selectedId === p.id
-                      ? { background: "#F1E4E5", borderColor: "transparent" }
+                      ? { background: "#FBE7F1", borderColor: "transparent" }
                       : { borderColor: "rgba(0,0,0,0.14)" }
                   }
                 >
@@ -308,7 +308,7 @@ export function SocialComposer({ products, posts }: { products: Product[]; posts
             ) : (
               <div
                 className="flex h-32 items-center justify-center rounded-lg border border-dashed border-admin-ink/20"
-                style={{ background: "repeating-linear-gradient(45deg,#EDEBE8 0 9px,#F7F6F4 9px 18px)" }}
+                style={{ background: "repeating-linear-gradient(45deg,#EFEBF1 0 9px,#F8F6F9 9px 18px)" }}
               >
                 <span className="text-xs text-admin-faint">Sin archivo</span>
               </div>
@@ -362,7 +362,7 @@ export function SocialComposer({ products, posts }: { products: Product[]; posts
             <button
               onClick={generate}
               disabled={!selected || generating}
-              className="w-fit rounded-full bg-pink px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+              className="w-fit rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-2.5 text-sm font-medium disabled:opacity-60"
             >
               {generating ? "Generando…" : "Generar texto con IA"}
             </button>
@@ -414,7 +414,7 @@ export function SocialComposer({ products, posts }: { products: Product[]; posts
             <button
               onClick={savePost}
               disabled={!selected || saving}
-              className="w-fit rounded-full bg-pink px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+              className="w-fit rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-2.5 text-sm font-medium disabled:opacity-60"
             >
               {saving ? "Guardando…" : "Guardar publicación"}
             </button>
@@ -462,7 +462,7 @@ export function SocialComposer({ products, posts }: { products: Product[]; posts
                         target="_blank"
                         rel="noopener noreferrer"
                         className="rounded-full px-2.5 py-1 text-[11px] font-medium"
-                        style={{ background: "#EAF0E4", color: "#5C7245" }}
+                        style={{ background: "#E4F4EA", color: "#2F6B48" }}
                       >
                         Publicado en Instagram ✓
                       </a>
@@ -515,7 +515,7 @@ export function SocialComposer({ products, posts }: { products: Product[]; posts
                   onClick={() => setAngle(`${idea.label} — ${idea.description}`)}
                   className="flex flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left"
                   style={
-                    angle?.startsWith(idea.label) ? { background: "#F1E4E5" } : undefined
+                    angle?.startsWith(idea.label) ? { background: "#FBE7F1" } : undefined
                   }
                 >
                   <span className="text-[13px] font-medium text-admin-ink">{idea.label}</span>

@@ -26,7 +26,7 @@ export function AccountNav({ unread }: { unread: number }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex flex-col items-center gap-1 px-1 py-2.5 text-[12px] font-medium md:flex-row md:gap-3 md:rounded-xl md:px-4 md:py-3 md:text-[14.5px] ${
-                  active ? "text-ink md:bg-white md:shadow-[0_4px_16px_rgba(74,63,59,.06)]" : "text-ink/55 hover:text-ink"
+                  active ? "text-ink md:bg-white md:shadow-[0_4px_16px_rgba(59,36,56,.06)]" : "text-ink/55 hover:text-ink"
                 }`}
               >
                 <svg viewBox="0 0 24 24" className="h-[21px] w-[21px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">

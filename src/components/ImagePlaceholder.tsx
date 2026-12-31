@@ -1,24 +1,10 @@
-export function ImagePlaceholder({
-  label,
-  className = "",
-  tone = "warm",
-}: {
-  label: string;
-  className?: string;
-  tone?: "warm" | "gray";
-}) {
-  const bg =
-    tone === "warm"
-      ? "repeating-linear-gradient(45deg,#EFE5DA 0 9px,#F7F1EA 9px 18px)"
-      : "repeating-linear-gradient(45deg,#EDEBE8 0 9px,#F7F6F4 9px 18px)";
-  const color = tone === "warm" ? "#A2938A" : "#9A928E";
-
+/** Shown while a piece has no photo yet: a ball of yarn on the shop's pink. */
+export function ImagePlaceholder({ label, className = "" }: { label: string; className?: string; tone?: "warm" | "gray" }) {
   return (
-    <div
-      className={`flex items-end justify-center p-2 text-center ${className}`}
-      style={{ background: bg, color, font: "9.5px/1.3 ui-monospace, Menlo, monospace", letterSpacing: ".07em", textTransform: "uppercase" }}
-    >
-      {label}
+    <div role="img" aria-label={`${label}: foto pendiente`} className={`flex flex-col items-center justify-center gap-1 bg-cream p-3 text-center text-[12.5px] text-ink/65 ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- small static picture */}
+      <img src="/lana/ovillo.webp" alt="" className="w-1/2 max-w-[150px]" loading="lazy" />
+      Foto en camino
     </div>
   );
 }

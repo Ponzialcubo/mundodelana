@@ -103,7 +103,7 @@ export function ContactForm({
       <button
         type="submit"
         disabled={loading}
-        className="mt-1 rounded-full bg-pink px-6 py-3.5 text-[14.5px] font-medium disabled:opacity-60"
+        className="mt-1 rounded-full bg-ink px-6 py-3.5 text-[14.5px] font-medium text-surface transition hover:bg-pink-deep disabled:opacity-60"
       >
         {loading ? "Enviando…" : "Enviar mensaje"}
       </button>

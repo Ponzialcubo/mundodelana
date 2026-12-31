@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/public/ProductCard";
 import { SearchLauncher } from "@/components/public/SearchLauncher";
 import { FooterWithSettings } from "@/components/public/FooterWithSettings";
+import { PageBanner } from "@/components/public/PageBanner";
+import { SEGMENT_PIECE } from "@/lib/wool/colors";
 import { SEGMENTS } from "@/lib/catalog-segments";
 import { getSiteTexts } from "@/lib/site-texts-server";
 import { getSiteImages } from "@/lib/site-images";
@@ -68,23 +70,17 @@ export default async function CatalogoPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <div className="mx-auto w-full max-w-[1240px] px-5 md:px-8">
-        <section className="flex flex-col gap-4 pb-6 pt-7 md:flex-row md:items-end md:justify-between md:gap-8 md:pb-8 md:pt-10">
-          <div className="flex flex-col gap-1">
-            <span className="text-[11.5px] font-medium uppercase tracking-[.18em] text-ink-soft">{total} piezas tejidas a mano</span>
-            <h1 className="font-serif text-[34px] font-normal leading-tight md:text-[40px]">Tienda</h1>
-            <p className="text-[14.5px] font-light text-ink/70">{texts["shop.intro"]}</p>
+      <PageBanner title="Tienda" text={<>{texts["shop.intro"]} Ahora mismo hay {total} piezas.</>} piece="donut" tint="#EFE3FB">
+        <div className="flex w-full max-w-xl items-center gap-2.5">
+          <div className="min-w-0 flex-1">
+            <SearchLauncher placeholder="Buscar en la tienda…" />
           </div>
-          <div className="flex w-full items-center gap-2.5 md:w-auto">
-            <div className="flex-1 md:w-80 md:flex-none">
-              <SearchLauncher placeholder="Buscar en la tienda…" />
-            </div>
-            <Link href="/catalogo/todo" className="shrink-0 rounded-full bg-ink px-4 py-3 text-[13.5px] font-medium text-surface">
-              Ver todo
-            </Link>
-          </div>
-        </section>
-
+          <Link href="/catalogo/todo" className="shrink-0 rounded-full bg-ink px-5 py-3.5 text-[14.5px] font-medium text-surface transition hover:bg-pink-deep">
+            Ver todo
+          </Link>
+        </div>
+      </PageBanner>
+      <div className="mx-auto w-full max-w-[1240px] px-5 pt-8 md:px-8 md:pt-10">
         {campaign && (
           <section className="pb-8 md:pb-10">
             <CampaignBanner compact campaign={campaign} deadline={deadlinePending(campaign) ? formatMD(campaign.deadlineMD!) : null} />
@@ -92,12 +88,13 @@ export default async function CatalogoPage({ searchParams }: { searchParams: Pro
         )}
 
         <section className="pb-10 md:pb-14">
-          <h2 className="mb-4 font-serif text-[22px] font-normal md:text-[26px]">Explora por categoría</h2>
+          <h2 className="mb-4 font-serif text-[25px] font-normal md:text-[32px]">Explora por categoría</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
             {segments.map((s, i) => (
               <SegmentCard
                 key={s.key}
                 id={s.key}
+                piece={SEGMENT_PIECE[s.key]}
                 href={`/categoria/${s.cats[0].slug}`}
                 photo={s.photo}
                 title={s.title}
@@ -113,7 +110,7 @@ export default async function CatalogoPage({ searchParams }: { searchParams: Pro
           <section className="pb-10 md:pb-14">
             <div className="mb-4 flex items-end justify-between gap-4">
               <div className="flex flex-col">
-                <h2 className="font-serif text-[22px] font-normal md:text-[26px]">Recién salidas del taller</h2>
+                <h2 className="font-serif text-[25px] font-normal md:text-[32px]">Recién salidas del taller</h2>
                 <span className="text-[13.5px] text-ink/60">Las últimas piezas que he subido.</span>
               </div>
               <Link href="/catalogo/todo" className="shrink-0 border-b border-pink pb-0.5 text-[13.5px] font-medium">
@@ -187,12 +184,12 @@ async function SearchResults({ q }: { q: string }) {
 
   return (
     <>
-      <section className="flex flex-col gap-4 px-5 pb-5 pt-7 md:px-14 md:pt-12">
+      <section className="mx-auto w-full max-w-[1240px] flex flex-col gap-4 px-5 pb-5 pt-7 md:px-8 md:pt-12">
         <Link href="/catalogo" className="text-[13.5px] text-ink/60">‹ Tienda</Link>
         <h1 className="font-serif text-[30px] font-normal leading-tight md:text-[40px]">Resultados para «{q}»</h1>
         <SearchLauncher placeholder="Buscar otra cosa…" />
       </section>
-      <section className="px-5 pb-12 md:px-14">
+      <section className="mx-auto w-full max-w-[1240px] px-5 pb-12 md:px-8">
         {products.length > 0 ? (
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-8 xl:grid-cols-4">
             {products.map((p, i) => (

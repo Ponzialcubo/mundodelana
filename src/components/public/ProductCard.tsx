@@ -59,9 +59,9 @@ export function ProductCard({
       </div>
       <div className="flex flex-col gap-0.5 px-0.5">
         {showCategory && product.categoryName && (
-          <span className="text-[11px] uppercase tracking-[.12em] text-ink-soft">{product.categoryName}</span>
+          <span className="text-[12.5px] text-ink-soft">{product.categoryName}</span>
         )}
-        <span className="line-clamp-2 font-serif text-[15px] font-medium leading-snug text-ink md:text-[16.5px]">
+        <span className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink group-hover:text-pink-deep md:text-[16.5px]">
           {product.name}
         </span>
         <span className={priced ? "text-[14px] font-medium text-ink md:text-[15px]" : "text-[13px] text-ink-soft"}>

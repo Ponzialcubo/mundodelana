@@ -140,7 +140,7 @@ export default async function ProductoPage({ params }: { params: Promise<{ slug:
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
-      <div className="px-5 pt-4 text-[12.5px] text-ink/60 md:px-14 md:pt-5">
+      <div className="mx-auto w-full max-w-[1304px] px-5 pt-4 text-[13px] text-ink/65 md:px-8 md:pt-6">
         <Link href="/">Inicio</Link>
         <span className="mx-2">/</span>
         {category && (
@@ -152,17 +152,17 @@ export default async function ProductoPage({ params }: { params: Promise<{ slug:
         <span className="text-ink">{product.name}</span>
       </div>
 
-      <section className="grid grid-cols-1 gap-6 px-5 pb-8 pt-3 md:grid-cols-2 md:gap-10 md:px-14 md:py-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-14 xl:px-20">
+      <section className="mx-auto grid w-full max-w-[1304px] grid-cols-1 gap-6 px-5 pb-8 pt-3 md:grid-cols-2 md:gap-10 md:px-8 md:py-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-14">
         <ProductGallery productName={product.name} items={galleryItems} />
 
         <div className="flex flex-col lg:max-w-[560px] lg:pt-2">
           <div className="mb-3 flex flex-wrap items-center gap-2.5">
-            <span className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium shadow-[0_2px_8px_rgba(74,63,59,.06)]">
+            <span className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium shadow-[0_2px_8px_rgba(59,36,56,.06)]">
               <span className="h-2 w-2 rounded-full" style={{ background: STATUS_DOT[product.pieceStatus] }} />
               {action.label}
             </span>
             {category && (
-              <Link href={`/categoria/${category.slug}`} className="text-[11.5px] font-medium uppercase tracking-[.14em] text-ink-soft hover:text-ink">
+              <Link href={`/categoria/${category.slug}`} className="text-[13.5px] font-medium text-ink-soft hover:text-ink">
                 {category.name}
               </Link>
             )}
@@ -184,7 +184,7 @@ export default async function ProductoPage({ params }: { params: Promise<{ slug:
           </div>
 
           <div id="comprar" className="mt-5 flex flex-col gap-2.5">
-            <Link href={`/encargo?producto=${product.slug}`} className="rounded-full bg-ink px-6 py-4 text-center text-[15.5px] font-medium text-surface transition hover:bg-ink/90">
+            <Link href={`/encargo?producto=${product.slug}`} className="rounded-full bg-ink px-6 py-4 text-center text-[15.5px] font-medium text-surface transition hover:bg-pink-deep">
               {action.cta}
             </Link>
             <a
@@ -270,7 +270,7 @@ export default async function ProductoPage({ params }: { params: Promise<{ slug:
       </section>
 
       {product.relatedTo.length > 0 && (
-        <section className="border-t border-ink/8 bg-white px-5 py-10 md:px-14 md:py-13">
+        <section className="mx-auto w-full max-w-[1304px] px-5 py-10 md:px-8 md:py-14">
           <div className="mb-5 flex items-end justify-between md:mb-6">
             <h2 className="font-serif text-[24px] font-normal md:text-[30px]">También te puede gustar</h2>
             {category && (

@@ -18,14 +18,14 @@ function Encargo({ m }: { m: Msg }) {
   const fallo = m.fase === "no_hecho";
   const idx = FASES.findIndex((f) => f.k === m.fase);
   return (
-    <div className={`flex flex-col gap-2.5 rounded-2xl border p-4 ${fallo ? "border-[#E8C9C6] bg-[#FBF1F0]" : m.fase === "hecho" ? "border-[#CFDCC6] bg-[#F3F7EF]" : "border-admin-ink/10 bg-white"}`}>
+    <div className={`flex flex-col gap-2.5 rounded-2xl border p-4 ${fallo ? "border-[#F3C6DC] bg-[#FDF0F6]" : m.fase === "hecho" ? "border-[#BFE0CB] bg-[#EEF8F1]" : "border-admin-ink/10 bg-white"}`}>
       <div className="flex items-center gap-2 text-[15px]"><Icono n="llave" className="h-4 w-4" /><b className="font-medium">{m.texto}</b></div>
       {fallo ? (
         <p className="text-[13px] text-admin-ink-soft">No se completó. El motivo está abajo.</p>
       ) : (
         <ol className="flex flex-col gap-1.5">
           {FASES.map((f, i) => (
-            <li key={f.k} className={`flex items-center gap-2 text-[13px] ${i < idx ? "text-[#4F6645]" : i === idx ? "font-medium text-admin-ink" : "text-admin-faint"}`}>
+            <li key={f.k} className={`flex items-center gap-2 text-[13px] ${i < idx ? "text-[#2F6B48]" : i === idx ? "font-medium text-admin-ink" : "text-admin-faint"}`}>
               <Icono n={i < idx ? "ok" : f.icono} className={`h-4 w-4 ${i === idx && f.k !== "hecho" ? "animate-pulse" : ""}`} />
               <span>{f.label}{f.k === "en_cola" && i === idx && m.en_cola_delante ? `, ${m.en_cola_delante} antes que el tuyo` : ""}</span>
             </li>
@@ -50,7 +50,7 @@ function Pasos({ paso, fallo }: { paso: number; fallo: boolean }) {
         const mal = n === 4 && fallo && paso === 4;
         return (
           <li key={p} aria-current={ahora ? "step" : undefined} className="flex flex-col gap-1">
-            <span className={`h-1 rounded-full ${mal ? "bg-admin-danger" : hecho ? "bg-[#9CAF88]" : ahora ? "bg-pink" : "bg-admin-ink/10"}`} />
+            <span className={`h-1 rounded-full ${mal ? "bg-admin-danger" : hecho ? "bg-[#7DB58D]" : ahora ? "bg-pink" : "bg-admin-ink/10"}`} />
             <span className={`truncate text-[11px] ${ahora || mal ? "font-medium text-admin-ink" : hecho ? "text-admin-ink-soft" : "text-admin-faint"}`}>{mal ? "No se pudo" : p}</span>
           </li>
         );
@@ -190,12 +190,12 @@ export function AsistenteChat({ id }: { id: number }) {
 
       <div className="flex flex-1 flex-col gap-3 px-4 py-4 md:px-8">
         {d.ref && (
-          <Link href={`/admin/asistente/${d.ref.id}`} className="flex items-center gap-2 self-start rounded-full bg-[#FBF3E4] px-3 py-1.5 text-[13px]">
+          <Link href={`/admin/asistente/${d.ref.id}`} className="flex items-center gap-2 self-start rounded-full bg-[#FDF3DC] px-3 py-1.5 text-[13px]">
             <Icono n="corregir" className="h-4 w-4" /> Corrige el ticket #{d.ref.numero} «{limpiarTitulo(d.ref.titulo)}»
           </Link>
         )}
         {d.viene_de && (
-          <Link href={`/admin/asistente/${d.viene_de.id}`} className="flex items-center gap-2 self-start rounded-full bg-[#FBF3E4] px-3 py-1.5 text-[13px]">
+          <Link href={`/admin/asistente/${d.viene_de.id}`} className="flex items-center gap-2 self-start rounded-full bg-[#FDF3DC] px-3 py-1.5 text-[13px]">
             <Icono n="corregir" className="h-4 w-4" /> Sale del ticket #{d.viene_de.numero} «{limpiarTitulo(d.viene_de.titulo)}»
           </Link>
         )}
@@ -211,7 +211,7 @@ export function AsistenteChat({ id }: { id: number }) {
             if (m.tipo === "encargo") return <li key={m.id}><Encargo m={m} /></li>;
             if (m.tipo === "resultado")
               return (
-                <li key={m.id} className={`flex flex-col gap-2 rounded-2xl border p-4 text-sm ${m.ok ? "border-[#CFDCC6] bg-[#F3F7EF]" : "border-[#E8C9C6] bg-[#FBF1F0]"}`}>
+                <li key={m.id} className={`flex flex-col gap-2 rounded-2xl border p-4 text-sm ${m.ok ? "border-[#BFE0CB] bg-[#EEF8F1]" : "border-[#F3C6DC] bg-[#FDF0F6]"}`}>
                   <div className="flex items-center gap-2"><Icono n={m.ok ? "ok" : "aviso"} className="h-4 w-4" /><b className="font-medium">{m.ok ? "Publicado" : "No se pudo hacer"}</b></div>
                   <Texto t={m.texto} />
                   <time className="text-xs text-admin-muted">{fecha(m.creado)}</time>
@@ -219,7 +219,7 @@ export function AsistenteChat({ id }: { id: number }) {
               );
             if (m.tipo === "propuesta")
               return (
-                <li key={m.id} className={`flex flex-col gap-3 rounded-2xl border p-4 text-sm ${m.viable ? "border-pink bg-white" : "border-[#E8C9C6] bg-[#FBF1F0]"}`}>
+                <li key={m.id} className={`flex flex-col gap-3 rounded-2xl border p-4 text-sm ${m.viable ? "border-pink bg-white" : "border-[#F3C6DC] bg-[#FDF0F6]"}`}>
                   <div className="flex items-center gap-2"><Icono n="llave" className="h-4 w-4" /><b className="font-medium">{m.viable ? "Propuesta: esto es lo que voy a hacer" : "Así no se puede"}</b></div>
                   <Texto t={m.texto} />
                   {m.estado === "propuesta" && abierta && (m.viable ? (
@@ -230,7 +230,7 @@ export function AsistenteChat({ id }: { id: number }) {
                   ) : (
                     <button className={`${SECUNDARIO} self-start`} onClick={() => resolver(m, "descartar")}>Entendido</button>
                   ))}
-                  {m.estado === "confirmada" && <p className="flex items-center gap-1 text-[13px] text-[#4F6645]"><Icono n="ok" className="h-3.5 w-3.5" /> Aceptada</p>}
+                  {m.estado === "confirmada" && <p className="flex items-center gap-1 text-[13px] text-[#2F6B48]"><Icono n="ok" className="h-3.5 w-3.5" /> Aceptada</p>}
                   {m.estado === "descartada" && <p className="text-[13px] text-admin-muted">Descartada</p>}
                 </li>
               );

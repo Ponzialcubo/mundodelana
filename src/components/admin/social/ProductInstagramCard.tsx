@@ -35,7 +35,7 @@ export function ProductInstagramCard({ productId, instagramUrl, posts }: { produ
         <span className="text-xs text-admin-ink-soft">Todavía no está en Instagram.</span>
       )}
       {scheduled?.scheduledFor && (
-        <Link href={`/admin/redes/${scheduled.id}`} className="rounded-lg bg-[#F6E7D3] px-3 py-2 text-xs">
+        <Link href={`/admin/redes/${scheduled.id}`} className="rounded-lg bg-[#FDEFD0] px-3 py-2 text-xs">
           ⏰ Programada para el {new Date(scheduled.scheduledFor).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
         </Link>
       )}

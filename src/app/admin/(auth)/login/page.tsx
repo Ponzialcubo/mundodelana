@@ -72,7 +72,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="rounded-full bg-pink px-6 py-3.5 text-[14.5px] font-medium text-admin-ink disabled:opacity-60"
+            className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-6 py-3.5 text-[14.5px] font-medium disabled:opacity-60"
           >
             {loading ? "Entrando…" : "Entrar"}
           </button>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { OrderForm } from "@/components/public/OrderForm";
+import { PageBanner } from "@/components/public/PageBanner";
 import { FooterWithSettings } from "@/components/public/FooterWithSettings";
 import { getSiteSettings, phoneDigits } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
@@ -30,6 +31,14 @@ export default async function EncargoPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
+      <PageBanner
+        title={product ? `Encargar «${product.name}»` : "Cuéntame qué quieres que teja"}
+        text="Rellenar esto no compromete a nada. Te contesto con precio y plazo, y tú decides después."
+        piece="osito"
+        main="#8CCDB4"
+        accent="#F07F6B"
+        tint="#DDF0E4"
+      />
       <OrderForm phone={phoneDigits(phone)} product={product} customer={customer} />
       <FooterWithSettings />
     </>

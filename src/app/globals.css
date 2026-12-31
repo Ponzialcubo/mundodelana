@@ -1,30 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  /* Web pública — paleta cálida artesanal */
-  --color-cream: #EDE4DA;
-  --color-surface: #F7F1EA;
-  --color-ink: #4A3F3B;
-  --color-ink-soft: #8A7A72;
-  --color-pink: #E8B4B8;
-  --color-pink-deep: #9A6E6E;
-  --color-sage: #9CAF88;
-  --color-sage-deep: #6F8A64;
-  --color-amber: #D9A566;
-  --color-slate: #8FA3B0;
-  --color-muted: #B4A79F;
-  --color-sold-bg: #EFE7DE;
+  /* Web pública — los colores del logo: rosa y lila sobre blanco, tinta berenjena */
+  --color-cream: #F8EAF3;
+  --color-surface: #FFFBFD;
+  --color-ink: #3B2438;
+  --color-ink-soft: #7E6679;
+  --color-pink: #F5A0C4;
+  --color-pink-deep: #A63A73;
+  --color-lilac: #B47FE6;
+  --color-lilac-soft: #EFE3FB;
+  --color-sage: #7DB58D;
+  --color-sage-deep: #3F7A55;
+  --color-amber: #EFB040;
+  --color-slate: #86A9C9;
+  --color-muted: #B9A5B4;
+  --color-sold-bg: #F1E8EE;
 
   /* Backoffice — paleta neutra */
-  --color-admin-bg: #F7F6F4;
-  --color-admin-canvas: #E7E5E2;
-  --color-admin-ink: #1F1B1A;
-  --color-admin-ink-soft: #6E6663;
-  --color-admin-muted: #8B837F;
-  --color-admin-faint: #9A928E;
-  --color-admin-surface-soft: #FAFAF9;
-  --color-admin-accent-soft: #F1E4E5;
-  --color-admin-link: #B2777C;
+  --color-admin-bg: #F8F6F9;
+  --color-admin-canvas: #E9E4EC;
+  --color-admin-ink: #2A1B2E;
+  --color-admin-ink-soft: #6B5C6F;
+  --color-admin-muted: #87798A;
+  --color-admin-faint: #857689;
+  --color-admin-surface-soft: #FBFAFC;
+  --color-admin-accent-soft: #FBE7F1;
+  --color-admin-link: #A63A73;
   --color-admin-danger: #A8544F;
 }
 
@@ -35,6 +37,8 @@
   --color-ink-soft: var(--color-ink-soft);
   --color-pink: var(--color-pink);
   --color-pink-deep: var(--color-pink-deep);
+  --color-lilac: var(--color-lilac);
+  --color-lilac-soft: var(--color-lilac-soft);
   --color-sage: var(--color-sage);
   --color-sage-deep: var(--color-sage-deep);
   --color-amber: var(--color-amber);
@@ -53,8 +57,10 @@
   --color-admin-link: var(--color-admin-link);
   --color-admin-danger: var(--color-admin-danger);
 
-  --font-serif: var(--font-lora);
-  --font-sans: var(--font-work-sans);
+  --font-serif: var(--font-display);
+  --font-sans: var(--font-text);
+  /* Light body text was hard to read on phones: render it at regular weight. */
+  --font-weight-light: 400;
   --font-mono: ui-monospace, Menlo, monospace;
 }
 
@@ -71,14 +77,14 @@ html {
 }
 
 body {
-  font-family: var(--font-work-sans), system-ui, sans-serif;
+  font-family: var(--font-text), system-ui, sans-serif;
   overflow-x: hidden;
   overflow-x: clip;
 }
 
 /* Loading shimmer for images and media */
 .shimmer {
-  background: linear-gradient(100deg, #efe5da 20%, #f7f1ea 40%, #efe5da 60%);
+  background: linear-gradient(100deg, #F6E6F0 20%, #FFFBFD 40%, #F6E6F0 60%);
   background-size: 200% 100%;
   animation: shimmer 1.3s ease-in-out infinite;
 }
@@ -96,3 +102,45 @@ body {
   from { opacity: 0; transform: scale(.985); }
   to { opacity: 1; transform: none; }
 }
+
+/* The display face has one weight and no italics: never let the browser fake them. */
+.font-serif { font-synthesis: none; text-wrap: balance; }
+.font-serif em { font-style: normal; }
+
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-pink-deep);
+  outline-offset: 3px;
+}
+
+/* Shell-stitch edging, the way a blanket is finished: a row of scallops under a coloured band. */
+.scallop-b, .scallop-t { --s: 34px; position: relative; }
+.scallop-b { margin-bottom: calc(var(--s) / 2); }
+.scallop-t { margin-top: calc(var(--s) / 2); }
+.scallop-b::after, .scallop-t::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: calc(var(--s) / 2);
+  background: var(--band, var(--color-cream));
+  z-index: 1;
+  pointer-events: none;
+}
+.scallop-b::after {
+  top: calc(100% - 1px);
+  -webkit-mask: radial-gradient(circle at 50% 0, #000 calc(var(--s) * .49), transparent calc(var(--s) * .5)) 50% 0 / var(--s) 100% repeat-x;
+  mask: radial-gradient(circle at 50% 0, #000 calc(var(--s) * .49), transparent calc(var(--s) * .5)) 50% 0 / var(--s) 100% repeat-x;
+}
+.scallop-t::before {
+  bottom: calc(100% - 1px);
+  -webkit-mask: radial-gradient(circle at 50% 100%, #000 calc(var(--s) * .49), transparent calc(var(--s) * .5)) 50% 0 / var(--s) 100% repeat-x;
+  mask: radial-gradient(circle at 50% 100%, #000 calc(var(--s) * .49), transparent calc(var(--s) * .5)) 50% 0 / var(--s) 100% repeat-x;
+}
+@media (max-width: 767px) { .scallop-b, .scallop-t { --s: 26px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Back office: one clear sans for everything, headings by weight. The display face is for the shop. */
+.panel .font-serif { font-family: var(--font-text), system-ui, sans-serif; font-weight: 650; letter-spacing: -.012em; }
+.panel input::placeholder, .panel textarea::placeholder { color: #857689; }

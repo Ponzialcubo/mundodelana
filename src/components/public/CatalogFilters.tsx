@@ -46,8 +46,8 @@ export function CatalogChip({
       className={`shrink-0 whitespace-nowrap rounded-full transition-colors ${small ? "px-3.5 py-1.5 text-[12.5px]" : "px-4 py-2 text-[13.5px]"}`}
       style={
         active
-          ? { background: "#4A3F3B", color: "#F7F1EA" }
-          : { background: "#fff", color: "#4A3F3B", border: "1px solid rgba(74,63,59,.16)" }
+          ? { background: "#3B2438", color: "#FFFBFD" }
+          : { background: "#fff", color: "#3B2438", border: "1px solid rgba(59,36,56,.16)" }
       }
     >
       {label}

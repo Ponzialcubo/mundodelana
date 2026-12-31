@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/public/ProductCard";
 import { CatalogChip } from "@/components/public/CatalogFilters";
+import { PageBanner } from "@/components/public/PageBanner";
 import { FooterWithSettings } from "@/components/public/FooterWithSettings";
 import { brandMetaFallback } from "@/lib/seo";
 
@@ -56,26 +57,17 @@ export default async function MarcaPage({ params }: { params: Promise<{ slug: st
 
   return (
     <>
-      <section className="flex flex-col gap-3 px-5 pb-4 pt-6 md:flex-row md:items-end md:justify-between md:px-14 md:pb-5 md:pt-11">
-        <div className="flex max-w-2xl flex-col gap-2.5">
-          <span className="font-mono text-[11.5px] uppercase tracking-[.16em] text-ink-soft">Marca</span>
-          <Link href="/catalogo" className="text-[13.5px] text-ink/60">‹ Tienda</Link>
-          <h1 className="font-serif text-[30px] font-normal leading-tight md:text-[42px]">{brand.name}</h1>
-          <p className="text-[14px] font-light leading-relaxed text-ink/75 md:text-[15.5px]">
-            Amigurumis de {brand.name}. Todo se teje a mano y por encargo.
-          </p>
-        </div>
-      </section>
+      <PageBanner title={brand.name} text={`Amigurumis de ${brand.name}. Todo se teje a mano y por encargo.`} piece="estrella" main="#EFB040" tint="#FDEFD0" back={{ href: "/catalogo", label: "Tienda" }} />
 
       {availableBrands.length > 1 && (
-        <nav className="flex gap-2 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:flex-wrap md:px-14">
+        <nav className="mx-auto flex w-full max-w-[1240px] gap-2 overflow-x-auto px-5 pt-5 [scrollbar-width:none] md:flex-wrap md:px-8">
           {availableBrands.map((b) => (
             <CatalogChip key={b.id} label={b.name} active={b.slug === slug} href={`/marca/${b.slug}`} />
           ))}
         </nav>
       )}
 
-      <section className="flex items-center justify-between border-b border-ink/10 px-5 pb-3 pt-1.5 md:px-14">
+      <section className="mx-auto flex w-full max-w-[1240px] items-center justify-between px-5 pt-5 md:px-8">
         <span className="text-[13px] text-ink/65">
           {products.length} {products.length === 1 ? "pieza" : "piezas"}
         </span>
@@ -84,7 +76,7 @@ export default async function MarcaPage({ params }: { params: Promise<{ slug: st
         </Link>
       </section>
 
-      <section className="px-5 py-6 md:px-14 md:py-8">
+      <section className="mx-auto w-full max-w-[1240px] px-5 py-6 md:px-8">
         {products.length > 0 ? (
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-8 xl:grid-cols-4">
             {products.map((p, i) => (

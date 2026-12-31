@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { FaqAccordion } from "@/components/public/FaqAccordion";
+import { PageBanner } from "@/components/public/PageBanner";
 import { FooterWithSettings } from "@/components/public/FooterWithSettings";
 import { getSiteSettings, phoneDigits } from "@/lib/seo";
 
@@ -26,20 +27,13 @@ export default async function FaqPage() {
 
   return (
     <>
-      <section className="flex flex-col items-center gap-4 px-5 py-12 text-center md:px-14 md:py-14">
-        <span className="font-mono text-[11.5px] uppercase tracking-[.16em] text-ink-soft">
-          Preguntas frecuentes
-        </span>
-        <h1 className="max-w-xl font-serif text-[30px] font-normal leading-tight md:text-[42px]">
-          Lo que suelen preguntarme antes de encargar
-        </h1>
-      </section>
+      <PageBanner title="Preguntas frecuentes" text="Lo que suelen preguntarme antes de encargar: plazos, materiales, envíos y pagos." piece="conejo" main="#86B8E6" accent="#F4F1EA" tint="#DDEAF7" />
 
-      <section className="px-5 pb-14 md:px-14 md:pb-16">
+      <section className="mx-auto w-full max-w-[920px] px-5 pb-14 pt-10 md:pb-16">
         <FaqAccordion faqs={faqs} />
       </section>
 
-      <section className="flex flex-col items-center gap-5 border-t border-ink/8 bg-white px-5 py-14 text-center md:px-14">
+      <section className="flex flex-col items-center gap-5 px-5 pb-16 pt-2 text-center">
         <h2 className="font-serif text-2xl font-normal md:text-[30px]">¿No encuentras tu respuesta?</h2>
         <p className="max-w-md text-[14.5px] font-light text-ink/75">
           Escríbeme y te contesto yo, no un bot. De lunes a sábado, normalmente el mismo día.
@@ -49,7 +43,7 @@ export default async function FaqPage() {
             href={`https://wa.me/${phoneDigits(phone)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-pink px-6 py-3.5 text-[14.5px] font-medium"
+            className="rounded-full bg-ink px-6 py-3.5 text-[14.5px] font-medium text-surface transition hover:bg-pink-deep"
           >
             Escribir por WhatsApp
           </a>

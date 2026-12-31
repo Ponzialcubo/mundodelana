@@ -19,7 +19,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <div className="min-h-screen">
       <AdminSidebar counts={{ orders, messages, asistente }} adminName={admin?.name ?? "Admin"} diseno={leerDiseno(settings?.panelDesign)} />
       {/* The desktop sidebar is fixed: leave its width. Bottom padding leaves room for the mobile tab bar. */}
-      <main className="min-w-0 overflow-x-clip pb-24 md:ml-[232px] md:pb-0">{children}</main>
+      <main className="min-w-0 overflow-x-clip pb-24 md:ml-[248px] md:pb-0">{children}</main>
     </div>
   );
 }

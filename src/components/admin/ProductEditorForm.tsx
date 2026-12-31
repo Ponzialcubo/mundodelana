@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { slugify } from "@/lib/slugify";
 import { AiGenerateButton } from "@/components/admin/AiGenerateButton";
 import { FramingEditor } from "@/components/admin/FramingEditor";
 import { ProductInstagramCard } from "@/components/admin/social/ProductInstagramCard";
+import { AdminIcon } from "@/components/admin/AdminIcon";
+import { formatPrice } from "@/lib/format-price";
 import { FRAMES, frameStyle } from "@/lib/framing";
 import { ImproveImageDialog } from "@/components/admin/ImproveImageDialog";
 import { buildProductPhotoPrompt } from "@/lib/image-edit-prompt";
@@ -65,7 +67,7 @@ const EMPTY: ProductFormData = {
   publicationStatus: "BORRADOR",
   pieceStatus: "DISPONIBLE",
   featured: false,
-  priceType: "STOCK",
+  priceType: "PERSONALIZADO",
   price: "",
   instagramUrl: "",
   tiktokUrl: "",
@@ -87,9 +89,15 @@ const PIECE_STATUS_OPTIONS: { value: ProductFormData["pieceStatus"]; label: stri
   { value: "VENDIDO_POR_ENCARGO", label: "Vendido por encargo" },
 ];
 
-const INPUT = "rounded-lg border border-admin-ink/14 bg-admin-bg px-4 py-2.5 text-sm outline-none";
-const CARD = "flex flex-col gap-4 rounded-xl border border-admin-ink/10 bg-white p-5 md:p-6";
-const LABEL = "text-[13px] font-medium text-admin-ink/85";
+const INPUT = "w-full rounded-xl border border-admin-ink/16 bg-white px-4 py-3 text-[15px] outline-none transition focus:border-pink-deep focus:ring-3 focus:ring-pink/30";
+const CARD = "flex flex-col gap-4 rounded-2xl border border-admin-ink/8 bg-white p-5 md:p-6";
+const LABEL = "text-[14px] font-medium text-admin-ink";
+
+/** Everything the AI can write. */
+type AiField = "name" | "shortDescription" | "description" | "materials" | "metaTitle" | "metaDescription" | "categoryIds" | "brandIds" | "relatedIds";
+const AI_FIELDS: AiField[] = ["name", "shortDescription", "description", "materials", "metaTitle", "metaDescription", "categoryIds", "brandIds", "relatedIds"];
+const AI_STEPS = ["Mirando las fotos…", "Escribiendo la descripción…", "Eligiendo categoría y materiales…", "Preparando cómo saldrá en Google…"];
+const isEmpty = (v: string | string[]) => v.length === 0;
 
 type UploadResult = { url: string; mediaType: "image" | "video"; posterUrl?: string };
 
@@ -127,8 +135,8 @@ function Chips<T extends { id: string; name: string }>({
             key={o.id}
             type="button"
             onClick={() => onToggle(o.id)}
-            className="rounded-full px-3 py-1.5 text-[13px]"
-            style={on ? { background: "#1F1B1A", color: "#F7F6F4" } : { background: "#fff", border: "1px solid rgba(31,27,26,.14)" }}
+            aria-pressed={on}
+            className={`min-h-9 rounded-full border px-3.5 py-1.5 text-[13.5px] transition ${on ? "border-admin-ink bg-admin-ink text-white" : "border-admin-ink/16 bg-white hover:border-admin-ink/40"}`}
           >
             {on ? "✓ " : ""}
             {o.name}
@@ -139,12 +147,15 @@ function Chips<T extends { id: string; name: string }>({
   );
 }
 
+const AI_TAG = <span className="rounded-full bg-lilac-soft px-2 py-0.5 text-[12px] font-medium text-[#5E3A86]">Escrito por la IA</span>;
+
 export function ProductEditorForm({
   initial,
   categories,
   brands,
   relatedOptions,
   instagram,
+  autoFill = false,
 }: {
   initial?: ProductFormData;
   categories: Category[];
@@ -152,6 +163,8 @@ export function ProductEditorForm({
   relatedOptions: RelatedOption[];
   /** Instagram status, only when editing a saved product. */
   instagram?: { url: string | null; posts: { id: string; status: string; scheduledFor: string | null }[] };
+  /** Start writing the sheet as soon as it opens («Completar con IA» in the list). */
+  autoFill?: boolean;
 }) {
   const router = useRouter();
   const isEdit = Boolean(initial?.id);
@@ -166,16 +179,35 @@ export function ProductEditorForm({
   const [error, setError] = useState("");
   const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const [autofilling, setAutofilling] = useState(false);
+  const [aiStep, setAiStep] = useState(0);
+  const [notes, setNotes] = useState("");
+  const [aiFields, setAiFields] = useState<Set<AiField>>(new Set()); // written by the AI and not touched since
+  const [beforeAi, setBeforeAi] = useState<FormFields | null>(null); // to undo the last run
+  const [open, setOpen] = useState(isEdit); // the rest of the sheet, folded until there is something to check
+  const [dirty, setDirty] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [framingUrl, setFramingUrl] = useState<string | null>(null); // url of the photo being framed
   const [improving, setImproving] = useState<string | null>(null); // url of the photo being improved with AI
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  function touch(key: string) {
+    setDirty(true);
+    setAiFields((f) => {
+      if (!f.has(key as AiField)) return f;
+      const next = new Set(f);
+      next.delete(key as AiField);
+      return next;
+    });
+  }
+
   function set<K extends keyof FormFields>(key: K, value: FormFields[K]) {
     setData((d) => ({ ...d, [key]: value }));
+    touch(key);
   }
 
   function toggle(key: "categoryIds" | "brandIds" | "relatedIds", id: string) {
     setData((d) => ({ ...d, [key]: d[key].includes(id) ? d[key].filter((x) => x !== id) : [...d[key], id] }));
+    touch(key);
   }
 
   function onNameChange(name: string) {
@@ -204,6 +236,7 @@ export function ProductEditorForm({
   async function onFilesPick(files: FileList) {
     const list = Array.from(files);
     setError("");
+    setDirty(true);
     setUploadProgress({ done: 0, total: list.length });
     let failed = 0;
     for (const [index, file] of list.entries()) {
@@ -231,15 +264,18 @@ export function ProductEditorForm({
   }
 
   function removeMedia(url: string) {
+    setDirty(true);
     setMedia((m) => m.filter((i) => i.url !== url));
   }
 
   function setFraming(url: string, framing: { focalX: number; focalY: number; zoom: number }) {
+    setDirty(true);
     setMedia((m) => m.map((i) => (i.url === url ? { ...i, ...framing } : i)));
   }
 
   function moveMedia(index: number, target: number) {
     if (target < 0 || target >= media.length) return;
+    setDirty(true);
     setMedia((m) => {
       const next = [...m];
       const [item] = next.splice(index, 1);
@@ -248,46 +284,84 @@ export function ProductEditorForm({
     });
   }
 
-  // Asks the AI to write the sheet from the photos. Only empty fields are
-  // filled, so nothing the owner already typed is overwritten.
+  const photoUrls = media.filter((m) => m.mediaType === "IMAGE").map((m) => m.url);
+  const canFill = photoUrls.length > 0 || data.name.trim().length > 0;
+  const missing = AI_FIELDS.filter((k) => k !== "brandIds" && k !== "relatedIds" && isEmpty(data[k]));
+
+  // The AI writes the sheet from the photos and whatever she typed. It fills the
+  // empty fields and rewrites its own; what she wrote herself is never touched.
   async function autofill() {
     setAutofilling(true);
+    setAiStep(0);
     setError("");
+    const ticker = setInterval(() => setAiStep((i) => Math.min(i + 1, AI_STEPS.length - 1)), 5000);
     try {
+      const ownName = aiFields.has("name") ? "" : data.name;
       const res = await fetch("/api/admin/productos/autorrellenar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageUrls: media.filter((m) => m.mediaType === "IMAGE").map((m) => m.url) }),
+        body: JSON.stringify({ imageUrls: photoUrls, notes, name: ownName || (photoUrls.length ? "" : data.name), priceType: data.priceType, productId: initial?.id }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error);
-      setData((d) => {
-        const name = d.name || json.name;
-        return {
-          ...d,
-          name,
-          slug: slugTouched || d.slug ? d.slug : slugify(name),
-          shortDescription: d.shortDescription || json.shortDescription,
-          description: d.description || json.description,
-          materials: d.materials || json.materials,
-          metaTitle: d.metaTitle || json.metaTitle,
-          metaDescription: d.metaDescription || json.metaDescription,
-          categoryIds: d.categoryIds.length ? d.categoryIds : json.categoryIds,
-        };
-      });
+      const written = new Set<AiField>();
+      const next: FormFields = { ...data };
+      for (const key of AI_FIELDS) {
+        const value = json[key] as string | string[] | undefined;
+        if (!value || isEmpty(value) || !(isEmpty(data[key]) || aiFields.has(key))) continue;
+        (next as Record<AiField, string | string[]>)[key] = value;
+        written.add(key);
+      }
+      if (!slugTouched && written.has("name")) next.slug = slugify(next.name);
+      setBeforeAi(data);
+      setData(next);
+      setAiFields(written);
+      setDirty(true);
+      setOpen(true);
+      requestAnimationFrame(() => sheetRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : "No se ha podido rellenar con IA.");
+      setError(err instanceof Error && err.message ? err.message : "No se ha podido rellenar con IA. Prueba otra vez.");
     } finally {
+      clearInterval(ticker);
       setAutofilling(false);
     }
   }
+
+  function undoAi() {
+    if (!beforeAi) return;
+    setData((d) => {
+      const next = { ...d };
+      for (const key of aiFields) (next as Record<AiField, string | string[]>)[key] = beforeAi[key];
+      if (!slugTouched) next.slug = slugify(next.name);
+      return next;
+    });
+    setAiFields(new Set());
+    setBeforeAi(null);
+  }
+
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoFill || autoStarted.current || !canFill) return;
+    autoStarted.current = true;
+    autofill();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when it opens
+  }, []);
+
+  // Leaving with unsaved work asks first.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
 
   // The cover is the first photo in the list (videos can't be a cover).
   const coverIndex = media.findIndex((i) => i.mediaType === "IMAGE");
 
   async function save(publicationStatus?: ProductFormData["publicationStatus"]) {
     if (!data.name.trim()) {
-      setError("Ponle un nombre al producto antes de guardar.");
+      setError("Falta el nombre. Escríbelo o pulsa «Rellenar con IA» y te propongo uno.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     setLoading(true);
@@ -308,11 +382,15 @@ export function ProductEditorForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.error);
+      }
+      setDirty(false);
       router.push("/admin/productos");
       router.refresh();
-    } catch {
-      setError("No se ha podido guardar. Revisa los campos.");
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "No se ha podido guardar. Revisa los campos.");
     } finally {
       setLoading(false);
     }
@@ -325,7 +403,7 @@ export function ProductEditorForm({
         type="button"
         onClick={() => save("BORRADOR")}
         disabled={loading || uploading || autofilling}
-        className="flex-1 rounded-full border border-admin-ink/16 bg-white px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+        className="min-h-11 flex-1 rounded-full border border-admin-ink/16 bg-white px-4 text-[14.5px] font-medium transition hover:border-admin-ink/40 disabled:opacity-60"
       >
         Guardar borrador
       </button>
@@ -333,9 +411,9 @@ export function ProductEditorForm({
         type="button"
         onClick={() => save("PUBLICADO")}
         disabled={loading || uploading || autofilling}
-        className="flex-1 rounded-full bg-pink px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+        className="min-h-11 flex-1 rounded-full bg-admin-ink px-4 text-[14.5px] font-medium text-white transition hover:bg-pink-deep disabled:opacity-60"
       >
-        {loading ? "Guardando…" : data.publicationStatus === "PUBLICADO" ? "Guardar y publicar" : "Publicar"}
+        {loading ? "Guardando…" : data.publicationStatus === "PUBLICADO" ? "Guardar cambios" : "Publicar"}
       </button>
     </>
   );
@@ -356,16 +434,15 @@ export function ProductEditorForm({
 
       {error && <p className="rounded-lg bg-admin-accent-soft px-4 py-3 text-sm text-admin-danger">{error}</p>}
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_330px]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="flex min-w-0 flex-col gap-5">
 
       {/* 1. Photos */}
       <div className={CARD}>
         <div className="flex flex-col gap-0.5">
-          <span className="font-serif text-base font-medium">Fotos y vídeos</span>
-          <span className="text-xs text-admin-faint">
-            La primera foto es la portada. Toca una foto para encuadrarla (moverla y acercarla) tal como se verá en la
-            tienda, o pulsa «✨ Mejorar» para ponerle un fondo profesional con ChatGPT o Gemini.
+          <span className="font-serif text-lg font-medium">1. Sube las fotos</span>
+          <span className="text-[13.5px] text-admin-ink-soft">
+            {media.length ? "La primera es la portada. Toca una foto para encuadrarla." : "Con el móvil vale. También puedes subir vídeos."}
           </span>
         </div>
 
@@ -380,7 +457,14 @@ export function ProductEditorForm({
           }}
         />
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+        <div
+          className={media.length ? "grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" : ""}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            if (!uploading && e.dataTransfer.files.length) onFilesPick(e.dataTransfer.files);
+          }}
+        >
           {media.map((item, index) => (
             <div key={item.url} className="relative flex flex-col gap-1.5">
               <button
@@ -396,17 +480,12 @@ export function ProductEditorForm({
                   className="h-full w-full object-cover"
                   style={frameStyle(item)}
                 />
-                {item.mediaType === "IMAGE" && (
-                  <span className="absolute bottom-1.5 left-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium text-admin-ink">
-                    Encuadre
-                  </span>
-                )}
               </button>
               {item.mediaType === "IMAGE" && (
                 <button
                   type="button"
                   onClick={() => setImproving(item.url)}
-                  className="absolute bottom-[42px] right-1.5 rounded-full bg-admin-ink/80 px-2 py-1 text-[10px] font-medium text-white"
+                  className="absolute bottom-[42px] right-1.5 rounded-full bg-admin-ink/85 px-2.5 py-1.5 text-[12px] font-medium text-white"
                 >
                   ✨ Mejorar
                 </button>
@@ -466,7 +545,7 @@ export function ProductEditorForm({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="flex aspect-[4/5] flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-admin-ink/25 text-sm text-admin-ink-soft disabled:opacity-60"
+            className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-pink bg-admin-accent-soft/50 text-[15px] font-medium text-admin-ink transition hover:bg-admin-accent-soft disabled:opacity-60 ${media.length ? "aspect-[4/5]" : "h-44 w-full md:h-52"}`}
           >
             {uploading ? (
               <span>
@@ -474,40 +553,113 @@ export function ProductEditorForm({
               </span>
             ) : (
               <>
-                <span className="text-2xl leading-none">+</span>
+                <AdminIcon name="photos" className="h-8 w-8 text-pink-deep" />
                 <span>{media.length ? "Añadir más" : "Añadir fotos"}</span>
+                {!media.length && <span className="hidden text-[13px] font-normal text-admin-ink-soft md:block">o arrástralas aquí</span>}
               </>
             )}
           </button>
         </div>
+      </div>
 
-        {media.some((m) => m.mediaType === "IMAGE") && (
+      {/* 2. The basics: all she has to type */}
+      <div className={CARD}>
+        <div className="flex flex-col gap-0.5">
+          <span className="font-serif text-lg font-medium">2. Lo básico</span>
+          <span className="text-[13.5px] text-admin-ink-soft">Con el precio basta. El nombre y las notas son opcionales.</span>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <span className={LABEL}>¿Cómo se vende?</span>
+            <div className="flex rounded-xl bg-admin-bg p-1" role="group" aria-label="Cómo se vende">
+              {(
+                [
+                  ["PERSONALIZADO", "Por encargo"],
+                  ["STOCK", "Ya está hecha"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={data.priceType === value}
+                  onClick={() => set("priceType", value)}
+                  className={`min-h-10 flex-1 rounded-lg text-[14.5px] font-medium transition ${data.priceType === value ? "bg-white shadow-[0_1px_4px_rgba(42,27,46,.16)]" : "text-admin-ink-soft"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="flex flex-col gap-1.5">
+            <span className={LABEL}>Precio</span>
+            <span className="relative">
+              <input type="number" min="0" step="0.5" inputMode="decimal" value={data.price} onChange={(e) => set("price", e.target.value)} placeholder="0" className={`${INPUT} pr-10`} />
+              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-admin-ink-soft">€</span>
+            </span>
+            <span className="text-[13px] text-admin-ink-soft">
+              {Number(data.price) > 0 ? `En la tienda: «${data.priceType === "PERSONALIZADO" ? "desde " : ""}${data.price} €»` : "Sin precio se ve «Consultar precio»."}
+            </span>
+          </label>
+        </div>
+        <label className="flex flex-col gap-1.5">
+          <span className="flex items-center gap-2">
+            <span className={LABEL}>Nombre</span>
+            {aiFields.has("name") && AI_TAG}
+          </span>
+          <input value={data.name} onChange={(e) => onNameChange(e.target.value)} placeholder="Déjalo vacío y la IA te propone uno" className={INPUT} />
+        </label>
+        <label className="flex flex-col gap-1.5">
+          <span className={LABEL}>Algo que deba saber la IA</span>
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Mide 25 cm, es para bebés, se puede hacer en otros colores…" className={INPUT} />
+        </label>
+      </div>
+
+      {/* 3. The AI writes the rest */}
+      <div className="flex flex-col gap-4 rounded-2xl bg-admin-ink p-5 text-white md:flex-row md:items-center md:justify-between md:p-6">
+        <div className="flex flex-col gap-1" aria-live="polite">
+          <span className="font-serif text-lg font-medium">3. La IA rellena el resto</span>
+          <span className="text-[14px] text-white/80">
+            {autofilling
+              ? AI_STEPS[aiStep]
+              : aiFields.size
+                ? "Listo. Repasa los textos de abajo y publica."
+                : missing.length
+                  ? "Descripción, materiales, categoría, Google y piezas relacionadas. Lo que hayas escrito tú no se toca."
+                  : "La ficha ya está completa."}
+          </span>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {beforeAi && !autofilling && aiFields.size > 0 && (
+            <button type="button" onClick={undoAi} className="min-h-11 rounded-full px-4 text-[14.5px] font-medium text-white/85 hover:text-white">
+              Deshacer
+            </button>
+          )}
           <button
             type="button"
             onClick={autofill}
-            disabled={autofilling || uploading}
-            className="flex items-center justify-center gap-2 rounded-lg border border-pink/50 bg-admin-accent-soft px-4 py-3 text-sm font-medium disabled:opacity-60"
+            disabled={autofilling || uploading || !canFill || (missing.length === 0 && aiFields.size === 0)}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-pink px-6 text-[15.5px] font-semibold text-admin-ink transition hover:bg-white disabled:opacity-50"
           >
-            {autofilling ? "Mirando las fotos…" : "✨ Rellenar la ficha a partir de las fotos"}
+            {autofilling ? <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-admin-ink/25 border-t-admin-ink" /> : <span aria-hidden="true">✨</span>}
+            {autofilling ? "Escribiendo…" : aiFields.size ? "Escribir otra versión" : "Rellenar con IA"}
           </button>
-        )}
+        </div>
+        {!canFill && <span className="text-[13px] text-white/75 md:hidden">Sube una foto o escribe el nombre para empezar.</span>}
       </div>
 
-      {/* 2. Basics */}
-      <div className={CARD}>
-        <span className="font-serif text-base font-medium">Ficha</span>
-        <label className="flex flex-col gap-1.5">
-          <span className={LABEL}>Nombre</span>
-          <input
-            value={data.name}
-            onChange={(e) => onNameChange(e.target.value)}
-            placeholder="Osito Lucas"
-            className={INPUT}
-          />
-        </label>
+      {/* The rest of the sheet: folded on a new product until the AI (or she) fills it */}
+      <div ref={sheetRef} className="scroll-mt-20">
+        {open ? (
+          <div className={CARD}>
+            <span className="font-serif text-lg font-medium">Ficha</span>
+            <div className="flex flex-col gap-2">
+              <span className="flex items-center gap-2"><span className={LABEL}>Categoría</span>{aiFields.has("categoryIds") && AI_TAG}</span>
+              <Chips options={categories} selected={data.categoryIds} onToggle={(id) => toggle("categoryIds", id)} />
+              {data.categoryIds.length === 0 && <span className="text-[13px] text-admin-ink-soft">Sin categoría no aparecerá en los filtros de la tienda.</span>}
+            </div>
         <label className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className={LABEL}>Frase corta</span>
+            <span className="flex items-center gap-2"><span className={LABEL}>Frase corta</span>{aiFields.has("shortDescription") && AI_TAG}</span>
             <AiGenerateButton field="shortDescription" context={aiContext} onGenerated={(text) => set("shortDescription", text)} />
           </div>
           <input
@@ -519,7 +671,7 @@ export function ProductEditorForm({
         </label>
         <label className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className={LABEL}>Descripción</span>
+            <span className="flex items-center gap-2"><span className={LABEL}>Descripción</span>{aiFields.has("description") && AI_TAG}</span>
             <AiGenerateButton field="description" context={aiContext} onGenerated={(text) => set("description", text)} />
           </div>
           <textarea
@@ -531,7 +683,7 @@ export function ProductEditorForm({
           />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className={LABEL}>Materiales</span>
+          <span className="flex items-center gap-2"><span className={LABEL}>Materiales</span>{aiFields.has("materials") && AI_TAG}</span>
           <textarea
             value={data.materials}
             onChange={(e) => set("materials", e.target.value)}
@@ -540,25 +692,31 @@ export function ProductEditorForm({
             className={INPUT}
           />
         </label>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setOpen(true)} className="min-h-11 w-full rounded-2xl text-center text-[14.5px] font-medium text-admin-link hover:underline">
+            Prefiero escribir la ficha yo
+          </button>
+        )}
       </div>
 
       {/* 5. Advanced: everything here has a sensible automatic default */}
-      <details className="group rounded-xl border border-admin-ink/10 bg-white">
+      <details className={`group rounded-2xl border border-admin-ink/8 bg-white ${open ? "" : "hidden"}`}>
         <summary className="flex cursor-pointer list-none items-center justify-between p-5 md:p-6">
           <span className="flex flex-col">
-            <span className="font-serif text-base font-medium">Opciones avanzadas</span>
-            <span className="text-xs text-admin-faint">Marca, enlace, Google, relacionados y redes. Opcional.</span>
+            <span className="font-serif text-lg font-medium">Más opciones</span>
+            <span className="text-xs text-admin-faint">Personaje, Google, piezas relacionadas y redes. Ya tienen un valor automático.</span>
           </span>
           <span className="text-admin-ink-soft transition group-open:rotate-90">›</span>
         </summary>
 
         <div className="flex flex-col gap-6 border-t border-admin-ink/8 p-5 md:p-6">
           <div className="flex flex-col gap-2">
-            <span className={LABEL}>Marca o colección</span>
+            <span className="flex items-center gap-2"><span className={LABEL}>Personaje o colección</span>{aiFields.has("brandIds") && AI_TAG}</span>
             {brands.length ? (
               <Chips options={brands} selected={data.brandIds} onToggle={(id) => toggle("brandIds", id)} />
             ) : (
-              <span className="text-xs text-admin-faint">No hay marcas creadas (Más → Marcas).</span>
+              <span className="text-xs text-admin-faint">Aún no hay personajes creados.</span>
             )}
           </div>
 
@@ -581,7 +739,7 @@ export function ProductEditorForm({
           </label>
 
           <div className="flex flex-col gap-4">
-            <span className={LABEL}>Cómo aparece en Google</span>
+            <span className="flex items-center gap-2"><span className={LABEL}>Cómo aparece en Google</span>{aiFields.has("metaTitle") && AI_TAG}</span>
             <label className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-admin-ink-soft">Título (hasta 60 caracteres)</span>
@@ -610,7 +768,7 @@ export function ProductEditorForm({
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className={LABEL}>También te puede gustar</span>
+            <span className="flex items-center gap-2"><span className={LABEL}>También te puede gustar</span>{aiFields.has("relatedIds") && AI_TAG}</span>
             <Chips options={relatedOptions} selected={data.relatedIds} onToggle={(id) => toggle("relatedIds", id)} />
             <span className="text-xs text-admin-faint">Piezas que se muestran al final de la ficha.</span>
           </div>
@@ -649,13 +807,13 @@ export function ProductEditorForm({
       <aside className="flex flex-col gap-5 lg:sticky lg:top-6">
         <div className={CARD}>
           <div className="flex items-center justify-between gap-2">
-            <span className="font-serif text-base font-medium">Publicación</span>
+            <span className="font-serif text-lg font-medium">Publicación</span>
             <span
               className="rounded-full px-2.5 py-1 text-[11px] font-medium"
               style={
                 data.publicationStatus === "PUBLICADO"
-                  ? { background: "#E3EADB", color: "#4F6645" }
-                  : { background: "#F1E4E5", color: "#7A4E52" }
+                  ? { background: "#DDF0E4", color: "#2F6B48" }
+                  : { background: "#FBE7F1", color: "#8C2F60" }
               }
             >
               {{ PUBLICADO: "En la tienda", BORRADOR: "Borrador", ARCHIVADO: "Archivado" }[data.publicationStatus]}
@@ -666,58 +824,27 @@ export function ProductEditorForm({
           </span>
           <div className="hidden flex-col gap-2 md:flex">{saveButtons}</div>
         </div>
-      <div className={CARD}>
-        <span className="font-serif text-base font-medium">Precio</span>
-        <div className="flex rounded-full bg-admin-bg p-1">
-          {(
-            [
-              ["STOCK", "Pieza hecha"],
-              ["PERSONALIZADO", "Por encargo"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => set("priceType", value)}
-              className="flex-1 rounded-full py-2 text-sm font-medium"
-              style={data.priceType === value ? { background: "#fff" } : {}}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <label className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-2 rounded-lg border border-admin-ink/14 bg-admin-bg px-4 py-2.5">
-            <input
-              type="number"
-              inputMode="decimal"
-              value={data.price}
-              onChange={(e) => set("price", e.target.value)}
-              placeholder="0"
-              className="flex-1 bg-transparent text-sm outline-none"
-            />
-            <span className="text-sm text-admin-faint">€</span>
+      {/* How the card will look in the shop */}
+      <div className={`${CARD} hidden lg:flex`}>
+        <span className="font-serif text-lg font-medium">Así se verá en la tienda</span>
+        <div className="mx-auto flex w-[210px] flex-col gap-2.5">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-cream">
+            {coverIndex >= 0 ? (
+              // eslint-disable-next-line @next/next/no-img-element -- same crop as the shop card
+              <img src={media[coverIndex].url} alt="" className="h-full w-full object-cover" style={frameStyle(media[coverIndex])} />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- static picture
+              <img src="/lana/ovillo.webp" alt="" className="h-full w-full object-contain p-8 opacity-60" />
+            )}
           </div>
-          <span className="text-xs text-admin-faint">
-            {data.priceType === "PERSONALIZADO"
-              ? Number(data.price) > 0
-                ? `Se hace a medida. En la tienda aparece como «desde ${data.price} €».`
-                : "Sin precio, en la tienda aparece «Consultar precio»."
-              : Number(data.price) > 0
-                ? "Ya está hecha y lista para enviar. Precio cerrado."
-                : "Sin precio, en la tienda aparece «Consultar precio»."}
-          </span>
-        </label>
+          <div className="flex flex-col gap-0.5">
+            <span className="line-clamp-2 text-[15.5px] font-semibold leading-snug">{data.name || "Nombre de la pieza"}</span>
+            <span className="text-[14px]">{formatPrice(data.price || 0, data.priceType)}</span>
+          </div>
+        </div>
       </div>
 
       <div className={CARD}>
-        <div className="flex flex-col gap-2">
-          <span className="font-serif text-base font-medium">Categoría</span>
-          <Chips options={categories} selected={data.categoryIds} onToggle={(id) => toggle("categoryIds", id)} />
-          {data.categoryIds.length === 0 && (
-            <span className="text-xs text-admin-faint">Sin categoría no aparecerá en los filtros del catálogo.</span>
-          )}
-        </div>
         <label className="flex flex-col gap-1.5">
           <span className={LABEL}>¿Cómo está la pieza?</span>
           <select

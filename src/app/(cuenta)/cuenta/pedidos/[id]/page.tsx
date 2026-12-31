@@ -59,7 +59,7 @@ export default async function PedidoDetallePage({ params }: { params: Promise<{ 
               <div className="flex flex-1 flex-col items-center gap-1.5 whitespace-nowrap">
                 <span
                   className="h-2.5 w-2.5 rounded-full"
-                  style={{ background: i <= currentStepIndex ? STATE_DOT[order.state] : "#EFE7DE" }}
+                  style={{ background: i <= currentStepIndex ? STATE_DOT[order.state] : "#F1E8EE" }}
                 />
                 <span className={`text-[11px] ${i <= currentStepIndex ? "font-medium text-ink" : "text-ink/40"}`}>
                   {STATE_LABEL[step]}
@@ -68,7 +68,7 @@ export default async function PedidoDetallePage({ params }: { params: Promise<{ 
               {i < STATE_STEPS.length - 1 && (
                 <span
                   className="h-px flex-1"
-                  style={{ background: i < currentStepIndex ? STATE_DOT[order.state] : "#EFE7DE" }}
+                  style={{ background: i < currentStepIndex ? STATE_DOT[order.state] : "#F1E8EE" }}
                 />
               )}
             </div>

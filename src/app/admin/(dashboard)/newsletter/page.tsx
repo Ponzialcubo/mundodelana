@@ -15,7 +15,7 @@ export default async function AdminNewsletterPage() {
         </div>
         <div className="flex gap-2.5">
           <button className="rounded-full border border-admin-ink/16 bg-white px-4 py-2.5 text-sm font-medium">Exportar CSV</button>
-          <button className="rounded-full bg-pink px-4 py-2.5 text-sm font-medium">Redactar y enviar aviso</button>
+          <button className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-2.5 text-sm font-medium">Redactar y enviar aviso</button>
         </div>
       </div>
 
@@ -39,7 +39,7 @@ export default async function AdminNewsletterPage() {
                 <td className="px-4 py-3">
                   <span
                     className="rounded-full px-2.5 py-1 text-xs font-medium"
-                    style={s.state === "ACTIVO" ? { background: "#EAF0E4", color: "#5C7245" } : { background: "#F3F1EE", color: "#8B837F" }}
+                    style={s.state === "ACTIVO" ? { background: "#E4F4EA", color: "#2F6B48" } : { background: "#F4F1F6", color: "#87798A" }}
                   >
                     {s.state === "ACTIVO" ? "Activo" : "Baja"}
                   </span>

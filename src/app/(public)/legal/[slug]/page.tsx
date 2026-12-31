@@ -41,7 +41,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
 
   return (
     <>
-      <section className="grid grid-cols-1 gap-8 px-5 py-8 md:grid-cols-[220px_1fr] md:px-14 md:py-10">
+      <section className="grid grid-cols-1 mx-auto w-full max-w-[1100px] gap-8 px-5 py-8 md:grid-cols-[220px_1fr] md:px-8 md:py-10">
         <aside className="flex flex-row gap-2 overflow-auto md:sticky md:top-6 md:flex-col md:gap-1.5 md:self-start">
           {NAV.map((item) => (
             <Link
@@ -50,8 +50,8 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
               className="rounded-lg px-3.5 py-2.5 text-sm whitespace-nowrap"
               style={
                 item.slug === slug
-                  ? { background: "#fff", border: "1px solid rgba(74,63,59,.14)", fontWeight: 500 }
-                  : { color: "rgba(74,63,59,.7)" }
+                  ? { background: "#fff", border: "1px solid rgba(59,36,56,.14)", fontWeight: 500 }
+                  : { color: "rgba(59,36,56,.7)" }
               }
             >
               {item.label}

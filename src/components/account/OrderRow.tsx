@@ -4,7 +4,7 @@ import { STATE_DOT, STATE_LABEL, formatDate } from "@/lib/order-state";
 
 export function OrderRow({ order }: { order: { id: string; ref: string; requestText: string; state: OrderState; createdAt: Date } }) {
   return (
-    <Link href={`/cuenta/pedidos/${order.id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-ink/8 bg-white p-4 transition hover:shadow-[0_6px_20px_rgba(74,63,59,.07)] md:p-5">
+    <Link href={`/cuenta/pedidos/${order.id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-ink/8 bg-white p-4 transition hover:shadow-[0_6px_20px_rgba(59,36,56,.07)] md:p-5">
       <span className="flex min-w-0 flex-col gap-1">
         <span className="truncate font-serif text-[16.5px]">{order.requestText}</span>
         <span className="text-[12.5px] text-ink/55">

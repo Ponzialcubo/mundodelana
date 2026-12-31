@@ -9,19 +9,19 @@ export const STATUS_LABEL: Record<PieceStatus, string> = {
 };
 
 export const STATUS_BADGE: Record<PieceStatus, { label: string; bg: string; fg: string }> = {
-  DISPONIBLE: { label: "DISPONIBLE", bg: "#9CAF88", fg: "#ffffff" },
-  TRABAJANDO_EN_ELLO: { label: "TRABAJANDO EN ELLO", bg: "#E8B4B8", fg: "#4A3F3B" },
-  RESERVADO: { label: "A MEDIDA", bg: "#E8B4B8", fg: "#4A3F3B" },
-  VENDIDO: { label: "VENDIDO", bg: "#EFE7DE", fg: "#8A7A72" },
-  VENDIDO_POR_ENCARGO: { label: "VENDIDO POR ENCARGO", bg: "#EFE7DE", fg: "#8A7A72" },
+  DISPONIBLE: { label: "DISPONIBLE", bg: "#7DB58D", fg: "#ffffff" },
+  TRABAJANDO_EN_ELLO: { label: "TRABAJANDO EN ELLO", bg: "#F5A0C4", fg: "#3B2438" },
+  RESERVADO: { label: "A MEDIDA", bg: "#F5A0C4", fg: "#3B2438" },
+  VENDIDO: { label: "VENDIDO", bg: "#F1E8EE", fg: "#7E6679" },
+  VENDIDO_POR_ENCARGO: { label: "VENDIDO POR ENCARGO", bg: "#F1E8EE", fg: "#7E6679" },
 };
 
 export const STATUS_DOT: Record<PieceStatus, string> = {
-  DISPONIBLE: "#9CAF88",
-  TRABAJANDO_EN_ELLO: "#E8B4B8",
-  RESERVADO: "#D9A566",
-  VENDIDO: "#8B837F",
-  VENDIDO_POR_ENCARGO: "#8FA3B0",
+  DISPONIBLE: "#7DB58D",
+  TRABAJANDO_EN_ELLO: "#F5A0C4",
+  RESERVADO: "#EFB040",
+  VENDIDO: "#87798A",
+  VENDIDO_POR_ENCARGO: "#86A9C9",
 };
 
 export const STATUS_CTA: Record<PieceStatus, { cta: string; note: string }> = {
@@ -56,18 +56,7 @@ export const STATUS_SCHEMA_AVAILABILITY: Record<PieceStatus, string> = {
   VENDIDO_POR_ENCARGO: "https://schema.org/MadeToOrder",
 };
 
-/** A price of 0 means the owner hasn't set it yet: show "Consultar precio" instead of "0 €". */
-export function hasPrice(price: number | string): boolean {
-  const n = typeof price === "string" ? parseFloat(price) : price;
-  return Number.isFinite(n) && n > 0;
-}
-
-export function formatPrice(price: number | string, priceType: "STOCK" | "PERSONALIZADO"): string {
-  if (!hasPrice(price)) return "Consultar precio";
-  const n = typeof price === "string" ? parseFloat(price) : price;
-  const formatted = `${n.toFixed(0)} €`;
-  return priceType === "PERSONALIZADO" ? `desde ${formatted}` : formatted;
-}
+export { formatPrice, hasPrice } from "@/lib/format-price";
 
 export type ProductAction = {
   /** Short status shown on the product page. */

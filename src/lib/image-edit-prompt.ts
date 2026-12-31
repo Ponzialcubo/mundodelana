@@ -22,7 +22,7 @@ LO MÁS IMPORTANTE
 - Solo cambia el fondo, la luz y el encuadre.
 
 ESTILO
-- Fondo liso o con un degradado muy suave en tonos cálidos de la marca: crema #F7F1EA, beige #EDE4DA o rosa empolvado #E8B4B8. Nada de fondos blancos fríos ni escenarios recargados.
+- Fondo liso o con un degradado muy suave en tonos cálidos de la marca: crema #FFFBFD, beige #F8EAF3 o rosa empolvado #F5A0C4. Nada de fondos blancos fríos ni escenarios recargados.
 - Luz natural y suave, como junto a una ventana, con una sombra ligera bajo la pieza para que no parezca recortada.
 - Pieza centrada y nítida, ocupando unos dos tercios del encuadre. Que se aprecie la textura del punto.
 - Aspecto de foto real de estudio, no de ilustración ni 3D.

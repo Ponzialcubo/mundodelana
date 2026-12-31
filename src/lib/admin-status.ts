@@ -9,11 +9,11 @@ export const PIECE_STATUS_LABEL: Record<PieceStatus, string> = {
 };
 
 export const PIECE_STATUS_DOT: Record<PieceStatus, string> = {
-  DISPONIBLE: "#9CAF88",
-  TRABAJANDO_EN_ELLO: "#E8B4B8",
-  RESERVADO: "#D9A566",
-  VENDIDO: "#8B837F",
-  VENDIDO_POR_ENCARGO: "#8FA3B0",
+  DISPONIBLE: "#7DB58D",
+  TRABAJANDO_EN_ELLO: "#F5A0C4",
+  RESERVADO: "#EFB040",
+  VENDIDO: "#87798A",
+  VENDIDO_POR_ENCARGO: "#86A9C9",
 };
 
 export const PUBLICATION_LABEL: Record<PublicationStatus, string> = {
@@ -23,7 +23,7 @@ export const PUBLICATION_LABEL: Record<PublicationStatus, string> = {
 };
 
 export const PUBLICATION_BADGE: Record<PublicationStatus, { bg: string; fg: string }> = {
-  PUBLICADO: { bg: "#EAF0E4", fg: "#5C7245" },
-  BORRADOR: { bg: "#F3F1EE", fg: "#6E6663" },
-  ARCHIVADO: { bg: "#F6E9E8", fg: "#9A6360" },
+  PUBLICADO: { bg: "#E4F4EA", fg: "#2F6B48" },
+  BORRADOR: { bg: "#F4F1F6", fg: "#6B5C6F" },
+  ARCHIVADO: { bg: "#FBE9F2", fg: "#A63A73" },
 };

@@ -67,9 +67,6 @@ export default async function AdminProductosPage({
           <h1 className="font-serif text-2xl font-normal">Productos</h1>
           <p className="text-sm text-admin-ink-soft">Toca un producto para editarlo. El precio se puede cambiar aquí mismo.</p>
         </div>
-        <Link href="/admin/productos/nuevo" className="rounded-full bg-pink px-5 py-2.5 text-sm font-medium">
-          + Nuevo producto
-        </Link>
       </div>
 
       <div className="flex flex-col gap-3 rounded-2xl border border-admin-ink/10 bg-white p-3 md:flex-row md:items-center md:p-4">
@@ -89,7 +86,7 @@ export default async function AdminProductosPage({
         ))}
       </nav>
 
-      <div className="flex flex-col divide-y divide-admin-ink/8 overflow-hidden rounded-2xl border border-admin-ink/10 bg-white">
+      <div className="flex flex-col divide-y divide-admin-ink/8 rounded-2xl border border-admin-ink/10 bg-white">
         {products.map((p) => {
           const badge = PUBLICATION_BADGE[p.publicationStatus];
           return (
@@ -105,7 +102,7 @@ export default async function AdminProductosPage({
                   </div>
                 )}
                 <div className="flex min-w-0 flex-col gap-1">
-                  <span className="truncate text-[14.5px] font-medium">{p.name}</span>
+                  <span className="line-clamp-2 text-[14.5px] font-medium leading-snug">{p.name}</span>
                   <span className="truncate text-xs text-admin-ink-soft">{p.categories.map((c) => c.name).join(", ") || "Sin categoría"}</span>
                   <span className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="rounded-full px-2 py-0.5 font-medium" style={{ background: badge.bg, color: badge.fg }}>
@@ -118,8 +115,13 @@ export default async function AdminProductosPage({
                   </span>
                 </div>
               </Link>
+              {(!p.description || !p.shortDescription || p.categories.length === 0) && (p.mainImage || p.name) && (
+                <Link href={`/admin/productos/${p.id}?ia=1`} className="hidden shrink-0 rounded-full bg-lilac-soft px-3.5 py-2 text-[13px] font-medium text-[#5E3A86] transition hover:bg-[#E2CFF8] sm:block">
+                  ✨ Completar con IA
+                </Link>
+              )}
               <QuickPrice id={p.id} price={Number(p.price)} priceType={p.priceType} />
-              <div className="hidden lg:block">
+              <div>
                 <ProductRowActions id={p.id} publicationStatus={p.publicationStatus} />
               </div>
             </div>

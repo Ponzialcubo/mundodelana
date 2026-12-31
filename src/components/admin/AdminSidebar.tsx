@@ -32,10 +32,18 @@ function VueltaZoom() {
   );
 }
 
+const DAILY = [...NAV_GROUPS[0].items, ...NAV_GROUPS[1].items, NAV_GROUPS[2].items[0]];
+const FOLDED = [
+  { title: "Organizar la tienda", items: NAV_GROUPS[2].items.slice(1) },
+  { title: "Web y redes", items: NAV_GROUPS[3].items },
+  { title: "Ajustes", items: [...NAV_GROUPS[4].items, { href: "/admin/diseno", label: "Diseño del panel", hint: "Barra y pantalla de inicio", icon: "settings" } as NavItem] },
+];
+
 export function AdminSidebar({ counts, adminName, diseno }: { counts: AdminCounts; adminName: string; diseno: Diseno }) {
   const pathname = usePathname();
   const router = useRouter();
   const [menu, setMenu] = useState(false);
+  const [groups, setGroups] = useState<Record<string, boolean>>({});
   const enChat = /^\/admin\/asistente\/\d+/.test(pathname);
   const activas = useActivas();
   useEffect(() => setMenu(false), [pathname]);
@@ -63,6 +71,17 @@ export function AdminSidebar({ counts, adminName, diseno }: { counts: AdminCount
 
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
   const badge = (item: NavItem) => (item.badge ? counts[item.badge] : 0);
+  const sideLink = (item: NavItem) => {
+    const active = isActive(item.href);
+    const count = badge(item);
+    return (
+      <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`flex min-h-10 shrink-0 items-center gap-3 rounded-lg px-3 text-[14.5px] transition ${active ? "bg-white/14 font-semibold text-white" : "text-white/80 hover:bg-white/8 hover:text-white"}`}>
+        <AdminIcon name={item.icon} className={`h-[19px] w-[19px] shrink-0 ${active ? "text-pink" : ""}`} />
+        <span className="flex-1 truncate">{item.label}</span>
+        {count > 0 && <span className="rounded-full bg-pink px-2 py-0.5 text-[12px] font-semibold leading-none text-admin-ink">{count}</span>}
+      </Link>
+    );
+  };
   const titulo = TITULOS.find(([h]) => pathname.startsWith(h))?.[1]
     ?? [...ALL_ITEMS].sort((a, b) => b.href.length - a.href.length).find((i) => isActive(i.href))?.label ?? "Mundolana";
   const barra = diseno.barra.map((h) => ALL_ITEMS.find((i) => i.href === h)).filter((i): i is NavItem => !!i);
@@ -70,8 +89,8 @@ export function AdminSidebar({ counts, adminName, diseno }: { counts: AdminCount
   const tab = (item: NavItem) => {
     const active = isActive(item.href); const count = badge(item);
     return (
-      <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className="relative flex min-w-0 flex-col items-center justify-end gap-1 pb-2 pt-2 text-[11px] font-medium" style={{ color: active ? "#1F1B1A" : "#9A928E" }}>
-        <span className={`relative flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-[#F1E4E5]" : ""}`}>
+      <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className="relative flex min-w-0 flex-col items-center justify-end gap-1 pb-2 pt-2 text-[11px] font-medium" style={{ color: active ? "#2A1B2E" : "#857689" }}>
+        <span className={`relative flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-[#FBE7F1]" : ""}`}>
           <AdminIcon name={item.icon} className="h-5 w-5" />
           {count > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-pink px-1.5 text-[10px] leading-4 text-admin-ink">{count}</span>}
         </span>
@@ -82,65 +101,47 @@ export function AdminSidebar({ counts, adminName, diseno }: { counts: AdminCount
 
   return (
     <>
-      {/* Desktop sidebar: fixed to the window, sized so it never needs its own scroll */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col border-r border-admin-ink/10 bg-white md:flex">
-        <Link href="/admin" className="flex items-center gap-2.5 px-5 pb-3 pt-5">
+      {/* Desktop sidebar: the daily sections always in view, the rest folded by topic */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col bg-admin-ink text-white md:flex">
+        <Link href="/admin" className="flex items-center gap-3 px-5 pb-4 pt-5">
           {/* eslint-disable-next-line @next/next/no-img-element -- tiny static logo */}
-          <img src="/logo-mundolana.png" alt="" width={30} height={30} className="h-[30px] w-[30px]" />
-          <span className="flex flex-col leading-none">
-            <span className="font-serif text-[17px] font-medium text-admin-ink">Mundolana</span>
-            <span className="mt-0.5 text-[10px] uppercase tracking-[.16em] text-admin-faint">Panel</span>
-          </span>
+          <img src="/logo-mundolana.png" alt="" width={36} height={36} className="h-9 w-9" />
+          <span className="text-[18px] font-semibold">Mundolana</span>
         </Link>
+        <div className="px-3 pb-3">
+          <Link href="/admin/productos/nuevo" className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-pink text-[14.5px] font-semibold text-admin-ink transition hover:bg-white">
+            <span aria-hidden="true" className="text-lg leading-none">+</span> Nuevo producto
+          </Link>
+        </div>
 
-        <nav className="flex min-h-0 flex-1 flex-col gap-2.5 px-3 py-2">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.title ?? "main"} className="flex flex-col">
-              {group.title && <span className="px-3 pb-0.5 text-[10px] font-medium uppercase tracking-[.14em] text-admin-faint">{group.title}</span>}
-              {group.items.map((item) => {
-                const active = isActive(item.href);
-                const count = badge(item);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`flex items-center gap-2.5 rounded-lg px-3 py-[6px] text-[13.5px] transition ${active ? "bg-[#F1E4E5] font-medium text-admin-ink" : "text-admin-ink-soft hover:bg-admin-bg hover:text-admin-ink"}`}
-                  >
-                    <AdminIcon name={item.icon} className="h-[17px] w-[17px] shrink-0" />
-                    <span className="flex-1 truncate">{item.label}</span>
-                    {count > 0 && <span className="rounded-full bg-pink px-1.5 py-0.5 text-[10px] font-medium leading-none text-admin-ink">{count}</span>}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+        <nav aria-label="Panel" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-3 [scrollbar-width:thin]">
+          {DAILY.map(sideLink)}
+          <div className="my-2 h-px shrink-0 bg-white/12" />
+          {FOLDED.map((group) => {
+            const inside = group.items.some((i) => isActive(i.href));
+            const isOpen = groups[group.title] ?? inside;
+            return (
+              <div key={group.title} className="flex flex-col gap-0.5">
+                <button type="button" aria-expanded={isOpen} onClick={() => setGroups((g) => ({ ...g, [group.title]: !isOpen }))} className="flex min-h-10 items-center justify-between rounded-lg px-3 text-left text-[14px] font-medium text-white/75 transition hover:bg-white/8 hover:text-white">
+                  {group.title}
+                  <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform ${isOpen ? "rotate-90" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                </button>
+                {isOpen && group.items.map(sideLink)}
+              </div>
+            );
+          })}
         </nav>
 
-        <div className="flex flex-col gap-2 border-t border-admin-ink/10 p-3">
-          <Link
-            href={ASISTENTE.href}
-            className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition ${isActive(ASISTENTE.href) ? "bg-admin-ink text-white" : "bg-[#FBF3E4] text-admin-ink hover:bg-[#F6E7D3]"}`}
-          >
-            <AdminIcon name="assistant" className="h-[18px] w-[18px]" />
-            <span className="flex flex-1 flex-col leading-tight">
-              Asistente
-              <span className={`text-[11px] font-normal ${isActive(ASISTENTE.href) ? "text-white/70" : "text-admin-ink-soft"}`}>Pide cambios en la web</span>
+        <div className="flex flex-col gap-2 border-t border-white/12 p-3">
+          {sideLink(ASISTENTE)}
+          <div className="flex items-center gap-2.5 px-2 py-1">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pink text-[14px] font-semibold text-admin-ink">{adminName[0]?.toUpperCase()}</span>
+            <span className="flex min-w-0 flex-1 flex-col leading-tight">
+              <span className="truncate text-[14px] font-medium">{adminName}</span>
+              <button onClick={logout} className="w-fit whitespace-nowrap text-left text-[13px] text-white/70 hover:text-white">Cerrar sesión</button>
             </span>
-            {counts.asistente > 0 && <span title="Tickets esperando tu respuesta" className="rounded-full bg-pink px-1.5 py-0.5 text-[10px] font-medium leading-none text-admin-ink">{counts.asistente}</span>}
-          </Link>
-          <div className="flex items-center gap-2.5 px-1.5 pt-1">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-pink font-serif text-xs font-medium text-admin-ink">{adminName[0]}</span>
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-xs font-medium text-admin-ink">{adminName}</span>
-              <button onClick={logout} className="text-left text-xs text-admin-link">
-                Cerrar sesión
-              </button>
-            </div>
-            <Link href="/" target="_blank" title="Ver la tienda" className="rounded-full border border-admin-ink/12 px-2.5 py-1 text-[11px] font-medium text-admin-ink-soft">
-              Tienda ↗
-            </Link>
+            <Link href="/" target="_blank" className="rounded-full border border-white/25 px-3 py-1.5 text-[13px] font-medium hover:bg-white/10">Tienda ↗</Link>
           </div>
-          <Link href="/admin/diseno" className="px-1.5 text-[11px] text-admin-link">Diseño del panel</Link>
         </div>
       </aside>
 
@@ -153,7 +154,7 @@ export function AdminSidebar({ counts, adminName, diseno }: { counts: AdminCount
           </button>
           <span className="min-w-0 flex-1 truncate font-serif text-lg font-medium text-admin-ink">{titulo}</span>
           <Link href={ASISTENTE.href} aria-label={`Agente${counts.asistente ? `: ${counts.asistente} tickets esperan tu respuesta` : ""}`}
-            className={`relative flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium ${isActive(ASISTENTE.href) ? "bg-admin-ink text-white" : "bg-[#FBF3E4] text-admin-ink"}`}>
+            className={`relative flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium ${isActive(ASISTENTE.href) ? "bg-admin-ink text-white" : "bg-[#FDF3DC] text-admin-ink"}`}>
             <AdminIcon name="assistant" className="h-[18px] w-[18px]" /> Agente
             {counts.asistente > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-pink px-1.5 text-[10px] leading-4 text-admin-ink">{counts.asistente}</span>}
           </Link>
@@ -180,7 +181,7 @@ export function AdminSidebar({ counts, adminName, diseno }: { counts: AdminCount
                     const active = isActive(item.href); const count = badge(item);
                     return (
                       <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}
-                        className={`flex min-h-[46px] items-center gap-3 rounded-xl px-2 text-[15px] ${active ? "bg-[#F1E4E5] font-medium text-admin-ink" : "text-admin-ink-soft"}`}>
+                        className={`flex min-h-[46px] items-center gap-3 rounded-xl px-2 text-[15px] ${active ? "bg-[#FBE7F1] font-medium text-admin-ink" : "text-admin-ink-soft"}`}>
                         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${active ? "bg-admin-ink text-white" : "bg-admin-bg"}`}><AdminIcon name={item.icon} className="h-[18px] w-[18px]" /></span>
                         <span className="flex-1 truncate">{item.label}</span>
                         {count > 0 && <span className="rounded-full bg-pink px-1.5 py-0.5 text-[10px] font-medium leading-none text-admin-ink">{count}</span>}

@@ -6,10 +6,10 @@ import { NewCampaignButton } from "@/components/admin/NewCampaignButton";
 
 /** Status in words: running now, coming up in N days, or off. */
 function status(c: { active: boolean; startMD: string; endMD: string }) {
-  if (!c.active) return { label: "Desactivada", hint: "No se mostrará hasta que la actives", style: { background: "#EDEBE8", color: "#8B837F" }, rank: 2 };
-  if (isInWindow(c.startMD, c.endMD)) return { label: "En la web ahora", hint: `Hasta el ${formatMD(c.endMD)}`, style: { background: "#9CAF88", color: "#fff" }, rank: 0 };
+  if (!c.active) return { label: "Desactivada", hint: "No se mostrará hasta que la actives", style: { background: "#EFEBF1", color: "#87798A" }, rank: 2 };
+  if (isInWindow(c.startMD, c.endMD)) return { label: "En la web ahora", hint: `Hasta el ${formatMD(c.endMD)}`, style: { background: "#7DB58D", color: "#fff" }, rank: 0 };
   const days = daysUntil(c.startMD);
-  return { label: "Programada", hint: days === 1 ? "Empieza mañana" : `Empieza en ${days} días`, style: { background: "#F6E7D3", color: "#7A5A2E" }, rank: 1, days };
+  return { label: "Programada", hint: days === 1 ? "Empieza mañana" : `Empieza en ${days} días`, style: { background: "#FDEFD0", color: "#7A5410" }, rank: 1, days };
 }
 
 export default async function AdminFechasPage() {
@@ -34,8 +34,8 @@ export default async function AdminFechasPage() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {rows.map((c) => (
-          <Link key={c.id} href={`/admin/fechas/${c.id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-admin-ink/10 bg-white transition hover:shadow-[0_10px_30px_rgba(31,27,26,.08)]">
-            <span className="relative block aspect-[3/1] overflow-hidden" style={{ background: `linear-gradient(120deg,#F7F1EA,${c.accent})` }}>
+          <Link key={c.id} href={`/admin/fechas/${c.id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-admin-ink/10 bg-white transition hover:shadow-[0_10px_30px_rgba(42,27,46,.08)]">
+            <span className="relative block aspect-[3/1] overflow-hidden" style={{ background: `linear-gradient(120deg,#FFFBFD,${c.accent})` }}>
               {c.bannerImage && (
                 // eslint-disable-next-line @next/next/no-img-element -- admin preview with the shop's exact crop
                 <img src={c.bannerImage} alt="" className="absolute inset-0 h-full w-full object-cover" style={frameStyle({ focalX: c.bannerFocalX, focalY: c.bannerFocalY, zoom: c.bannerZoom })} />

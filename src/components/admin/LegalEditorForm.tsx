@@ -54,7 +54,7 @@ export function LegalEditorForm({ pages }: { pages: LegalPageData[] }) {
           <h1 className="font-serif text-2xl font-normal">Legal</h1>
           <p className="text-sm text-admin-ink-soft">Aviso legal, política de privacidad y política de cookies visibles en /legal.</p>
         </div>
-        <button onClick={save} disabled={loading} className="rounded-full bg-pink px-4 py-2.5 text-sm font-medium disabled:opacity-60">
+        <button onClick={save} disabled={loading} className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-2.5 text-sm font-medium disabled:opacity-60">
           {loading ? "Guardando…" : "Guardar cambios"}
         </button>
       </div>

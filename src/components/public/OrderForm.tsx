@@ -41,11 +41,11 @@ export function OrderForm({
 
   if (sent) {
     return (
-      <section className="flex flex-col items-center gap-4 px-5 py-16 text-center md:px-14">
+      <section className="flex flex-col items-center gap-4 px-5 py-16 text-center md:px-8">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage text-2xl text-white">✓</span>
-        <h1 className="max-w-md font-serif text-[26px] font-normal leading-tight md:text-[32px]">
+        <h2 className="max-w-md font-serif text-[26px] font-normal leading-tight md:text-[32px]">
           ¡Recibido! Te escribo por WhatsApp muy pronto
-        </h1>
+        </h2>
         <p className="max-w-md text-[14.5px] font-light leading-relaxed text-ink/78">
           Ya tengo tu descripción{fileName ? " y tu foto de referencia" : ""}. Te contesto con precio y plazo en
           menos de 24 h laborables. Si tienes prisa, ábreme el chat y me lo dices.
@@ -78,17 +78,8 @@ export function OrderForm({
   }
 
   return (
-    <section className="grid grid-cols-1 gap-10 px-5 py-10 md:grid-cols-[1fr_320px] md:gap-14 md:px-14 md:py-14">
+    <section className="mx-auto grid w-full max-w-[1080px] grid-cols-1 gap-10 px-5 py-10 md:grid-cols-[1fr_320px] md:gap-14 md:px-8 md:py-14">
       <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-serif text-[28px] font-normal md:text-[36px]">
-            {product ? `Encargar «${product.name}»` : "Cuéntame qué quieres que teja"}
-          </h1>
-          <p className="text-[14.5px] font-light leading-relaxed text-ink/78">
-            Rellenar esto no compromete a nada. Te contesto con precio y plazo, y tú decides después.
-          </p>
-        </div>
-
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
             <span className="text-[13px] font-medium text-ink/80">¿Qué te gustaría?</span>
@@ -106,7 +97,7 @@ export function OrderForm({
           <label className="flex flex-col gap-2">
             <span className="text-[13px] font-medium text-ink/80">Foto de referencia (opcional)</span>
             <div className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-ink/25 bg-white px-4 py-8 text-center">
-              <span className="h-7 w-7 rounded-md bg-pink" />
+              <svg viewBox="0 0 24 24" className="h-8 w-8 text-pink-deep" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4V8Z" /><circle cx="12" cy="13" r="3.4" /></svg>
               <span className="text-sm text-ink/75">{fileName || "Toca para elegir una foto"}</span>
               <span className="text-xs text-ink/50">JPG o PNG, hasta 10 MB.</span>
               <input
@@ -146,7 +137,7 @@ export function OrderForm({
           <button
             type="submit"
             disabled={loading}
-            className="mt-1 rounded-full bg-pink px-6 py-3.5 text-[14.5px] font-medium disabled:opacity-60"
+            className="mt-1 rounded-full bg-ink px-6 py-4 text-[15.5px] font-medium text-surface transition hover:bg-pink-deep disabled:opacity-60"
           >
             {loading ? "Enviando…" : "Enviar encargo"}
           </button>
@@ -155,7 +146,7 @@ export function OrderForm({
 
       <aside className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 rounded-xl border border-ink/8 bg-white p-6">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">Qué pasa después</span>
+          <span className="font-serif text-lg">Qué pasa después</span>
           <div className="flex flex-col gap-2.5 text-sm text-ink/80">
             <p>1 · Te escribo por WhatsApp en menos de 24 h laborables.</p>
             <p>2 · Cerramos colores, tamaño, fecha y precio por el chat.</p>

@@ -24,7 +24,7 @@ export function NewCampaignButton() {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="rounded-full bg-pink px-5 py-2.5 text-sm font-medium">
+      <button type="button" onClick={() => setOpen(true)} className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-5 py-2.5 text-sm font-medium">
         + Nueva fecha especial
       </button>
     );

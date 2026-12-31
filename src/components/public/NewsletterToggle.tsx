@@ -28,7 +28,7 @@ export function NewsletterToggle({ initialActive }: { initialActive: boolean }) 
         onClick={toggle}
         disabled={loading}
         className="flex h-6 w-11 items-center rounded-full p-0.5 transition-colors disabled:opacity-60"
-        style={{ background: active ? "#9CAF88" : "#E2DFDB" }}
+        style={{ background: active ? "#7DB58D" : "#E2DFDB" }}
       >
         <span
           className="h-5 w-5 rounded-full bg-white transition-transform"

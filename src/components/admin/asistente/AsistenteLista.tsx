@@ -179,7 +179,7 @@ export function Inicios({ onElegir, deshabilitado }: { onElegir: (texto: string)
       {INICIOS.map((i) => (
         <button key={i.label} disabled={deshabilitado} onClick={() => onElegir(i.texto)}
           className="flex items-center gap-3 rounded-xl border border-admin-ink/12 bg-admin-surface-soft px-3.5 py-3 text-left text-sm hover:border-admin-ink/30 disabled:opacity-50">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FBF3E4] text-admin-ink"><Icono n={i.icono} className="h-4 w-4" /></span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FDF3DC] text-admin-ink"><Icono n={i.icono} className="h-4 w-4" /></span>
           {i.label}
         </button>
       ))}

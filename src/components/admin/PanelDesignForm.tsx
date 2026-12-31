@@ -84,7 +84,7 @@ export function PanelDesignForm({ inicial }: { inicial: Diseno }) {
         </ul>
       </section>
 
-      {aviso && <p role="status" className={`text-sm ${aviso.mal ? "text-admin-danger" : "text-[#4F6645]"}`}>{aviso.t}</p>}
+      {aviso && <p role="status" className={`text-sm ${aviso.mal ? "text-admin-danger" : "text-[#2F6B48]"}`}>{aviso.t}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" disabled={ocupado} onClick={guardar} className="rounded-full bg-admin-ink px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50">Guardar diseño</button>
         <button type="button" onClick={() => setD(DISENO_BASE)} className="text-sm text-admin-link">Volver al diseño de siempre</button>

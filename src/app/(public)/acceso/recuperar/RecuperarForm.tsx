@@ -48,7 +48,7 @@ export function RecuperarForm() {
       </div>
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <input name="email" type="email" required placeholder="Email" className="rounded-lg border border-ink/16 bg-white px-4 py-3 text-sm outline-none" />
-        <button type="submit" disabled={loading} className="rounded-full bg-pink px-6 py-3.5 text-[14.5px] font-medium disabled:opacity-60">
+        <button type="submit" disabled={loading} className="rounded-full bg-ink px-6 py-3.5 text-[14.5px] font-medium text-surface transition hover:bg-pink-deep disabled:opacity-60">
           {loading ? "Enviando…" : "Enviar enlace"}
         </button>
         <Link href="/acceso" className="text-center text-xs text-ink/60 underline">

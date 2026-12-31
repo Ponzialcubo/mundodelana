@@ -38,7 +38,7 @@ export function NewPostRow({ product }: { product: ProductOption }) {
       type="button"
       onClick={() => start(product.id)}
       disabled={busy !== null}
-      className="flex items-center gap-3 rounded-2xl border border-admin-ink/10 bg-white p-3 text-left transition hover:shadow-[0_8px_24px_rgba(31,27,26,.07)] disabled:opacity-60"
+      className="flex items-center gap-3 rounded-2xl border border-admin-ink/10 bg-white p-3 text-left transition hover:shadow-[0_8px_24px_rgba(42,27,46,.07)] disabled:opacity-60"
     >
       <Thumb image={product.image} />
       <span className="flex min-w-0 flex-1 flex-col">
@@ -59,7 +59,7 @@ export function NewPostPicker({ products }: { products: ProductOption[] }) {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="rounded-full bg-pink px-5 py-2.5 text-sm font-medium">
+      <button type="button" onClick={() => setOpen(true)} className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-5 py-2.5 text-sm font-medium">
         + Nueva publicación
       </button>
       {open && (

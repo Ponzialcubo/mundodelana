@@ -55,14 +55,14 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-ink/10 bg-surface/95 backdrop-blur">
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-14 md:py-4">
+      <header className="sticky top-0 z-40 bg-surface/95 shadow-[0_1px_0_rgba(59,36,56,.08)] backdrop-blur">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2 md:px-10 md:py-3">
           <Link href="/" className="flex items-center gap-2.5">
             <Image src="/logo-mundolana.png" alt="" width={40} height={40} priority className="h-9 w-9 md:h-10 md:w-10" />
-            <span className="font-serif text-[19px] font-medium leading-none text-ink md:text-[22px]">Mundolana</span>
+            <span className="font-serif text-[21px] leading-none text-ink md:text-[25px]">Mundolana</span>
           </Link>
 
-          <nav className="hidden items-center gap-7 text-sm text-ink md:flex">
+          <nav className="hidden items-center gap-7 text-[15px] font-medium text-ink md:flex">
             {DESKTOP_LINKS.map((link) => (
               <Link key={link.href} href={link.href} className={pathname.startsWith(link.href) ? "text-pink-deep" : "hover:text-pink-deep"}>
                 {link.label}
@@ -80,21 +80,24 @@ export function Header({
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Buscar"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 bg-white text-ink"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-white text-ink"
             >
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5" />
               </svg>
             </button>
-            <Link href={loggedIn ? "/cuenta" : "/acceso"} className="hidden border-b border-ink/30 pb-0.5 text-[13.5px] text-ink md:block">
+            <Link href={loggedIn ? "/cuenta" : "/acceso"} className="hidden px-2 text-[15px] font-medium text-ink hover:text-pink-deep md:block">
               {loggedIn ? "Mi cuenta" : "Entrar"}
+            </Link>
+            <Link href="/encargo" className="hidden rounded-full bg-ink px-5 py-2.5 text-[14.5px] font-medium text-surface transition hover:bg-pink-deep lg:block">
+              Encargar
             </Link>
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Abrir menú"
-              className="flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full border border-ink/15 bg-white md:hidden"
+              className="flex h-11 w-11 flex-col items-center justify-center gap-[5px] rounded-full border border-ink/15 bg-white md:hidden"
             >
               <span className="h-[1.5px] w-4 bg-ink" />
               <span className="h-[1.5px] w-4 bg-ink" />
@@ -149,7 +152,7 @@ export function Header({
                     </Link>
                     {segments.map((s) => (
                       <div key={s.key} className="flex flex-col gap-1">
-                        <span className="px-1 text-[11.5px] uppercase tracking-[.14em] text-ink-soft">{s.title}</span>
+                        <span className="px-1 text-[13px] font-medium text-ink-soft">{s.title}</span>
                         {s.categories.map((c) => (
                           <Link key={c.slug} href={`/categoria/${c.slug}`} className="flex items-center justify-between rounded-lg px-1 py-2 text-[16px]">
                             {c.name}

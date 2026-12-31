@@ -35,6 +35,12 @@ Web: https://mundolana.es · Panel: https://mundolana.es/admin (detrás de una �
 - Consumo por tarea en https://agente.sergiolab.es → Ajustes y consumo (filas «IA · …»).
 - Cambios en la web o el panel: siempre por el Asistente (tickets), nunca con llamadas a la API desde la app.
 
+## Rediseño con lana en 3D (31 dic 2026)
+- Colores del logo (rosa, lila, tinta berenjena) en `globals.css`; letra Young Serif (títulos de la tienda) y Figtree (textos y todo el panel, clase `.panel`), en `src/app/fonts`. Borde festoneado: clases `scallop-b` / `scallop-t` con `--band`.
+- **Piezas en 3D (three.js)**: `src/lib/wool/crochet.ts` teje cada pieza punto a punto (globo, osito, conejo, flor, corazon, estrella, calabaza, arbol, donut, ovillo); `src/components/public/wool/WoolPiece.tsx` las muestra. three.js solo se descarga cuando la pieza va a verse; sin WebGL o con ahorro de datos sale la imagen fija de `public/lana/`. Con «reducir movimiento» no se mueven y en móviles lentos bajan de calidad solas. Qué pieza y colores lleva cada bloque o fecha: `src/lib/wool/colors.ts`.
+- Cabecera de las páginas: `PageBanner` (pieza 3D) o `SplitHero` (la foto de Elvira si la ha subido; si no, pieza 3D). Las fotos «hero» subidas en el panel salen ahora en el banner final de la portada (`IdeaBanner`).
+- **Ficha de producto**: fotos + precio y botón «Rellenar con IA» (`/api/admin/productos/autorrellenar`), que escribe nombre, textos, materiales, categoría, personaje, relacionados y Google. Nunca pisa lo que haya escrito ella; se puede deshacer o pedir otra versión. En la lista, «Completar con IA» abre la ficha con `?ia=1`.
+
 ## Arreglos
 - 2026-11-09: Configuración (`/admin/ajustes`) daba error 500: las pestañas se importaban desde el formulario cliente. Movidas a `src/lib/settings-tabs.ts`.
 - 2026-11-09: el `<main>` del panel usa `overflow-x-clip` (con `hidden` no funcionaban las barras fijas al hacer scroll).

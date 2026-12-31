@@ -11,7 +11,7 @@ export function SearchLauncher({ placeholder = "Buscar piezas, categorías o per
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-3 rounded-full border border-ink/14 bg-white px-5 py-3.5 text-left text-[15px] text-ink/50 shadow-[0_4px_14px_rgba(74,63,59,.05)] md:max-w-md"
+        className="flex w-full items-center gap-3 rounded-full border border-ink/14 bg-white px-5 py-3.5 text-left text-[15px] text-ink/50 shadow-[0_4px_14px_rgba(59,36,56,.05)] md:max-w-md"
       >
         <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />

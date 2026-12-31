@@ -25,12 +25,12 @@ type CampaignForm = {
 };
 
 const ACCENTS = [
-  { value: "#E8B4B8", label: "Rosa" },
+  { value: "#F5A0C4", label: "Rosa" },
   { value: "#D98A8A", label: "Rojo suave" },
-  { value: "#C9A7D8", label: "Lila" },
-  { value: "#8FA3B0", label: "Azul" },
-  { value: "#9CAF88", label: "Verde" },
-  { value: "#D9A566", label: "Naranja" },
+  { value: "#B47FE6", label: "Lila" },
+  { value: "#86A9C9", label: "Azul" },
+  { value: "#7DB58D", label: "Verde" },
+  { value: "#EFB040", label: "Naranja" },
 ];
 
 const TABS = [
@@ -90,13 +90,13 @@ function BannerPreview({ data, device }: { data: CampaignForm; device: "desktop"
   return (
     <div
       className={`relative flex overflow-hidden rounded-2xl ${mobile ? "aspect-[4/5] w-[210px] items-end" : "aspect-[3/1] w-full items-center"}`}
-      style={{ background: `linear-gradient(120deg, #F7F1EA 0%, ${data.accent} 100%)` }}
+      style={{ background: `linear-gradient(120deg, #FFFBFD 0%, ${data.accent} 100%)` }}
     >
       {image && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element -- same object-cover + framing as the shop */}
           <img src={image.url} alt="" className="absolute inset-0 h-full w-full object-cover" style={frameStyle(image)} />
-          <span className={`absolute inset-0 ${mobile ? "bg-gradient-to-t from-[#2f2623]/75 via-[#2f2623]/25 to-transparent" : "bg-gradient-to-r from-[#2f2623]/65 via-[#2f2623]/20 to-transparent"}`} />
+          <span className={`absolute inset-0 ${mobile ? "bg-gradient-to-t from-[#3B2438]/75 via-[#3B2438]/25 to-transparent" : "bg-gradient-to-r from-[#3B2438]/65 via-[#3B2438]/20 to-transparent"}`} />
         </>
       )}
       <span className={`relative flex flex-col ${mobile ? "gap-1 p-3.5" : "max-w-[55%] gap-1.5 p-[4%]"} ${image ? "text-white" : "text-admin-ink"}`}>
@@ -182,7 +182,7 @@ export function CampaignEditorForm({
             Activada
           </label>
         </div>
-        <p className="rounded-xl px-4 py-3 text-sm" style={{ background: live ? "#E3EADB" : data.active ? "#F6E7D3" : "#EDEBE8" }}>
+        <p className="rounded-xl px-4 py-3 text-sm" style={{ background: live ? "#DDF0E4" : data.active ? "#FDEFD0" : "#EFEBF1" }}>
           {summary}
         </p>
       </div>
@@ -248,7 +248,7 @@ export function CampaignEditorForm({
                     type="button"
                     onClick={() => set("accent", a.value)}
                     className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-[13px]"
-                    style={{ borderColor: data.accent === a.value ? "#1F1B1A" : "rgba(31,27,26,.14)" }}
+                    style={{ borderColor: data.accent === a.value ? "#2A1B2E" : "rgba(42,27,46,.14)" }}
                   >
                     <span className="h-4 w-4 rounded-full" style={{ background: a.value }} />
                     {a.label}
@@ -322,7 +322,7 @@ export function CampaignEditorForm({
                   type="button"
                   onClick={() => set("productIds", on ? data.productIds.filter((x) => x !== p.id) : [...data.productIds, p.id])}
                   className="flex items-center gap-3 rounded-lg border px-2 py-2 text-left text-[13px]"
-                  style={on ? { borderColor: "#1F1B1A", background: "#F1E4E5" } : { borderColor: "rgba(31,27,26,.1)" }}
+                  style={on ? { borderColor: "#2A1B2E", background: "#FBE7F1" } : { borderColor: "rgba(42,27,46,.1)" }}
                 >
                   {p.mainImage ? (
                     // eslint-disable-next-line @next/next/no-img-element -- tiny admin thumbnail

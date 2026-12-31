@@ -4,14 +4,16 @@ import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { ProductCard, type ProductCardData } from "@/components/public/ProductCard";
 import { FooterWithSettings } from "@/components/public/FooterWithSettings";
-import { YarnBackdrop } from "@/components/public/YarnBackdrop";
-import { HeroBanner } from "@/components/public/HeroBanner";
+import { WoolPiece } from "@/components/public/wool/WoolPiece";
+import { HomeHero } from "@/components/public/HomeHero";
+import { KnitSteps } from "@/components/public/KnitSteps";
+import { IdeaBanner } from "@/components/public/IdeaBanner";
 import { CampaignBanner } from "@/components/public/CampaignBanner";
 import { SegmentCard } from "@/components/public/SegmentCard";
 import { getSiteSettings } from "@/lib/seo";
 import { getSiteTexts } from "@/lib/site-texts-server";
-import { HowItWorks } from "@/components/public/HowItWorks";
 import { SEGMENTS } from "@/lib/catalog-segments";
+import { SEGMENT_PIECE } from "@/lib/wool/colors";
 import { getSiteImages, heroSlides } from "@/lib/site-images";
 import { deadlinePending, formatMD, getActiveCampaign } from "@/lib/campaigns";
 import type { Prisma } from "@/generated/prisma";
@@ -76,30 +78,27 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroBanner
-        slides={heroSlides(images)}
+      <HomeHero
         phrases={heroPhrases}
         text={texts["home.heroText"]}
-        campaign={campaign ? { name: campaign.name, slug: campaign.slug, accent: campaign.accent } : null}
       />
 
       {/* Trust strip */}
-      <section className="grid grid-cols-3 border-b border-ink/8 bg-white text-center">
+      <section className="mx-auto flex w-full max-w-[1240px] flex-wrap justify-center gap-x-10 gap-y-2 px-5 pt-8 text-[14.5px] text-ink/80 md:gap-x-16 md:px-8 md:pt-10 md:text-[16px]">
         {[
           ["100 %", "algodón"],
           ["+50", "encargos entregados"],
-          ["1-2 sem.", "plazo habitual"],
+          ["1-2 semanas", "de plazo habitual"],
         ].map(([big, small]) => (
-          <div key={small} className="flex flex-col gap-0.5 px-2 py-4">
-            <span className="font-serif text-[20px] md:text-[24px]">{big}</span>
-            <span className="text-[11.5px] text-ink/60 md:text-[13px]">{small}</span>
-          </div>
+          <span key={small}>
+            <strong className="font-serif text-[19px] font-normal text-ink md:text-[23px]">{big}</strong> {small}
+          </span>
         ))}
       </section>
 
       {/* Running special date */}
       {campaign && (
-        <section className="px-5 py-12 md:px-14 md:py-16">
+        <section className="mx-auto w-full max-w-[1304px] px-5 py-12 md:px-8 md:py-16">
           <div className="mb-7">
             <CampaignBanner
               campaign={campaign}
@@ -122,44 +121,44 @@ export default async function HomePage() {
       )}
 
       {/* What are you looking for: one photo card per shop block */}
-      <section className="px-5 py-12 md:px-14 md:py-16">
+      <section className="mx-auto w-full max-w-[1304px] px-5 py-12 md:px-8 md:py-16">
         <div className="mb-5 flex items-end justify-between gap-4 md:mb-7">
-          <h2 className="font-serif text-[28px] font-normal md:text-[36px]">¿Qué estás buscando?</h2>
+          <h2 className="font-serif text-[30px] font-normal leading-tight md:text-[42px]">¿Qué estás buscando?</h2>
           <Link href="/catalogo" className="shrink-0 border-b border-pink pb-0.5 text-[13.5px] font-medium">
             Ir a la tienda
           </Link>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
           {segments.map((s) => (
-            <SegmentCard key={s.key} href={`/catalogo#${s.key}`} photo={segmentPhoto(s)} title={s.title} subtitle={s.subtitle} tint={s.tint} />
+            <SegmentCard key={s.key} piece={SEGMENT_PIECE[s.key]} href={`/catalogo#${s.key}`} photo={segmentPhoto(s)} title={s.title} subtitle={s.subtitle} tint={s.tint} />
           ))}
         </div>
       </section>
 
       {/* Favourites */}
       {featured.length > 0 && (
-        <section className="bg-white px-5 py-12 md:px-14 md:py-16">
+        <section className="mx-auto w-full max-w-[1304px] px-5 py-12 md:px-8 md:py-16">
           <div className="mb-5 flex items-end justify-between gap-4 md:mb-7">
-            <h2 className="font-serif text-[28px] font-normal md:text-[36px]">Las favoritas</h2>
+            <h2 className="font-serif text-[30px] font-normal leading-tight md:text-[42px]">Las favoritas</h2>
             <Link href="/catalogo/todo" className="shrink-0 border-b border-pink pb-0.5 text-[13.5px] font-medium">
               Ver todo
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-5 md:gap-y-8">
-            {featured.map((p) => (
+            {featured.slice(0, featured.length >= 8 ? 8 : featured.length >= 4 ? 4 : featured.length).map((p) => (
               <ProductCard key={p.id} product={toCard(p)} />
             ))}
           </div>
         </section>
       )}
 
-      <HowItWorks />
+      <KnitSteps />
 
       {/* Delivered work */}
       {gallery.length > 0 && (
-        <section className="py-12 md:px-14 md:py-16">
+        <section className="mx-auto w-full max-w-[1304px] py-12 md:px-8 md:py-16">
           <div className="mb-5 flex flex-col gap-1 px-5 md:mb-7 md:px-0">
-            <h2 className="font-serif text-[28px] font-normal md:text-[36px]">Trabajos entregados</h2>
+            <h2 className="font-serif text-[30px] font-normal leading-tight md:text-[42px]">Trabajos entregados</h2>
             <p className="text-[14.5px] font-light text-ink/70">Algunos encargos que ya están en su nueva casa.</p>
           </div>
           <div className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:grid md:grid-cols-5 md:overflow-visible md:px-0">
@@ -176,17 +175,16 @@ export default async function HomePage() {
       )}
 
       {/* About: the owner's own portrait photo beside the text (never product photos) */}
-      <section className="px-5 pb-12 md:px-14 md:pb-16">
+      <section className="mx-auto w-full max-w-[1304px] px-5 pb-4 pt-12 md:px-8 md:pt-16">
         <div className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-[28px] bg-cream p-4 md:grid-cols-[minmax(0,380px)_1fr] md:gap-12 md:p-6">
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl sm:aspect-[4/5]">
             {about ? (
               <Image src={about.url} alt="Elvira tejiendo en su taller" fill sizes="(min-width: 768px) 380px, 100vw" className="object-cover" style={frameStyle(about)} />
             ) : (
-              <YarnBackdrop />
+              <WoolPiece piece="corazon" intro className="h-full w-full" />
             )}
           </div>
           <div className="flex max-w-lg flex-col gap-3 px-2 pb-4 md:px-0 md:pb-0">
-            <span className="text-[11.5px] font-medium uppercase tracking-[.2em] text-ink-soft">Sobre mí</span>
             <h2 className="font-serif text-[28px] font-normal leading-tight md:text-[38px]">{texts["home.aboutTitle"]}</h2>
             <p className="text-[15.5px] font-light leading-relaxed text-ink/78">
               {texts["home.aboutText"]}
@@ -199,13 +197,13 @@ export default async function HomePage() {
       </section>
 
       {testimonials.length > 0 && (
-        <section className="bg-cream px-5 py-12 md:px-14 md:py-16">
+        <section className="mx-auto w-full max-w-[1304px] px-5 py-12 md:px-8 md:py-16">
           <h2 className="mb-5 font-serif text-[28px] font-normal md:mb-7 md:text-[36px]">Lo que dicen mis clientas</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
             {testimonials.map((t) => (
-              <figure key={t.id} className="flex flex-col gap-4 rounded-2xl bg-white p-6">
+              <figure key={t.id} className="flex flex-col gap-4 rounded-2xl bg-cream p-6">
                 <span className="text-sm tracking-[.14em] text-sage">★★★★★</span>
-                <blockquote className="font-serif text-[16px] leading-relaxed text-ink">«{t.text}»</blockquote>
+                <blockquote className="text-[16px] leading-relaxed text-ink">«{t.text}»</blockquote>
                 <figcaption className="mt-auto flex flex-col">
                   <span className="text-[13.5px] font-medium">{t.author}</span>
                   {t.origin && <span className="text-xs text-ink/55">{t.origin}</span>}
@@ -216,13 +214,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="flex flex-col items-center gap-4 bg-pink/35 px-5 py-12 text-center md:py-16">
-        <h2 className="max-w-xl font-serif text-[28px] font-normal leading-tight md:text-[36px]">¿Tienes una idea? La tejemos juntas</h2>
-        <p className="max-w-md text-[15px] font-light text-ink/78">Mándame una foto o descríbeme lo que buscas y te digo precio y plazo, sin compromiso.</p>
-        <Link href="/encargo" className="rounded-full bg-ink px-7 py-4 text-[15px] font-medium text-surface">
-          Pedir a medida
-        </Link>
-      </section>
+      <IdeaBanner slides={heroSlides(images)} />
 
       <FooterWithSettings />
     </>

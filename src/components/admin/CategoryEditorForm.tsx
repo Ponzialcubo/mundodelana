@@ -108,7 +108,7 @@ export function CategoryEditorForm({ initial }: { initial?: CategoryFormData }) 
           <button onClick={() => router.push("/admin/categorias")} className="rounded-full border border-admin-ink/16 bg-white px-4 py-2.5 text-sm font-medium">
             Cancelar
           </button>
-          <button onClick={save} disabled={loading} className="rounded-full bg-pink px-4 py-2.5 text-sm font-medium disabled:opacity-60">
+          <button onClick={save} disabled={loading} className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-2.5 text-sm font-medium disabled:opacity-60">
             {loading ? "Guardando…" : "Guardar categoría"}
           </button>
         </div>
@@ -271,7 +271,7 @@ export function CategoryEditorForm({ initial }: { initial?: CategoryFormData }) 
                 onClick={() => coverInputRef.current?.click()}
                 disabled={uploadingCover}
                 className="h-32 rounded-lg bg-cover bg-center disabled:opacity-60"
-                style={{ background: "repeating-linear-gradient(45deg,#EDEBE8 0 9px,#F7F6F4 9px 18px)" }}
+                style={{ background: "repeating-linear-gradient(45deg,#EFEBF1 0 9px,#F8F6F9 9px 18px)" }}
               >
                 <span className="text-sm text-admin-ink-soft">{uploadingCover ? "Subiendo…" : "+ Foto de portada"}</span>
               </button>

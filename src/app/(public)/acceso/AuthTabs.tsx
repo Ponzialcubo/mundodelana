@@ -91,14 +91,14 @@ export function AuthTabs() {
         <button
           onClick={() => setTab("login")}
           className="flex-1 rounded-full py-2.5 text-sm font-medium"
-          style={tab === "login" ? { background: "#fff", boxShadow: "0 2px 6px rgba(74,63,59,.12)" } : {}}
+          style={tab === "login" ? { background: "#fff", boxShadow: "0 2px 6px rgba(59,36,56,.12)" } : {}}
         >
           Entrar
         </button>
         <button
           onClick={() => setTab("registro")}
           className="flex-1 rounded-full py-2.5 text-sm font-medium"
-          style={tab === "registro" ? { background: "#fff", boxShadow: "0 2px 6px rgba(74,63,59,.12)" } : {}}
+          style={tab === "registro" ? { background: "#fff", boxShadow: "0 2px 6px rgba(59,36,56,.12)" } : {}}
         >
           Crear cuenta
         </button>
@@ -110,7 +110,7 @@ export function AuthTabs() {
         <form onSubmit={onLogin} className="flex flex-col gap-4">
           <input name="email" type="email" required placeholder="Email" className="rounded-lg border border-ink/16 bg-white px-4 py-3 text-sm outline-none" />
           <input name="password" type="password" required placeholder="Contraseña" className="rounded-lg border border-ink/16 bg-white px-4 py-3 text-sm outline-none" />
-          <button type="submit" disabled={loading} className="rounded-full bg-pink px-6 py-3.5 text-[14.5px] font-medium disabled:opacity-60">
+          <button type="submit" disabled={loading} className="rounded-full bg-ink px-6 py-3.5 text-[14.5px] font-medium text-surface transition hover:bg-pink-deep disabled:opacity-60">
             {loading ? "Entrando…" : "Entrar"}
           </button>
           <Link href="/acceso/recuperar" className="text-center text-xs text-ink/60 underline">
@@ -126,7 +126,7 @@ export function AuthTabs() {
             <input name="newsletter" type="checkbox" defaultChecked className="accent-pink" />
             Quiero recibir avisos de nuevos productos por email (opcional, un correo al mes como mucho)
           </label>
-          <button type="submit" disabled={loading} className="rounded-full bg-pink px-6 py-3.5 text-[14.5px] font-medium disabled:opacity-60">
+          <button type="submit" disabled={loading} className="rounded-full bg-ink px-6 py-3.5 text-[14.5px] font-medium text-surface transition hover:bg-pink-deep disabled:opacity-60">
             {loading ? "Creando cuenta…" : "Crear cuenta"}
           </button>
           <p className="text-center text-xs text-ink/55">

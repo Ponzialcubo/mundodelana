@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { frameStyle } from "@/lib/framing";
 import Image from "next/image";
+import type { PieceKey } from "@/lib/wool/colors";
 
 type Photo = { url: string; focalX: number; focalY: number; zoom?: number } | null | undefined;
 type Category = { name: string; slug: string; count: number; cover: Photo };
@@ -21,6 +22,7 @@ export function SegmentCard({
   tint,
   categories,
   priority = false,
+  piece = "ovillo",
 }: {
   id?: string;
   href: string;
@@ -30,13 +32,15 @@ export function SegmentCard({
   tint: string;
   categories?: Category[];
   priority?: boolean;
+  /** Crocheted piece shown while the block has no photo. */
+  piece?: PieceKey;
 }) {
   const total = categories?.reduce((n, c) => n + c.count, 0);
 
   return (
-    <article id={id} className="group flex scroll-mt-28 gap-3.5 rounded-2xl bg-white p-2.5 shadow-[0_4px_18px_rgba(74,63,59,.05)] transition hover:shadow-[0_10px_30px_rgba(74,63,59,.09)] md:flex-col md:gap-0 md:p-0">
+    <article id={id} className="group flex scroll-mt-28 gap-3.5 rounded-2xl bg-white p-2.5 shadow-[0_2px_14px_rgba(59,36,56,.07)] transition-shadow hover:shadow-[0_10px_30px_rgba(59,36,56,.13)] md:flex-col md:gap-0 md:p-0">
       <Link href={href} className="relative block aspect-square w-[34%] shrink-0 overflow-hidden rounded-xl md:aspect-[4/3] md:w-full md:rounded-b-none md:rounded-t-2xl" style={{ background: tint }}>
-        {photo && (
+        {photo ? (
           <Image
             src={photo.url}
             alt=""
@@ -46,6 +50,8 @@ export function SegmentCard({
             className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
             style={pos(photo)}
           />
+        ) : (
+          <Image src={`/lana/${piece}.webp`} alt="" fill sizes="(min-width: 768px) 240px, 34vw" className="object-contain p-2 transition duration-500 ease-out group-hover:-rotate-3 group-hover:scale-[1.05]" />
         )}
       </Link>
 

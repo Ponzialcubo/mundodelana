@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProductEditorForm, type ProductFormData } from "@/components/admin/ProductEditorForm";
 
-export default async function EditarProductoPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function EditarProductoPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ia?: string }> }) {
+  const [{ id }, { ia }] = await Promise.all([params, searchParams]);
 
   const [product, categories, brands, relatedOptions] = await Promise.all([
     prisma.product.findUnique({
@@ -62,6 +62,7 @@ export default async function EditarProductoPage({ params }: { params: Promise<{
       categories={categories}
       brands={brands}
       relatedOptions={relatedOptions}
+      autoFill={ia === "1"}
       instagram={{
         url: product.instagramUrl,
         posts: product.socialPosts.map((p) => ({ id: p.id, status: p.status, scheduledFor: p.scheduledFor?.toISOString() ?? null })),

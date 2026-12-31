@@ -49,7 +49,7 @@ const PIECES_RULE = `PIEZAS DE CROCHET
 
 const STYLE = `ESTILO
 - Fotografía realista y profesional, luz natural suave de ventana, poca profundidad de campo.
-- Tonos cálidos de la marca: crema #F7F1EA, beige #EDE4DA, rosa empolvado #E8B4B8, verde salvia #9CAF88.
+- Tonos cálidos de la marca: crema #FFFBFD, beige #F8EAF3, rosa empolvado #F5A0C4, verde salvia #7DB58D.
 - Elementos genéricos permitidos: madera clara, lino, ovillos de algodón, ganchillo, papel kraft, cinta, ramitas o flores secas, cerámica sencilla.`;
 
 const forbidden = (allowPeople: boolean) =>

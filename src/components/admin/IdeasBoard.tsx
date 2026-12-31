@@ -14,10 +14,10 @@ const AREAS = [
 ];
 
 const STATUS: Record<Status, { label: string; style: React.CSSProperties }> = {
-  NUEVA: { label: "Nueva", style: { background: "#F1E4E5", color: "#7A4E52" } },
-  EN_REVISION: { label: "En revisión", style: { background: "#F6E7D3", color: "#7A5A2E" } },
-  HECHA: { label: "Hecha", style: { background: "#E3EADB", color: "#4F6645" } },
-  DESCARTADA: { label: "Descartada", style: { background: "#EDEBE8", color: "#8B837F" } },
+  NUEVA: { label: "Nueva", style: { background: "#FBE7F1", color: "#8C2F60" } },
+  EN_REVISION: { label: "En revisión", style: { background: "#FDEFD0", color: "#7A5410" } },
+  HECHA: { label: "Hecha", style: { background: "#DDF0E4", color: "#2F6B48" } },
+  DESCARTADA: { label: "Descartada", style: { background: "#EFEBF1", color: "#87798A" } },
 };
 
 const FILTERS = [
@@ -82,7 +82,7 @@ export function IdeasBoard({ ideas }: { ideas: Idea[] }) {
           <span className="text-[13px] font-medium">¿Sobre qué es?</span>
           <AreaPicker value={draft.area} onChange={(area) => setDraft({ ...draft, area })} />
         </div>
-        <button type="submit" disabled={saving || !draft.title.trim()} className="w-fit rounded-full bg-pink px-6 py-2.5 text-sm font-medium disabled:opacity-50">
+        <button type="submit" disabled={saving || !draft.title.trim()} className="w-fit rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-6 py-2.5 text-sm font-medium disabled:opacity-50">
           {saving ? "Guardando…" : "Apuntar idea"}
         </button>
       </form>
@@ -171,7 +171,7 @@ function IdeaCard({ idea }: { idea: Idea }) {
       )}
 
       {idea.reply && (
-        <div className="flex flex-col gap-1 rounded-xl bg-[#FBF3E4] p-4">
+        <div className="flex flex-col gap-1 rounded-xl bg-[#FDF3DC] p-4">
           <span className="text-[11px] font-medium uppercase tracking-[.14em] text-admin-ink-soft">Respuesta</span>
           <p className="whitespace-pre-line text-sm leading-relaxed">{idea.reply}</p>
         </div>
