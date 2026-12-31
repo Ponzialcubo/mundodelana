@@ -18,9 +18,13 @@ export type Part = {
   paint: Paint;
   /** Stitch width. */
   size?: number;
+  /** The rounds of its pattern, when it has one: each stitch then takes the room it really has. */
+  rows?: Row[];
   position?: [number, number, number];
   rotation?: [number, number, number];
 };
+/** A round: where it is on the surface, its stitches and, if it is known, how wide and tall each one is. */
+export type Row = { v: number; n: number; w?: number; h?: number };
 export type Bead = { position: [number, number, number]; scale: [number, number, number]; color: string; gloss?: boolean; rotation?: [number, number, number] };
 /** Yarn sewn over the finished piece: a mouth, whiskers. */
 export type Cord = { points: THREE.Vector3[]; radius: number; color: string };
@@ -347,7 +351,7 @@ function plies(): THREE.CanvasTexture {
   return pliesTexture;
 }
 
-type Row = { v: number; n: number };
+
 
 /** Splits a surface in rounds of equal height and works out the stitches of each. */
 function rounds(surface: Surface, size: number): Row[] {
@@ -504,8 +508,8 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false, made?: R
   const color = new THREE.Color();
 
   for (const part of parts) {
-    const size = (part.size ?? 0.07) * (low ? (kind === "globo" ? 1.1 : 1.22) : 1);
-    const rows = rounds(part.surface, size);
+    const size = part.rows ? part.rows[part.rows.length >> 1]?.w ?? 0.07 : (part.size ?? 0.07) * (low ? (kind === "globo" ? 1.1 : 1.22) : 1);
+    const rows = part.rows ?? rounds(part.surface, size);
     const count = rows.reduce((n, r) => n + r.n, 0);
     const mesh = new THREE.InstancedMesh(stitch, yarnMaterial, count);
     mesh.frustumCulled = false;
@@ -529,7 +533,7 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false, made?: R
         color.set(typeof part.paint === "string" ? part.paint : part.paint(o, u, row.v)).multiplyScalar(1 + rnd() * 0.09);
         mesh.setColorAt(i, color);
         o.addScaledVector(normal, rnd() * size * 0.06);
-        s.set(size * 1.02, size * 0.98, size * 0.95);
+        s.set((row.w ?? size) * 1.02, (row.h ? row.h * 1.14 : size) * 0.98, (row.w ? Math.min(row.w, (row.h ?? row.w) * 1.1) : size) * 0.95);
         m.makeBasis(tangent, up, normal).scale(s).setPosition(o);
         mesh.setMatrixAt(i, m);
       }

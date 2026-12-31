@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ellipsoid, heart, star, torus, turned, type Bead, type Cord, type Part, type Recipe, type Surface } from "./crochet";
+import { ellipsoid, heart, star, torus, turned, type Bead, type Cord, type Part, type Recipe, type Row, type Surface } from "./crochet";
 import type { Design, DesignPart, DesignShape, LonLat, Vec3 } from "./design";
 
 const TAU = Math.PI * 2;
@@ -50,7 +50,7 @@ function tube(path: Vec3[], [r0, r1]: [number, number], flat: number): Surface {
   };
 }
 
-function surfaceOf(s: DesignShape): Surface {
+export function surfaceOf(s: DesignShape): Surface {
   switch (s.type) {
     case "bola": {
       const f = ellipsoid(...s.size);
@@ -77,7 +77,7 @@ function surfaceOf(s: DesignShape): Surface {
 
 type Spot = { p: THREE.Vector3; n: THREE.Vector3 };
 /** The point of a part seen in a direction from its middle, and which way it faces. */
-function finder(surface: Surface): (at: LonLat) => Spot {
+export function finder(surface: Surface): (at: LonLat) => Spot {
   const U = 72;
   const V = 48;
   const grid: THREE.Vector3[] = [];
@@ -123,17 +123,43 @@ function finder(surface: Surface): (at: LonLat) => Spot {
 
 const flip = <T extends LonLat>([a, b]: T): LonLat => [-a, b];
 
+/** Where a part goes: itself, its twin on the other side, or its copies in a circle. */
+export function placesOf(d: DesignPart): { matrix: THREE.Matrix4; mirrored: boolean }[] {
+  const place = (pos: Vec3, rot: Vec3, mirrored: boolean) => {
+    const s = mirrored ? -1 : 1;
+    return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rot[0] * DEG, rot[1] * DEG * s, rot[2] * DEG * s)).setPosition(pos[0] * s, pos[1], pos[2]);
+  };
+  if (d.repeat) {
+    const { n, radius, axis } = d.repeat;
+    const own = place([0, 0, 0], d.rotation, false);
+    return Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * TAU;
+      // Around z: a flower seen from the front. Around y: legs or petals lying on the floor.
+      const turn = axis === "z" ? new THREE.Matrix4().makeRotationZ(-a) : new THREE.Matrix4().makeRotationY(a);
+      const out = new THREE.Matrix4().makeTranslation(0, axis === "z" ? radius : 0, axis === "z" ? 0 : radius);
+      return { matrix: new THREE.Matrix4().makeTranslation(...d.position).multiply(turn).multiply(out).multiply(own), mirrored: false };
+    });
+  }
+  const one = { matrix: place(d.position, d.rotation, false), mirrored: false };
+  return d.mirror ? [one, { matrix: place(d.position, d.rotation, true), mirrored: true }] : [one];
+}
+/** The shape as seen in the glass: only what follows a path is different on the other side. */
+export const mirrorShape = (s: DesignShape): DesignShape => (s.type === "tubo" ? { ...s, path: s.path.map(([x, y, z]) => [-x, y, z]) } : s);
+
+/** Rounds worked out by the pattern for a part, instead of the ones the engine makes up. */
+export type Worked = { surface: Surface; rows: Row[] };
+
 /** Turns a written design into parts the crochet engine can work, centred and filling the frame. */
-export function designRecipe(design: Design): Recipe {
+export function designRecipe(design: Design, worked?: (index: number, mirrored: boolean) => Worked | null): Recipe {
   const parts: Part[] = [];
   const beads: Bead[] = [];
   const cords: Cord[] = [];
   const box = new THREE.Box3();
   const placed = new Map<string, { find: (at: LonLat) => Spot; matrix: THREE.Matrix4 }>();
 
-  const add = (d: DesignPart, matrix: THREE.Matrix4, mirrored: boolean) => {
-    const shape: DesignShape = mirrored && d.shape.type === "tubo" ? { ...d.shape, path: d.shape.path.map(([x, y, z]) => [-x, y, z]) } : d.shape;
-    const surface = surfaceOf(shape);
+  const add = (d: DesignPart, index: number, matrix: THREE.Matrix4, mirrored: boolean) => {
+    const own = worked?.(index, mirrored);
+    const surface = own?.surface ?? surfaceOf(mirrored ? mirrorShape(d.shape) : d.shape);
     const find = finder(surface);
     const spots = d.spots.map((s) => ({ ...s, p: find(mirrored ? flip(s.at) : s.at).p }));
     const paint = !spots.length && !d.bands.length ? d.color : (p: THREE.Vector3, _u: number, v: number) => {
@@ -143,35 +169,16 @@ export function designRecipe(design: Design): Recipe {
     const e = new THREE.Euler().setFromRotationMatrix(matrix);
     const at = new THREE.Vector3().setFromMatrixPosition(matrix);
     // Small things are worked with finer yarn.
-    const own = new THREE.Box3();
+    const around = new THREE.Box3();
     const p = new THREE.Vector3();
-    for (let j = 0; j <= 12; j++) for (let i = 0; i < 16; i++) { surface(i / 16, j / 12, p); own.expandByPoint(p); box.expandByPoint(p.applyMatrix4(matrix)); }
-    const dims = own.getSize(new THREE.Vector3()).toArray().sort((a, b) => a - b);
+    for (let j = 0; j <= 12; j++) for (let i = 0; i < 16; i++) { surface(i / 16, j / 12, p); around.expandByPoint(p); box.expandByPoint(p.applyMatrix4(matrix)); }
+    const dims = around.getSize(new THREE.Vector3()).toArray().sort((a, b) => a - b);
     const size = THREE.MathUtils.clamp(0.03 + dims[1] * 0.024, 0.03, 0.054);
-    parts.push({ surface, paint, size, position: at.toArray() as Vec3, rotation: [e.x, e.y, e.z] });
+    parts.push({ surface, paint, size, rows: own?.rows, position: at.toArray() as Vec3, rotation: [e.x, e.y, e.z] });
     if (!placed.has(d.id)) placed.set(d.id, { find, matrix });
   };
 
-  const place = (pos: Vec3, rot: Vec3, mirrored: boolean) => {
-    const s = mirrored ? -1 : 1;
-    return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rot[0] * DEG, rot[1] * DEG * s, rot[2] * DEG * s)).setPosition(pos[0] * s, pos[1], pos[2]);
-  };
-  for (const d of design.parts) {
-    if (d.repeat) {
-      const { n, radius, axis } = d.repeat;
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * TAU;
-        // Around z: a flower seen from the front. Around y: legs or petals lying on the floor.
-        const turn = axis === "z" ? new THREE.Matrix4().makeRotationZ(-a) : new THREE.Matrix4().makeRotationY(a);
-        const out = new THREE.Matrix4().makeTranslation(0, axis === "z" ? radius : 0, axis === "z" ? 0 : radius);
-        const own = place([0, 0, 0], d.rotation, false);
-        add(d, new THREE.Matrix4().makeTranslation(...d.position).multiply(turn).multiply(out).multiply(own), false);
-      }
-    } else {
-      add(d, place(d.position, d.rotation, false), false);
-      if (d.mirror) add(d, place(d.position, d.rotation, true), true);
-    }
-  }
+  design.parts.forEach((d, i) => placesOf(d).forEach(({ matrix, mirrored }) => add(d, i, matrix, mirrored)));
 
   const Z = new THREE.Vector3(0, 0, 1);
   const spin = new THREE.Quaternion();
