@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { isLand } from "./land-mask";
+import { groundAt } from "./world-map";
 import type { PieceKey } from "./colors";
 
 /**
@@ -177,13 +177,54 @@ function animal({ main, accent }: Colors, ears: "round" | "long"): Recipe {
   };
 }
 
+/** A desk globe in wool: seas, climates and a few things sewn on. The heart is Galicia, where it is all made. */
+function world({ main, accent }: Colors): Recipe {
+  const paint = { a: main, b: "#8FD0EA", c: "#FDFAF4", d: "#5FA56F", e: accent, f: "#EFCB86", g: "#B98D66" };
+  const up = new THREE.Vector3();
+  const euler = new THREE.Euler();
+  const quat = new THREE.Quaternion();
+  const Y = new THREE.Vector3(0, 1, 0);
+  /** Sews something on at a longitude and latitude, standing up (or lying flat, facing out). */
+  const at = (lon: number, lat: number, r: number, flat = false) => {
+    const a = THREE.MathUtils.degToRad(lon);
+    const b = THREE.MathUtils.degToRad(lat);
+    up.set(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b));
+    if (flat) quat.setFromEuler(euler.set(-b, a, 0, "YXZ"));
+    else quat.setFromUnitVectors(Y, up);
+    euler.setFromQuaternion(quat, "XYZ");
+    return { position: up.clone().multiplyScalar(r).toArray() as [number, number, number], rotation: [euler.x, euler.y, euler.z] as [number, number, number] };
+  };
+  const pine = (lon: number, lat: number, k = 0.8): Part[] => [
+    { surface: turned([[0, -0.02], [0.075 * k, 0], [0.08 * k, 0.03 * k], [0.035 * k, 0.12 * k], [0, 0.2 * k]]), paint: "#3F8259", size: 0.03, ...at(lon, lat, 1.03) },
+  ];
+  const peak = (lon: number, lat: number, k = 0.8): Part => ({
+    surface: turned([[0, -0.03], [0.11 * k, -0.01], [0.05 * k, 0.07 * k], [0, 0.13 * k]]), paint: (p) => (p.y > 0.055 * k ? "#FDFAF4" : "#A67C58"), size: 0.032, ...at(lon, lat, 1.0),
+  });
+  const cloud = (lon: number, lat: number, k = 1): Part[] =>
+    [[-6.5, -0.5, 0.075], [0, 0.8, 0.105], [7, -0.6, 0.08]].map(([dx, dy, r]) => ({ surface: ellipsoid(r * 1.25 * k, r * k, r * 0.75 * k), paint: "#FFFFFF", size: 0.036, ...at(lon + dx * k, lat + dy * k, 1.17, true) }));
+  const heartAt = at(-7.5, 43, 1.075, true);
+  return {
+    scale: 1.0,
+    lift: 0.02,
+    parts: [
+      { surface: ellipsoid(1, 1, 1), size: 0.042, paint: (p) => paint[groundAt(p.x, p.y, p.z)] },
+      ...pine(-60, -4), ...pine(-54, -9, 0.65), ...pine(22, 1), ...pine(-100, 55), ...pine(-85, 51, 0.65), ...pine(35, 60), ...pine(60, 61, 0.9), ...pine(95, 60), ...pine(120, 62, 0.7), ...pine(113, 1, 0.6),
+      peak(85, 30, 0.95), peak(95, 31, 0.7), peak(-71, -18), peak(-70, -32), peak(10, 46.5, 0.5), peak(-114, 46), peak(37, 3, 0.9),
+      // A whale crossing the Atlantic, another in the Pacific
+      ...[[-34, 16], [-150, 5]].flatMap(([lon, lat]): Part[] => [
+        { surface: ellipsoid(0.13, 0.075, 0.07), paint: (p) => (p.y < -0.025 ? "#EAF3F8" : "#3F6FA8"), size: 0.034, ...at(lon, lat, 1.055, true) },
+        { surface: ellipsoid(0.045, 0.06, 0.03), paint: "#3F6FA8", size: 0.03, ...at(lon + 8.5, lat + 2.6, 1.07, true) },
+      ]),
+      ...cloud(-36, 47, 0.9), ...cloud(20, -22, 0.9), ...cloud(75, 5, 1.05), ...cloud(-95, 18), ...cloud(155, 30), ...cloud(-150, -30, 1.1),
+      { surface: (u, v, o) => { heart(u, v, o); o.multiplyScalar(0.082); }, paint: "#E8447A", size: 0.034, ...heartAt },
+    ],
+  };
+}
+
 function recipe(kind: PieceKey, c: Colors): Recipe {
   switch (kind) {
     case "globo":
-      return {
-        scale: 1.08,
-        parts: [{ surface: ellipsoid(1, 1, 1), size: 0.054, paint: (p) => (isLand(p.x, p.y, p.z) ? c.accent : c.main) }],
-      };
+      return world(c);
     case "osito":
       return animal(c, "round");
     case "conejo":
@@ -436,7 +477,8 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false): Piece {
   }
 
   const { parts, beads = [], lift = 0, scale = 1 } = recipe(kind, colors);
-  const stitch = stitchGeometry(low);
+  // The globe has twice the stitches of the rest, and smaller.
+  const stitch = stitchGeometry(low || kind === "globo");
   const fillMaterial = new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true });
   disposables.push(stitch, fillMaterial);
   const inner = new THREE.Group();
@@ -459,7 +501,7 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false): Piece {
   const color = new THREE.Color();
 
   for (const part of parts) {
-    const size = (part.size ?? 0.07) * (low ? 1.22 : 1);
+    const size = (part.size ?? 0.07) * (low ? (kind === "globo" ? 1.1 : 1.22) : 1);
     const rows = rounds(part.surface, size);
     const count = rows.reduce((n, r) => n + r.n, 0);
     const mesh = new THREE.InstancedMesh(stitch, yarnMaterial, count);

@@ -4,14 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { WoolPiece, type WoolHandle } from "@/components/public/wool/WoolPiece";
 import { TurnStrip } from "@/components/public/wool/TurnStrip";
-import { YarnPicker } from "@/components/public/YarnPicker";
-import { YARNS } from "@/lib/wool/colors";
-import { setHomeYarn, useHomeYarn } from "@/lib/wool/home-yarn";
+import { WORLD } from "@/lib/wool/colors";
 
 const PHRASE_MS = 3200;
 
 /**
- * Home banner: the globe of the logo in crochet. Going down the page pulls the
+ * Home banner: the world in crochet, with its seas, climates and a heart on Galicia. Going down the page pulls the
  * yarn and undoes it stitch by stitch into two balls; going up knits it again.
  */
 export function HomeHero({ phrases, text }: { phrases: string[]; text: string }) {
@@ -19,8 +17,6 @@ export function HomeHero({ phrases, text }: { phrases: string[]; text: string })
   // Short phrases stay on one line, so the text below never sits after a gap.
   const short = words.every((w) => w.length <= 18);
   const [phrase, setPhrase] = useState(0);
-  const yarn = useHomeYarn();
-  const { hex, accent } = YARNS.find((y) => y.key === yarn)!;
   const [progress, setProgress] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -95,13 +91,12 @@ export function HomeHero({ phrases, text }: { phrases: string[]; text: string })
 
         <div ref={trackRef} className="hero-pin relative">
           <div ref={pinRef} className="sticky top-[max(60px,calc(50svh-215px))] flex flex-col items-center pb-5 md:static md:pb-6">
-            <WoolPiece handle={globe} piece="globo" main={hex} accent={accent} spin priority sizes="(min-width: 768px) 560px, 256px" zoom={1.1} progress={progress} ball="center" onFrame={onFrame} className="h-[330px] w-full md:h-[min(560px,calc(100svh-270px))]" />
-            <TurnStrip target={globe} strip={strip} color={hex} label="Girar el globo de lana" />
+            <WoolPiece handle={globe} piece="globo" main={WORLD.main} accent={WORLD.accent} spin priority sizes="(min-width: 768px) 560px, 256px" zoom={1.1} progress={progress} ball="center" onFrame={onFrame} className="h-[330px] w-full md:h-[min(560px,calc(100svh-270px))]" />
+            <TurnStrip target={globe} strip={strip} color={WORLD.main} label="Girar el globo de lana" />
             {/* Room on phones for the WhatsApp button */}
             <p className="min-h-[21px] px-14 text-center text-[13.5px] text-ink/80 md:px-0">
-              {progress > 0.02 ? <><span ref={count} className="font-semibold tabular-nums">5.300</span> puntos. Baja y se desteje, sube y lo vuelvo a tejer.</> : "Toda esta lana para un solo globo."}
+              {progress > 0.02 ? <><span ref={count} className="font-semibold tabular-nums">5.300</span> puntos. Baja y se desteje, sube y lo vuelvo a tejer.</> : "Toda esta lana para un solo mundo."}
             </p>
-            <div className="px-10 md:px-0"><YarnPicker value={yarn} onChange={setHomeYarn} label="Color de la lana del globo" /></div>
           </div>
         </div>
       </div>

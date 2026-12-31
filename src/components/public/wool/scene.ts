@@ -130,9 +130,9 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
   pivot.add(piece.group);
 
   // Donut and globe lean a little so they are seen from their best side.
-  const baseX = options.piece === "donut" ? 0.95 : options.piece === "globo" ? 0.42 : 0.04;
-  // The globe starts facing Europe and Africa, like the logo.
-  const baseY = options.piece === "globo" ? -0.2 : options.piece === "osito" || options.piece === "conejo" ? -0.28 : 0;
+  const baseX = options.piece === "donut" ? 0.95 : options.piece === "globo" ? 0.36 : 0.04;
+  // The globe starts facing home: Spain, with Africa below and America coming round.
+  const baseY = options.piece === "globo" ? 0.1 : options.piece === "osito" || options.piece === "conejo" ? -0.28 : 0;
 
   // Soft contact shadow.
   const sc = document.createElement("canvas");

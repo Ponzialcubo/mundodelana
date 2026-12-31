@@ -8,7 +8,7 @@ import { WoolPiece } from "@/components/public/wool/WoolPiece";
 import { HomeHero } from "@/components/public/HomeHero";
 import { Clothesline } from "@/components/public/Clothesline";
 import { YarnRail } from "@/components/public/YarnRail";
-import { WoolStudio } from "@/components/public/WoolStudio";
+import { WoolStudio, type StudioPiece } from "@/components/public/WoolStudio";
 import { KnitSteps } from "@/components/public/KnitSteps";
 import { IdeaBanner } from "@/components/public/IdeaBanner";
 import { CampaignBanner } from "@/components/public/CampaignBanner";
@@ -17,7 +17,7 @@ import { getDefaultMeta, getSiteSettings } from "@/lib/seo";
 import { OG_IMAGES } from "@/lib/og";
 import type { Metadata } from "next";
 import { getSiteTexts } from "@/lib/site-texts-server";
-import { SEGMENTS } from "@/lib/catalog-segments";
+import { SEGMENTS, segmentOf } from "@/lib/catalog-segments";
 import { SEGMENT_PIECE } from "@/lib/wool/colors";
 import { getSiteImages, heroSlides } from "@/lib/site-images";
 import { deadlinePending, formatMD, getActiveCampaign } from "@/lib/campaigns";
@@ -52,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [{ heroPhrases }, texts, images, campaign, featured, categories, gallery, testimonials] = await Promise.all([
+  const [{ heroPhrases }, texts, images, campaign, featured, categories, gallery, testimonials, catalog] = await Promise.all([
     getSiteSettings(),
     getSiteTexts(),
     getSiteImages(),
@@ -64,6 +64,11 @@ export default async function HomePage() {
     }),
     prisma.libraryMedia.findMany({ where: { showInGallery: true, mediaType: "IMAGE" }, orderBy: { takenAt: "desc" }, take: 6 }),
     prisma.testimonial.findMany({ where: { visible: true }, orderBy: { order: "asc" }, take: 3 }),
+    prisma.product.findMany({
+      where: { ...PUBLISHED, AND: [{ mainImage: { not: null } }, { mainImage: { not: "" } }] },
+      orderBy: [{ featured: "desc" }, { likes: "desc" }, { createdAt: "desc" }],
+      select: { slug: true, name: true, price: true, priceType: true, mainImage: true, mainImageFocalX: true, mainImageFocalY: true, mainImageZoom: true, categories: { select: { slug: true, name: true }, orderBy: { order: "asc" } } },
+    }),
   ]);
 
   const campaignProducts = campaign
@@ -74,6 +79,14 @@ export default async function HomePage() {
         take: 4,
       })
     : [];
+
+  const order = (key: string) => SEGMENTS.findIndex((s) => s.key === key);
+  // Every published piece with a photo, dolls first, for «Elígelo a tu gusto».
+  const studioPieces: StudioPiece[] = catalog.map((p) => ({
+    slug: p.slug, name: p.name, price: p.price.toString(), priceType: p.priceType, image: p.mainImage!, focalX: p.mainImageFocalX, focalY: p.mainImageFocalY, zoom: p.mainImageZoom,
+    group: (p.categories.map((c) => segmentOf(c.slug)).find(Boolean) ?? SEGMENTS[0]).key,
+    words: p.categories.map((c) => c.name).join(" "),
+  })).sort((a, b) => order(a.group) - order(b.group));
 
   const count = new Map(categories.map((c) => [c.slug, c]));
   const segments = SEGMENTS.filter((s) => s.slugs.some((slug) => (count.get(slug)?._count.products ?? 0) > 0));
@@ -162,7 +175,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <WoolStudio />
+      {studioPieces.length > 0 && <WoolStudio pieces={studioPieces} groups={segments.map((s) => ({ key: s.key, title: s.title })).filter((g) => studioPieces.some((p) => p.group === g.key))} />}
 
       <KnitSteps />
 

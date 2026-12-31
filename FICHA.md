@@ -42,11 +42,16 @@ Web: https://mundolana.es · Panel: https://mundolana.es/admin (detrás de una �
 - **Ficha de producto**: fotos + precio y botón «Rellenar con IA» (`/api/admin/productos/autorrellenar`), que escribe nombre, textos, materiales, categoría, personaje, relacionados y Google. Nunca pisa lo que haya escrito ella; se puede deshacer o pedir otra versión. En la lista, «Completar con IA» abre la ficha con `?ia=1`.
 
 ## Segunda vuelta: interactiva, rápida y panel sencillo (31 dic 2026)
-- **Portada**: el globo se desteje en dos ovillos al bajar y se teje al subir (`HomeHero`, `scene.ts` → `setProgress`), se gira con la tira de hilo (`TurnStrip`) o arrastrándolo, y los puntos reaccionan al dedo (`feelTouch` en `crochet.ts`). «Elígelo a tu gusto» (`WoolStudio`) lleva a `/encargo?pieza=&color=&detalle=` con el texto ya escrito.
+- **Portada**: el globo se desteje en dos ovillos al bajar y se teje al subir (`HomeHero`, `scene.ts` → `setProgress`), se gira con la tira de hilo (`TurnStrip`) o arrastrándolo, y los puntos reaccionan al dedo (`feelTouch` en `crochet.ts`). 
 - **Carga**: cada pieza 3D enseña desde el principio su foto (`public/lana/p/*-{240,448,640}.webp`, lista en `src/lib/wool/posters.json`); three.js solo se descarga con el primer movimiento del visitante. Una combinación nueva de pieza y color necesita su foto o usará la genérica `public/lana/<pieza>.webp`.
 - **Fotos**: al subirlas se pasan a WebP y se preparan los tamaños de la tienda (`src/lib/warm-image.ts`); si cambian tamaños o calidades, cambiar también `scripts/warm-images.sh`.
 - **SEO**: datos para Google en `src/components/JsonLd.tsx` y `OrganizationJsonLd.tsx` (producto solo si tiene precio); título y descripción de la portada salen de Ajustes (antes no se usaban); imagen al compartir `public/og.jpg` (`src/lib/og.ts`); descripciones cortas se completan con `fullDescription`.
 - Contraste: texto secundario como mínimo `text-ink/70`.
+
+## El mundo de lana y «Elígelo a tu gusto» real (31 dic 2026)
+- La bola de la portada es la Tierra: `world()` en `crochet.ts`, mapa en `src/lib/wool/world-map.ts` (mares, climas), con nubes, árboles, montañas, ballenas y un corazón en Galicia. Colores en `WORLD` (`colors.ts`). Si se cambia algo del globo hay que rehacer su foto (`public/lana/p/globo-*`) y `public/og.jpg`.
+- «Elígelo a tu gusto» (`WoolStudio`) usa **todas las piezas publicadas con foto**; no hay que mantener nada aparte. Va a `/encargo?producto=&colores=`. «Otra cosa» pasa el texto y la foto al formulario por `src/lib/order-draft.ts` y enseña piezas parecidas comparando palabras (sin IA). Colores orientativos en `ORDER_COLORS`.
+- Imagen orientativa con IA: estudiada, NO activada. El agente no genera imágenes; haría falta una API de pago (Gemini, unos 0,03-0,07 $ por imagen, sin capa gratis) con límite por visitante. Pendiente de que Sergio decida.
 
 ## Arreglos
 - 2026-11-09: Configuración (`/admin/ajustes`) daba error 500: las pestañas se importaban desde el formulario cliente. Movidas a `src/lib/settings-tabs.ts`.

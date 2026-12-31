@@ -37,7 +37,7 @@ export default async function AdminPedidoDetallePage({ params }: { params: Promi
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-3 rounded-xl border border-admin-ink/10 bg-white p-6">
             <span className="font-serif text-base font-medium">Qué pide</span>
-            <p className="text-sm leading-relaxed text-admin-ink/85">{order.requestText}</p>
+            <p className="whitespace-pre-line text-sm leading-relaxed text-admin-ink/85">{order.requestText}</p>
             <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-admin-ink-soft">
               <span>Recibido: {order.createdAt.toLocaleString("es-ES", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
               <span>Tipo: {order.type === "PERSONALIZADO" ? "personalizado" : "reserva de stock"}</span>

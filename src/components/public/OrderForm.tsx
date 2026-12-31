@@ -1,18 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { clearDraft, readDraft } from "@/lib/order-draft";
 
 export function OrderForm({
   phone,
   product,
-  idea,
+  inColors,
   customer,
 }: {
   phone: string;
-  product?: { slug: string; name: string } | null;
-  /** Starts the description with what was chosen in «Elígelo a tu gusto». */
-  idea?: string;
+  product?: { slug: string; name: string; mainImage: string | null } | null;
+  /** Colours chosen in «Elígelo a tu gusto», in words. */
+  inColors?: string;
   /** Signed-in customer: fields prefilled, and the order shows up in their account. */
   customer?: { name: string; phone: string | null } | null;
 }) {
@@ -21,6 +23,27 @@ export function OrderForm({
   const [error, setError] = useState(false);
   const [fileName, setFileName] = useState("");
   const [ref, setRef] = useState("");
+  const [preview, setPreview] = useState("");
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const photoRef = useRef<HTMLInputElement>(null);
+
+  function show(file: File | undefined) {
+    setFileName(file?.name ?? "");
+    setPreview((old) => { if (old) URL.revokeObjectURL(old); return file ? URL.createObjectURL(file) : ""; });
+  }
+
+  // What was described in «Elígelo a tu gusto», with its photo.
+  useEffect(() => {
+    const draft = readDraft();
+    if (!draft || product) return;
+    if (draft.text && textRef.current && !textRef.current.value) textRef.current.value = draft.text;
+    if (draft.photo && photoRef.current) {
+      const box = new DataTransfer();
+      box.items.add(draft.photo);
+      photoRef.current.files = box.files;
+      photoRef.current.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }, [product]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -35,6 +58,7 @@ export function OrderForm({
       const data = await res.json();
       setRef(data.ref);
       setSent(true);
+      clearDraft();
     } catch {
       setError(true);
     } finally {
@@ -70,7 +94,7 @@ export function OrderForm({
         <button
           onClick={() => {
             setSent(false);
-            setFileName("");
+            show(undefined);
           }}
           className="mt-1 border-b border-ink/30 text-[13px] text-ink/70"
         >
@@ -84,13 +108,23 @@ export function OrderForm({
     <section className="mx-auto grid w-full max-w-[1080px] grid-cols-1 gap-10 px-5 py-10 md:grid-cols-[1fr_320px] md:gap-14 md:px-8 md:py-14">
       <div className="flex flex-col gap-5">
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
+          {product?.mainImage && (
+            <div className="flex items-center gap-4 rounded-2xl bg-white p-3">
+              <Image src={product.mainImage} alt="" width={96} height={96} sizes="96px" quality={60} className="h-24 w-24 shrink-0 rounded-xl object-cover" />
+              <span className="flex flex-col gap-0.5">
+                <span className="font-serif text-[20px] leading-tight">{product.name}</span>
+                <span className="text-[14.5px] text-ink/80">{inColors ? `En ${inColors}` : "Como en la foto, o con los cambios que me digas"}</span>
+              </span>
+            </div>
+          )}
           <label className="flex flex-col gap-1.5">
             <span className="text-[13px] font-medium text-ink/80">¿Qué te gustaría?</span>
             <textarea
+              ref={textRef}
               name="requestText"
               required
               rows={5}
-              defaultValue={product ? `Me interesa «${product.name}». ` : idea}
+              defaultValue={product ? `Me interesa «${product.name}»${inColors ? `, en ${inColors}` : ""}. ` : undefined}
               placeholder="Ej: un amigurumi de mi perro, un teckel marrón con collar rojo, de unos 25 cm, para el cumpleaños de mi madre el 14 de octubre."
               className="rounded-lg border border-ink/16 bg-white px-4 py-3 text-sm outline-none"
             />
@@ -100,15 +134,19 @@ export function OrderForm({
           <label className="flex flex-col gap-2">
             <span className="text-[13px] font-medium text-ink/80">Foto de referencia (opcional)</span>
             <div className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-ink/25 bg-white px-4 py-8 text-center">
-              <svg viewBox="0 0 24 24" className="h-8 w-8 text-pink-deep" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4V8Z" /><circle cx="12" cy="13" r="3.4" /></svg>
+              {preview ? (
+                // eslint-disable-next-line @next/next/no-img-element -- a file of the visitor, still on their device
+                <img src={preview} alt="Tu foto" className="max-h-52 rounded-lg object-contain" />
+              ) : <svg viewBox="0 0 24 24" className="h-8 w-8 text-pink-deep" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4V8Z" /><circle cx="12" cy="13" r="3.4" /></svg>}
               <span className="text-sm text-ink/75">{fileName || "Toca para elegir una foto"}</span>
               <span className="text-xs text-ink/70">JPG o PNG, hasta 10 MB.</span>
               <input
+                ref={photoRef}
                 type="file"
                 name="photo"
                 accept="image/*"
                 className="absolute h-0 w-0 opacity-0"
-                onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
+                onChange={(e) => show(e.target.files?.[0])}
               />
             </div>
           </label>

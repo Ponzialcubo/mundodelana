@@ -12,6 +12,9 @@ export const YARNS: Yarn[] = [
 
 export type PieceKey = "globo" | "osito" | "conejo" | "flor" | "corazon" | "estrella" | "calabaza" | "arbol" | "donut" | "ovillo";
 
+/** Sea and meadow of the globe: also the two balls it comes undone into. */
+export const WORLD = { main: "#4FA3DB", accent: "#8CC47A" };
+
 /** The piece that represents each block of the shop. */
 export const SEGMENT_PIECE: Record<string, PieceKey> = {
   munecos: "osito",
@@ -46,14 +49,26 @@ export function campaignLook(slug: string): { piece: PieceKey; main: string; acc
   return { piece, main, accent: "#F6DDA6" };
 }
 
-/** Pieces that can be tried on in «Elígelo a tu gusto» and asked for from there. */
-export const STUDIO_PIECES: { key: PieceKey; name: string; the: string; a: string }[] = [
-  { key: "osito", name: "Osito", the: "el osito", a: "un osito" },
-  { key: "conejo", name: "Conejo", the: "el conejo", a: "un conejo" },
-  { key: "flor", name: "Flor", the: "la flor", a: "una flor en maceta" },
-  { key: "corazon", name: "Corazón", the: "el corazón", a: "un corazón" },
-  { key: "estrella", name: "Estrella", the: "la estrella", a: "una estrella" },
-  { key: "donut", name: "Dónut", the: "el dónut", a: "un dónut" },
-  { key: "calabaza", name: "Calabaza", the: "la calabaza", a: "una calabaza" },
-  { key: "arbol", name: "Árbol", the: "el árbol", a: "un árbol de Navidad" },
+/** Yarn colours to ask for in «Elígelo a tu gusto». A guide, not a stock list: the exact tone is agreed in the chat. */
+export const ORDER_COLORS: { key: string; name: string; hex: string }[] = [
+  { key: "blanco", name: "Blanco", hex: "#FFFFFF" },
+  { key: "crudo", name: "Crudo", hex: "#EFE3CD" },
+  { key: "rosa", name: "Rosa", hex: "#F5A0C4" },
+  { key: "fucsia", name: "Fucsia", hex: "#D93B82" },
+  { key: "rojo", name: "Rojo", hex: "#CF3A3F" },
+  { key: "coral", name: "Coral", hex: "#F07F6B" },
+  { key: "mostaza", name: "Mostaza", hex: "#EFB040" },
+  { key: "menta", name: "Menta", hex: "#8CCDB4" },
+  { key: "verde", name: "Verde", hex: "#4F8F5F" },
+  { key: "cielo", name: "Azul cielo", hex: "#86B8E6" },
+  { key: "marino", name: "Azul marino", hex: "#2F4270" },
+  { key: "lila", name: "Lila", hex: "#C79BEB" },
+  { key: "marron", name: "Marrón", hex: "#8A5F45" },
+  { key: "gris", name: "Gris", hex: "#A7A3AC" },
+  { key: "negro", name: "Negro", hex: "#2B2530" },
 ];
+/** «menta, crudo y rosa» from the keys in the address. */
+export function colorNames(keys: string[]): string {
+  const names = keys.map((k) => ORDER_COLORS.find((c) => c.key === k)?.name.toLowerCase()).filter((n): n is string => Boolean(n));
+  return new Intl.ListFormat("es", { type: "conjunction" }).format(names);
+}
