@@ -127,6 +127,8 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
   rim.position.set(3, 1.2, -2.4);
   if (options.design) {
     // The parts throw a soft shadow on each other: it reads as one stuffed piece.
+    scene.environmentIntensity = 0.42;
+    key.intensity = 2.1;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     key.castShadow = true;
@@ -154,9 +156,10 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
   pivot.add(piece.group);
 
   // Donut and globe lean a little so they are seen from their best side.
-  const baseX = options.piece === "donut" ? 0.95 : options.piece === "globo" ? 0.36 : 0.04;
+  const baseX = options.design ? 0.1 : options.piece === "donut" ? 0.95 : options.piece === "globo" ? 0.36 : 0.04;
   // The globe starts facing home: Spain, with Africa below and America coming round.
-  const baseY = options.piece === "globo" ? 0.1 : options.piece === "osito" || options.piece === "conejo" ? -0.28 : 0;
+  const homeY = () => (options.design ? (options.design.view * Math.PI) / 180 : options.piece === "globo" ? 0.1 : options.piece === "osito" || options.piece === "conejo" ? -0.28 : 0);
+  let baseY = homeY();
 
   // Soft contact shadow.
   const sc = document.createElement("canvas");
@@ -172,7 +175,7 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
   const shadowGeometry = new THREE.PlaneGeometry(2.7, 0.62);
   const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false });
   const shadow = new THREE.Mesh(shadowGeometry, shadowMaterial);
-  shadow.position.set(0, -1.2, -0.3);
+  shadow.position.set(0, piece.floor, -0.3);
   scene.add(shadow);
 
   const hook = buildHook();
@@ -439,6 +442,8 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
       options.design = d;
       const old = piece;
       piece = build();
+      baseY = homeY();
+      shadow.position.y = piece.floor;
       progress = target = 1;
       piece.setProgress(1);
       piece.touch.uWaveAt.value.set(0, -1, 0.6);
@@ -452,7 +457,7 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
       piece.setProgress(1);
       hook.group.visible = strand.mesh.visible = false;
       piece.touch.uForce.value = piece.touch.uLoose.value = piece.touch.uWaveAmp.value = 0;
-      pivot.rotation.set(0.06, -0.22, 0);
+      pivot.rotation.set(baseX, baseY, 0);
       pivot.position.y = 0;
       renderer.render(scene, camera);
       const url = canvas.toDataURL("image/webp", 0.9);

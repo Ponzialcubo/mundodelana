@@ -24,7 +24,7 @@ export type Part = {
 export type Bead = { position: [number, number, number]; scale: [number, number, number]; color: string; gloss?: boolean; rotation?: [number, number, number] };
 /** Yarn sewn over the finished piece: a mouth, whiskers. */
 export type Cord = { points: THREE.Vector3[]; radius: number; color: string };
-export type Recipe = { parts: Part[]; beads?: Bead[]; cords?: Cord[]; lift?: number; scale?: number; /** Moved sideways and in depth. */ shift?: [number, number] };
+export type Recipe = { parts: Part[]; beads?: Bead[]; cords?: Cord[]; lift?: number; scale?: number; /** Moved sideways and in depth. */ shift?: [number, number]; /** Height of the table it stands on. */ floor?: number };
 
 export type Piece = {
   group: THREE.Group;
@@ -32,6 +32,7 @@ export type Piece = {
   setProgress: (t: number) => void;
   /** Where the hook is for the current progress, in the group's space. */
   tip: THREE.Vector3;
+  floor: number;
   stitches: number;
   /** Shared with the yarn shader: where the pointer presses, the ripple of a tap and the loose stitches by the hook. */
   touch: Touch;
@@ -475,10 +476,10 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false, made?: R
     const coreMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(colors.main).multiplyScalar(0.4), roughness: 1 });
     group.add(new THREE.Mesh(ball.geometry, mat), new THREE.Mesh(ball.core, coreMat));
     disposables.push(ball.geometry, ball.core, mat, coreMat, map);
-    return { group, tip, touch, stitches: 0, setProgress: (t) => group.scale.setScalar(Math.max(0.001, t)), dispose: () => disposables.forEach((d) => d.dispose()) };
+    return { group, tip, touch, floor: -1.2, stitches: 0, setProgress: (t) => group.scale.setScalar(Math.max(0.001, t)), dispose: () => disposables.forEach((d) => d.dispose()) };
   }
 
-  const { parts, beads = [], cords = [], lift = 0, scale = 1, shift = [0, 0] } = made ?? recipe(kind, colors);
+  const { parts, beads = [], cords = [], lift = 0, scale = 1, shift = [0, 0], floor = -1.2 } = made ?? recipe(kind, colors);
   // The globe has twice the stitches of the rest, and smaller.
   const stitch = stitchGeometry(low || kind === "globo");
   const fillMaterial = new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true });
@@ -594,5 +595,5 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false, made?: R
   }
   setProgress(1);
 
-  return { group, setProgress, tip, touch, stitches: total, dispose: () => disposables.forEach((d) => d.dispose()) };
+  return { group, setProgress, tip, touch, floor, stitches: total, dispose: () => disposables.forEach((d) => d.dispose()) };
 }

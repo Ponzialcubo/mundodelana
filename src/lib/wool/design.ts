@@ -34,7 +34,8 @@ export type DesignPart = {
 
 export type DesignDetail = { on: string; type: "ojo" | "nariz" | "mejilla" | "boton"; at: LonLat; size: [number, number]; color: string; mirror: boolean };
 export type DesignLine = { on: string; points: LonLat[]; width: number; color: string; mirror: boolean };
-export type Design = { title: string; note: string; parts: DesignPart[]; details: DesignDetail[]; lines: DesignLine[] };
+/** view: how far it is turned to be seen from its best side, in degrees. */
+export type Design = { title: string; note: string; view: number; parts: DesignPart[]; details: DesignDetail[]; lines: DesignLine[] };
 
 const MAX_PARTS = 34;
 
@@ -111,6 +112,7 @@ export function cleanDesign(raw: unknown): Design | null {
   return {
     title: words(d.title, 60) || "Mi diseño",
     note: words(d.note, 260),
+    view: num(d.view, -180, 180, -14),
     parts,
     details: list(d.details).slice(0, 40).map(obj).filter((x) => ids.has(String(x.on)) && TYPES.includes(x.type as never)).map((x) => ({
       on: String(x.on),

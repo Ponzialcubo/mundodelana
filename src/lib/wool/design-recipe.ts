@@ -147,7 +147,7 @@ export function designRecipe(design: Design): Recipe {
     const p = new THREE.Vector3();
     for (let j = 0; j <= 12; j++) for (let i = 0; i < 16; i++) { surface(i / 16, j / 12, p); own.expandByPoint(p); box.expandByPoint(p.applyMatrix4(matrix)); }
     const dims = own.getSize(new THREE.Vector3()).toArray().sort((a, b) => a - b);
-    const size = THREE.MathUtils.clamp(0.036 + dims[1] * 0.034, 0.034, 0.07);
+    const size = THREE.MathUtils.clamp(0.03 + dims[1] * 0.024, 0.03, 0.054);
     parts.push({ surface, paint, size, position: at.toArray() as Vec3, rotation: [e.x, e.y, e.z] });
     if (!placed.has(d.id)) placed.set(d.id, { find, matrix });
   };
@@ -208,6 +208,9 @@ export function designRecipe(design: Design): Recipe {
   // Whatever size it was written in, it fills the frame and stands on the floor.
   const c = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
-  const scale = Math.min(2.2 / size.y, 2.3 / Math.max(size.x, size.z * 0.8), 3);
-  return { parts, beads, cords, scale, lift: -c.y * scale - 0.02, shift: [-c.x * scale, -c.z * scale] };
+  const yaw = design.view * DEG;
+  // Seen from its own side, the depth takes up width too.
+  const wide = Math.max(Math.abs(Math.cos(yaw)) * size.x + Math.abs(Math.sin(yaw)) * size.z * 0.9, size.z * 0.75);
+  const scale = Math.min(2.2 / size.y, 2.35 / wide, 3);
+  return { parts, beads, cords, scale, lift: -c.y * scale - 0.02, shift: [-c.x * scale, -c.z * scale], floor: (-size.y * scale) / 2 - 0.05 };
 }
