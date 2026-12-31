@@ -29,7 +29,7 @@ export default async function PedidoDetallePage({ params }: { params: Promise<{ 
   return (
     <>
       <section className="flex flex-col gap-6 pt-6 md:pt-0">
-        <Link href="/cuenta/pedidos" className="text-sm text-ink/60">
+        <Link href="/cuenta/pedidos" className="text-sm text-ink/75">
           ‹ Mis pedidos
         </Link>
 
@@ -39,7 +39,7 @@ export default async function PedidoDetallePage({ params }: { params: Promise<{ 
             <h1 className="font-serif text-2xl font-normal">
               {order.type === "PERSONALIZADO" ? "Encargo personalizado" : "Reserva de pieza en stock"}
             </h1>
-            <span className="text-xs text-ink/55">
+            <span className="text-xs text-ink/70">
               Pedido el{" "}
               {order.createdAt.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}
               {order.targetDate &&
@@ -61,7 +61,7 @@ export default async function PedidoDetallePage({ params }: { params: Promise<{ 
                   className="h-2.5 w-2.5 rounded-full"
                   style={{ background: i <= currentStepIndex ? STATE_DOT[order.state] : "#F1E8EE" }}
                 />
-                <span className={`text-[11px] ${i <= currentStepIndex ? "font-medium text-ink" : "text-ink/40"}`}>
+                <span className={`text-[11px] ${i <= currentStepIndex ? "font-medium text-ink" : "text-ink/70"}`}>
                   {STATE_LABEL[step]}
                 </span>
               </div>

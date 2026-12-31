@@ -37,7 +37,7 @@ export function InstagramPreview({ media, caption, hashtags }: { media: PostMedi
     <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-[28px] border-[6px] border-admin-ink bg-white shadow-[0_20px_50px_rgba(42,27,46,.18)]">
       <div className="flex items-center gap-2.5 px-3 py-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element -- tiny static logo */}
-        <img src="/logo-mundolana.png" alt="" className="h-8 w-8 rounded-full border border-admin-ink/10" />
+        <img src="/logo-96.webp" alt="" className="h-8 w-8 rounded-full border border-admin-ink/10" />
         <span className="flex flex-col leading-tight">
           <span className="text-[13px] font-semibold">mundolana16</span>
           <span className="text-[11px] text-admin-ink-soft">Galicia</span>

@@ -8,7 +8,7 @@ export default function NotFound() {
       <Header />
       <main className="flex flex-1 flex-col items-center justify-center gap-5 bg-surface px-5 py-20 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- static picture */}
-        <img src="/lana/ovillo.webp" alt="" width={200} height={200} />
+        <img loading="lazy" src="/lana/ovillo.webp" alt="" width={200} height={200} />
         <h1 className="max-w-md font-serif text-[26px] font-normal leading-tight md:text-[34px]">
           Vaya, esta página se ha perdido como un ovillo debajo del sofá
         </h1>

@@ -35,6 +35,7 @@ export function SitePageEditor({
   textDefs,
   texts,
   phrases,
+  forms,
 }: {
   page: SitePage;
   slots: SiteImageSlot[];
@@ -42,6 +43,8 @@ export function SitePageEditor({
   textDefs: TextDef[];
   texts: Record<string, string>;
   phrases: string[];
+  /** Forms of the sections that have their own (contact, questions…). */
+  forms: Partial<Record<string, React.ReactNode>>;
 }) {
   const router = useRouter();
   const [images, setImages] = useState(initialImages);
@@ -86,6 +89,8 @@ export function SitePageEditor({
                 </Link>
               </div>
             )}
+
+            {section.form && forms[section.form]}
 
             {section.phrases && <PhrasesEditor initial={phrases} saved={saved === "phrases"} onSaved={() => flash("phrases")} />}
 

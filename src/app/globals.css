@@ -5,7 +5,7 @@
   --color-cream: #F8EAF3;
   --color-surface: #FFFBFD;
   --color-ink: #3B2438;
-  --color-ink-soft: #7E6679;
+  --color-ink-soft: #6E5869;
   --color-pink: #F5A0C4;
   --color-pink-deep: #A63A73;
   --color-lilac: #B47FE6;
@@ -144,3 +144,21 @@ body {
 /* Back office: one clear sans for everything, headings by weight. The display face is for the shop. */
 .panel .font-serif { font-family: var(--font-text), system-ui, sans-serif; font-weight: 650; letter-spacing: -.012em; }
 .panel input::placeholder, .panel textarea::placeholder { color: #857689; }
+
+/* Twisted yarn, seen from the side. */
+.yarn-strip {
+  background-image: repeating-linear-gradient(118deg, rgba(59,36,56,.3) 0 1.5px, rgba(255,255,255,.32) 3px 6px, rgba(59,36,56,.06) 9px 11.3px);
+  background-size: 200% 100%;
+  box-shadow: inset 0 -3px 4px rgba(59,36,56,.18), inset 0 2px 2px rgba(255,255,255,.4);
+}
+
+/* The home banner stays while the globe comes undone; still for whoever asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-pin::after { content: ""; display: block; height: 65svh; }
+  @media (min-width: 768px) { .hero-track { height: calc(100svh + 85svh); } .hero-pin::after { display: none; } }
+}
+
+/* Cards pegged on a line of yarn: they swing with the scroll. */
+.peg-card { transform-origin: 50% 0; transform: rotate(var(--swing, 0deg)); will-change: transform; }
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }

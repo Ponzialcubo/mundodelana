@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -10,11 +11,13 @@ import { FooterWithSettings } from "@/components/public/FooterWithSettings";
 const PAGE_SIZE = 24;
 const PUBLISHED = { publicationStatus: "PUBLICADO" } as const;
 
-export const metadata: Metadata = {
-  title: "Todas las piezas",
-  description: "Todas las piezas de crochet de Mundolana: amigurumis, bebé, pendientes, decoración y regalos tejidos a mano por encargo.",
-  alternates: { canonical: "/catalogo/todo" },
-};
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ pagina?: string }> }): Promise<Metadata> {
+  const n = Math.max(1, Number((await searchParams).pagina) || 1);
+  const title = n > 1 ? `Todas las piezas, página ${n}` : "Todas las piezas";
+  const description = "Todas las piezas de crochet de Mundolana: amigurumis, bebé, pendientes, decoración y regalos tejidos a mano por encargo.";
+  const url = n > 1 ? `/catalogo/todo?pagina=${n}` : "/catalogo/todo";
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, images: OG_IMAGES } };
+}
 
 export default async function TodoPage({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
   const { pagina } = await searchParams;
@@ -41,7 +44,7 @@ export default async function TodoPage({ searchParams }: { searchParams: Promise
           {products.map((p, i) => (
             <ProductCard
               key={p.id}
-              priority={i < 4}
+              priority={i < 2}
               showCategory
               product={{
                 slug: p.slug, name: p.name, price: p.price.toString(), priceType: p.priceType, pieceStatus: p.pieceStatus, likes: p.likes,

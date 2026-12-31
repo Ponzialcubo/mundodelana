@@ -58,7 +58,7 @@ export function Header({
       <header className="sticky top-0 z-40 bg-surface/95 shadow-[0_1px_0_rgba(59,36,56,.08)] backdrop-blur">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2 md:px-10 md:py-3">
           <Link href="/" className="flex items-center gap-2.5">
-            <Image src="/logo-mundolana.png" alt="" width={40} height={40} priority className="h-9 w-9 md:h-10 md:w-10" />
+            <Image unoptimized src="/logo-96.webp" alt="" width={40} height={40} priority className="h-9 w-9 md:h-10 md:w-10" />
             <span className="font-serif text-[21px] leading-none text-ink md:text-[25px]">Mundolana</span>
           </Link>
 
@@ -120,7 +120,7 @@ export function Header({
         >
           <div className="flex items-center justify-between border-b border-ink/10 px-4 py-2.5">
             <Link href="/" className="flex items-center gap-2.5">
-              <Image src="/logo-mundolana.png" alt="" width={36} height={36} className="h-9 w-9" />
+              <Image unoptimized src="/logo-96.webp" alt="" width={36} height={36} className="h-9 w-9" />
               <span className="font-serif text-[19px] font-medium">Mundolana</span>
             </Link>
             <button type="button" onClick={() => setMenuOpen(false)} aria-label="Cerrar menú" className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-xl text-surface">
@@ -135,7 +135,7 @@ export function Header({
                   <span className="text-[11px] uppercase tracking-[.14em] text-ink/70">Ahora</span>
                   <span className="font-serif text-[19px]">{campaign.name}</span>
                 </span>
-                <span className="text-xl text-ink/60">›</span>
+                <span className="text-xl text-ink/75">›</span>
               </Link>
             )}
 
@@ -143,7 +143,7 @@ export function Header({
               <div className="border-b border-ink/10">
                 <button type="button" onClick={() => toggle("tienda")} className="flex w-full items-center justify-between py-4 text-left" aria-expanded={openSection === "tienda"}>
                   <span className="font-serif text-[22px]">Tienda</span>
-                  <span className={`text-xl text-ink/50 transition-transform ${openSection === "tienda" ? "rotate-90" : ""}`}>›</span>
+                  <span className={`text-xl text-ink/70 transition-transform ${openSection === "tienda" ? "rotate-90" : ""}`}>›</span>
                 </button>
                 {openSection === "tienda" && (
                   <div className="flex flex-col gap-4 pb-5">
@@ -156,7 +156,7 @@ export function Header({
                         {s.categories.map((c) => (
                           <Link key={c.slug} href={`/categoria/${c.slug}`} className="flex items-center justify-between rounded-lg px-1 py-2 text-[16px]">
                             {c.name}
-                            <span className="text-[13px] text-ink/45">{c.count}</span>
+                            <span className="text-[13px] text-ink/70">{c.count}</span>
                           </Link>
                         ))}
                       </div>
@@ -168,7 +168,7 @@ export function Header({
               <div className="border-b border-ink/10">
                 <button type="button" onClick={() => toggle("encargos")} className="flex w-full items-center justify-between py-4 text-left" aria-expanded={openSection === "encargos"}>
                   <span className="font-serif text-[22px]">Encargos</span>
-                  <span className={`text-xl text-ink/50 transition-transform ${openSection === "encargos" ? "rotate-90" : ""}`}>›</span>
+                  <span className={`text-xl text-ink/70 transition-transform ${openSection === "encargos" ? "rotate-90" : ""}`}>›</span>
                 </button>
                 {openSection === "encargos" && (
                   <div className="flex flex-col pb-4">

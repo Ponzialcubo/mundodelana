@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,7 +22,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const title = q ? `Resultados para «${q}»` : "Tienda de crochet y amigurumis";
   const description =
     "Amigurumis, ropita de bebé, pendientes, flores que no se marchitan y regalos de crochet tejidos a mano por encargo en Galicia.";
-  return { title, description, alternates: { canonical: "/catalogo" }, robots: q ? { index: false } : undefined, openGraph: { title, description, url: "/catalogo" } };
+  return { title, description, alternates: { canonical: "/catalogo" }, robots: q ? { index: false } : undefined, openGraph: { title, description, url: "/catalogo", images: OG_IMAGES } };
 }
 
 export default async function CatalogoPage({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string; marca?: string }> }) {
@@ -111,7 +112,7 @@ export default async function CatalogoPage({ searchParams }: { searchParams: Pro
             <div className="mb-4 flex items-end justify-between gap-4">
               <div className="flex flex-col">
                 <h2 className="font-serif text-[25px] font-normal md:text-[32px]">Recién salidas del taller</h2>
-                <span className="text-[13.5px] text-ink/60">Las últimas piezas que he subido.</span>
+                <span className="text-[13.5px] text-ink/75">Las últimas piezas que he subido.</span>
               </div>
               <Link href="/catalogo/todo" className="shrink-0 border-b border-pink pb-0.5 text-[13.5px] font-medium">
                 Ver las {total}
@@ -138,12 +139,12 @@ export default async function CatalogoPage({ searchParams }: { searchParams: Pro
             <div className="flex flex-col gap-3 rounded-2xl bg-white p-5 md:p-6">
               <div className="flex flex-col">
                 <h2 className="font-serif text-[20px] font-normal">Personajes y colecciones</h2>
-                <span className="text-[13px] text-ink/60">Y si no está tu personaje, te lo tejo por encargo.</span>
+                <span className="text-[13px] text-ink/75">Y si no está tu personaje, te lo tejo por encargo.</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {liveBrands.map((b) => (
                   <Link key={b.slug} href={`/marca/${b.slug}`} className="rounded-full border border-ink/12 bg-surface px-3.5 py-2 text-[13.5px] hover:border-ink/30">
-                    {b.name} <span className="text-ink/45">· {b._count.products}</span>
+                    {b.name} <span className="text-ink/70">· {b._count.products}</span>
                   </Link>
                 ))}
               </div>
@@ -185,7 +186,7 @@ async function SearchResults({ q }: { q: string }) {
   return (
     <>
       <section className="mx-auto w-full max-w-[1240px] flex flex-col gap-4 px-5 pb-5 pt-7 md:px-8 md:pt-12">
-        <Link href="/catalogo" className="text-[13.5px] text-ink/60">‹ Tienda</Link>
+        <Link href="/catalogo" className="text-[13.5px] text-ink/75">‹ Tienda</Link>
         <h1 className="font-serif text-[30px] font-normal leading-tight md:text-[40px]">Resultados para «{q}»</h1>
         <SearchLauncher placeholder="Buscar otra cosa…" />
       </section>
@@ -195,7 +196,7 @@ async function SearchResults({ q }: { q: string }) {
             {products.map((p, i) => (
               <ProductCard
                 key={p.id}
-                priority={i < 4}
+                priority={i < 2}
                 showCategory
                 product={{
                   slug: p.slug, name: p.name, price: p.price.toString(), priceType: p.priceType, pieceStatus: p.pieceStatus, likes: p.likes,

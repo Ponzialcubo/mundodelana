@@ -34,6 +34,13 @@ export function productMetaFallback(p: {
   return { metaTitle, metaDescription };
 }
 
+/** A description too short to say anything in Google gets who makes it and where it ships. */
+export function fullDescription(text: string, extra = "Tejido a mano por encargo en Galicia, con envío a toda España."): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length >= 90) return clamp(clean, 155);
+  return clamp(`${clean}${/[.!?…]$/.test(clean) ? "" : "."} ${extra}`, 155);
+}
+
 /** Build a template-based meta title/description for a category page. */
 export function categoryMetaFallback(c: {
   name: string;
@@ -56,13 +63,10 @@ export function brandMetaFallback(b: { name: string }): { metaTitle: string; met
   return { metaTitle, metaDescription };
 }
 
-let cachedDefaults: { title: string; description: string } | null = null;
-
-/** Site-wide default meta from SiteSettings, with a hardcoded safety net. */
+/** Title and description of the home page in Google, edited in Ajustes. */
 export async function getDefaultMeta() {
-  if (cachedDefaults) return cachedDefaults;
   const settings = await prisma.siteSettings.findUnique({ where: { id: 1 } });
-  cachedDefaults = {
+  return {
     title:
       settings?.defaultMetaTitle ||
       "Mundolana · crochet y amigurumis hechos a mano en España",
@@ -70,7 +74,6 @@ export async function getDefaultMeta() {
       settings?.defaultMetaDescription ||
       "Amigurumis, decoración y piezas de bebé tejidas a mano por encargo, con algodón 100 % de alta calidad. Envíos a toda España desde Galicia.",
   };
-  return cachedDefaults;
 }
 
 /** Digits-only phone (no spaces, no leading +), ready for a wa.me link. */

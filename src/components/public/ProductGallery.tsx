@@ -92,7 +92,7 @@ export function ProductGallery({ productName, items }: { productName: string; it
                     alt={i === 0 ? productName : `${productName} — foto ${i + 1}`}
                     fill
                     sizes="(min-width: 768px) 560px, 100vw"
-                    quality={80}
+                    quality={70}
                     priority={i === 0}
                     className="object-cover"
                     style={frameStyle(item)}
@@ -104,7 +104,7 @@ export function ProductGallery({ productName, items }: { productName: string; it
         </div>
         {visible.length > 1 && (
           <>
-            <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/60 px-2.5 py-1 text-[12px] font-medium tabular-nums text-white backdrop-blur">
+            <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/80 px-2.5 py-1 text-[12px] font-medium tabular-nums text-white backdrop-blur">
               {active + 1} / {visible.length}
             </span>
             {/* Desktop arrows, shown on hover */}
@@ -313,7 +313,7 @@ function LightboxView({
                 width={1600}
                 height={2000}
                 sizes="100vw"
-                quality={80}
+                quality={70}
                 priority={Math.abs(i - initialIndex) <= 1}
                 className="relative max-h-full w-auto max-w-full rounded-xl object-contain shadow-[0_20px_60px_rgba(0,0,0,.45)] md:rounded-2xl"
                 style={{ height: "auto" }}

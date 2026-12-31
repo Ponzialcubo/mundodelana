@@ -33,7 +33,7 @@ export default function AdminLoginPage() {
       <div className="flex w-full max-w-sm flex-col gap-5">
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element -- tiny static logo */}
-          <img src="/logo-mundolana.png" alt="" width={32} height={32} className="h-8 w-8" />
+          <img src="/logo-96.webp" alt="" width={32} height={32} className="h-8 w-8" />
           <span className="font-serif text-lg font-medium text-admin-ink">Mundolana · Panel</span>
         </div>
 

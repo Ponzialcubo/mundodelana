@@ -6,7 +6,7 @@ import { useState } from "react";
 const STATES = ["NUEVO", "COTIZADO", "CONFIRMADO", "ENVIADO", "ENTREGADO"] as const;
 const STATE_LABEL: Record<(typeof STATES)[number], string> = {
   NUEVO: "Nuevo",
-  COTIZADO: "Cotizado",
+  COTIZADO: "Precio enviado",
   CONFIRMADO: "Confirmado",
   ENVIADO: "Enviado",
   ENTREGADO: "Entregado",
@@ -34,7 +34,7 @@ export function OrderStateChips({ id, current }: { id: string; current: string }
           key={s}
           onClick={() => setState(s)}
           disabled={loading}
-          className="rounded-full px-3 py-1.5 text-[13px] disabled:opacity-60"
+          className="rounded-full px-4 py-2.5 text-sm disabled:opacity-60"
           style={
             current === s
               ? { background: "#2A1B2E", color: "#F8F6F9", fontWeight: 500 }

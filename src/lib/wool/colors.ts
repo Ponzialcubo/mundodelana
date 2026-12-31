@@ -45,3 +45,15 @@ export function campaignLook(slug: string): { piece: PieceKey; main: string; acc
   const main = { corazon: "#E2557A", calabaza: "#F08A3C", arbol: "#E2557A", osito: "#86B8E6", flor: "#F5A0C4" }[piece as string] ?? "#EFB040";
   return { piece, main, accent: "#F6DDA6" };
 }
+
+/** Pieces that can be tried on in «Elígelo a tu gusto» and asked for from there. */
+export const STUDIO_PIECES: { key: PieceKey; name: string; the: string; a: string }[] = [
+  { key: "osito", name: "Osito", the: "el osito", a: "un osito" },
+  { key: "conejo", name: "Conejo", the: "el conejo", a: "un conejo" },
+  { key: "flor", name: "Flor", the: "la flor", a: "una flor en maceta" },
+  { key: "corazon", name: "Corazón", the: "el corazón", a: "un corazón" },
+  { key: "estrella", name: "Estrella", the: "la estrella", a: "una estrella" },
+  { key: "donut", name: "Dónut", the: "el dónut", a: "un dónut" },
+  { key: "calabaza", name: "Calabaza", the: "la calabaza", a: "una calabaza" },
+  { key: "arbol", name: "Árbol", the: "el árbol", a: "un árbol de Navidad" },
+];

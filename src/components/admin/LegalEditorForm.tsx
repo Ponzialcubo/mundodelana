@@ -48,21 +48,9 @@ export function LegalEditorForm({ pages }: { pages: LegalPageData[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6 md:p-9">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-serif text-2xl font-normal">Legal</h1>
-          <p className="text-sm text-admin-ink-soft">Aviso legal, política de privacidad y política de cookies visibles en /legal.</p>
-        </div>
-        <button onClick={save} disabled={loading} className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-2.5 text-sm font-medium disabled:opacity-60">
-          {loading ? "Guardando…" : "Guardar cambios"}
-        </button>
-      </div>
-
+    <div className="flex flex-col gap-5">
       {error && <p className="text-sm text-admin-danger">{error}</p>}
-      {saved && <p className="text-sm text-admin-ink-soft">Guardado.</p>}
-
-      <div className="flex gap-2 rounded-full bg-admin-bg p-1 self-start">
+      <div className="flex gap-2 self-start overflow-x-auto rounded-full bg-admin-bg p-1">
         {pages.map((p) => (
           <button
             key={p.slug}
@@ -75,7 +63,7 @@ export function LegalEditorForm({ pages }: { pages: LegalPageData[] }) {
         ))}
       </div>
 
-      <div className="flex flex-col gap-4 rounded-xl border border-admin-ink/10 bg-white p-6">
+      <div className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
           <span className="text-[13px] font-medium text-admin-ink/85">Título</span>
           <input
@@ -89,13 +77,19 @@ export function LegalEditorForm({ pages }: { pages: LegalPageData[] }) {
           <textarea
             value={current?.content ?? ""}
             onChange={(e) => setField("content", e.target.value)}
-            rows={22}
-            className="rounded-lg border border-admin-ink/14 bg-admin-bg px-4 py-3 font-mono text-[13px] leading-relaxed outline-none"
+            rows={18}
+            className="rounded-lg border border-admin-ink/14 bg-admin-bg px-4 py-3 text-[15px] leading-relaxed outline-none"
           />
           <span className="text-xs text-admin-faint">
             Deja una línea en blanco entre párrafos. Usa <code>## Título</code> para un apartado y líneas que empiecen por <code>- </code> para una lista.
           </span>
         </label>
+        <div className="flex items-center gap-3">
+          <button onClick={save} disabled={loading} className="rounded-full bg-admin-ink px-6 py-2.5 text-sm font-medium text-white transition hover:bg-pink-deep disabled:opacity-60">
+            {loading ? "Guardando…" : "Guardar cambios"}
+          </button>
+          {saved && <span className="text-sm font-medium text-admin-link">✓ Guardado</span>}
+        </div>
       </div>
     </div>
   );

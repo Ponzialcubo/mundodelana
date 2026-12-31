@@ -1,52 +1,50 @@
 /**
- * Admin sections grouped by what the owner is doing: answering customers,
- * running the shop, changing the website, or settings. Same list feeds the
- * desktop sidebar and the mobile "Más" page.
+ * The panel in five sections. Each one opens on what is used most; the rest of
+ * the section is a tab at the top of its pages. «Ajustes» and the assistant sit apart.
  */
 export type NavIcon = "home" | "orders" | "messages" | "products" | "categories" | "brands" | "photos" | "pages" | "dates" | "social" | "settings" | "newsletter" | "legal" | "profile" | "ideas" | "assistant";
-export type NavItem = { href: string; label: string; hint: string; icon: NavIcon; badge?: "orders" | "messages" | "asistente" };
+type Count = "orders" | "messages" | "asistente";
+export type NavTab = { href: string; label: string; badge?: Count };
+export type NavItem = { href: string; label: string; hint: string; icon: NavIcon; badges?: Count[]; tabs?: NavTab[] };
 
-export const NAV_GROUPS: { title: string | null; items: NavItem[] }[] = [
-  { title: null, items: [{ href: "/admin", label: "Inicio", hint: "Resumen del día", icon: "home" }] },
+export const SECTIONS: NavItem[] = [
+  { href: "/admin", label: "Inicio", hint: "Lo que hay pendiente hoy", icon: "home" },
   {
-    title: "Clientes",
-    items: [
-      { href: "/admin/pedidos", label: "Pedidos", hint: "Encargos y reservas", icon: "orders", badge: "orders" },
-      { href: "/admin/mensajes", label: "Mensajes", hint: "Lo que te escriben", icon: "messages", badge: "messages" },
+    href: "/admin/pedidos", label: "Clientas", hint: "Pedidos y mensajes", icon: "messages", badges: ["orders", "messages"],
+    tabs: [
+      { href: "/admin/pedidos", label: "Pedidos", badge: "orders" },
+      { href: "/admin/mensajes", label: "Mensajes", badge: "messages" },
+      { href: "/admin/newsletter", label: "Suscriptoras" },
     ],
   },
   {
-    title: "Tienda",
-    items: [
-      { href: "/admin/productos", label: "Productos", hint: "Piezas, fotos y precios", icon: "products" },
-      { href: "/admin/categorias", label: "Categorías", hint: "Grupos de la tienda", icon: "categories" },
-      { href: "/admin/marcas", label: "Personajes", hint: "Pokémon, Disney…", icon: "brands" },
-      { href: "/admin/fotos", label: "Fotos de Instagram", hint: "Para crear productos", icon: "photos" },
+    href: "/admin/productos", label: "Productos", hint: "Piezas, fotos y precios", icon: "products",
+    tabs: [
+      { href: "/admin/productos", label: "Piezas" },
+      { href: "/admin/categorias", label: "Categorías" },
+      { href: "/admin/marcas", label: "Personajes" },
     ],
   },
   {
-    title: "Web",
-    items: [
-      { href: "/admin/imagenes-web", label: "Páginas de la web", hint: "Textos y fotos de cada página", icon: "pages" },
-      { href: "/admin/fechas", label: "Fechas especiales", hint: "Navidad, San Valentín… con banner", icon: "dates" },
-      { href: "/admin/redes", label: "Redes sociales", hint: "Preparar posts", icon: "social" },
+    href: "/admin/imagenes-web", label: "Mi web", hint: "Textos, fotos y fechas especiales", icon: "pages",
+    tabs: [
+      { href: "/admin/imagenes-web", label: "Páginas" },
+      { href: "/admin/fechas", label: "Fechas especiales" },
     ],
   },
   {
-    title: "Ajustes",
-    items: [
-      { href: "/admin/ajustes", label: "Configuración", hint: "Contacto, preguntas, Google", icon: "settings" },
-      { href: "/admin/newsletter", label: "Newsletter", hint: "Suscriptoras", icon: "newsletter" },
-      { href: "/admin/legal", label: "Textos legales", hint: "Aviso, privacidad, cookies", icon: "legal" },
-      { href: "/admin/perfil", label: "Mi perfil", hint: "Nombre y contraseña", icon: "profile" },
+    href: "/admin/redes", label: "Instagram", hint: "Publicar y traer tus fotos", icon: "photos",
+    tabs: [
+      { href: "/admin/redes", label: "Publicar" },
+      { href: "/admin/fotos", label: "Crear productos con mis fotos" },
     ],
   },
 ];
 
-// The assistant (agente.sergiolab.es): she asks for changes to the web or this panel and they get done. Replaced «Ideas».
-export const ASISTENTE: NavItem = { href: "/admin/asistente", label: "Asistente", hint: "Pide cambios en la web", icon: "assistant", badge: "asistente" };
+export const AJUSTES: NavItem = { href: "/admin/ajustes", label: "Ajustes", hint: "Contraseña, Google e Inicio", icon: "settings" };
+// The assistant (agente.sergiolab.es): she asks for changes to the web or this panel and they get done.
+export const ASISTENTE: NavItem = { href: "/admin/asistente", label: "Asistente", hint: "Pide cambios en la web", icon: "assistant", badges: ["asistente"] };
 
-/** Bottom tabs on phones; everything else lives under "Más". */
-export const MOBILE_TABS = ["/admin", "/admin/pedidos", "/admin/mensajes", "/admin/productos"];
-
-export const ALL_ITEMS = [...NAV_GROUPS.flatMap((g) => g.items), ASISTENTE];
+export const inside = (pathname: string, href: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`));
+/** Section a page belongs to, also for the pages that are tabs of another. */
+export const sectionOf = (pathname: string) => [...SECTIONS, AJUSTES, ASISTENTE].find((s) => inside(pathname, s.href) || s.tabs?.some((t) => inside(pathname, t.href)));

@@ -52,13 +52,14 @@ export function SplitHero({
                 alt={photoAlt}
                 fill
                 priority
-                sizes="(min-width: 1024px) 480px, 100vw"
-                quality={80}
+                sizes="(min-width: 1024px) 480px, (min-width: 540px) 480px, 90vw"
+                quality={70}
+                fetchPriority="high"
                 className="object-cover"
                 style={frameStyle(photo)}
               />
             ) : (
-              <WoolPiece piece={piece} main={main} accent={accent} spin={piece === "ovillo"} intro className="h-full w-full" />
+              <WoolPiece piece={piece} main={main} accent={accent} spin={piece === "ovillo"} scroll priority sizes="(min-width: 768px) 480px, 256px" className="h-full w-full" />
             )}
           </div>
           {badge && <div className="absolute -bottom-5 left-4 right-4 sm:-left-6 sm:right-auto sm:max-w-[290px]">{badge}</div>}

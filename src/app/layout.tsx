@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { OG_IMAGES } from "@/lib/og";
 import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
@@ -34,10 +35,12 @@ export const metadata: Metadata = {
   },
   description:
     "Amigurumis, decoración y piezas de bebé tejidas a mano por encargo, con algodón 100 % de alta calidad. Envíos a toda España desde Galicia.",
+  twitter: { card: "summary_large_image" },
   openGraph: {
     type: "website",
     locale: "es_ES",
     siteName: "Mundolana",
+    images: OG_IMAGES,
   },
 };
 

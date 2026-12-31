@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -16,7 +17,7 @@ export default async function AdminPedidoDetallePage({ params }: { params: Promi
   const phoneDigits = order.clientPhone.replace(/\D/g, "");
 
   return (
-    <div className="flex flex-col gap-6 p-6 md:p-9">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-5 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link href="/admin/pedidos" className="text-sm text-admin-ink-soft">← Volver a pedidos</Link>
@@ -26,7 +27,7 @@ export default async function AdminPedidoDetallePage({ params }: { params: Promi
           href={`https://wa.me/34${phoneDigits}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full bg-sage px-4 py-2.5 text-sm font-medium text-white"
+          className="rounded-full bg-sage-deep px-4 py-2.5 text-sm font-medium text-white"
         >
           Abrir WhatsApp con {firstName}
         </a>
@@ -51,11 +52,13 @@ export default async function AdminPedidoDetallePage({ params }: { params: Promi
             {order.referenceImages.length > 0 ? (
               <div className="grid grid-cols-3 gap-3">
                 {order.referenceImages.map((img) => (
-                  <div key={img.id} className="h-24 rounded-lg" style={{ background: "repeating-linear-gradient(45deg,#EFEBF1 0 9px,#F8F6F9 9px 18px)" }} />
+                  <a key={img.id} href={img.url} target="_blank" rel="noopener noreferrer" className="relative block aspect-square overflow-hidden rounded-lg bg-cream">
+                    <Image src={img.url} alt="Foto que ha enviado" fill sizes="(min-width: 1024px) 220px, 33vw" className="object-cover" />
+                  </a>
                 ))}
               </div>
             ) : (
-              <span className="text-sm text-admin-faint">Sin más fotos</span>
+              <span className="text-sm text-admin-faint">No ha enviado fotos.</span>
             )}
           </div>
 
@@ -77,16 +80,8 @@ export default async function AdminPedidoDetallePage({ params }: { params: Promi
           <div className="flex flex-col gap-2 rounded-xl border border-admin-ink/10 bg-white p-6">
             <span className="font-serif text-base font-medium">Contacto</span>
             <span className="text-sm">{order.clientName}</span>
-            <span className="text-sm text-admin-ink-soft">{order.clientPhone}</span>
-            {order.clientEmail && <span className="text-sm text-admin-ink-soft">{order.clientEmail}</span>}
-            <div className="mt-2 flex gap-2">
-              <a href={`https://wa.me/34${phoneDigits}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-admin-ink/16 px-3 py-1.5 text-xs font-medium">
-                Abrir WhatsApp
-              </a>
-              {order.clientEmail && (
-                <button className="rounded-full border border-admin-ink/16 px-3 py-1.5 text-xs font-medium">Copiar email</button>
-              )}
-            </div>
+            <a href={`tel:${order.clientPhone}`} className="text-sm text-admin-link">{order.clientPhone}</a>
+            {order.clientEmail && <a href={`mailto:${order.clientEmail}`} className="break-all text-sm text-admin-link">{order.clientEmail}</a>}
           </div>
 
           {order.budgetLines.length > 0 && (

@@ -1,27 +1,42 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { SITE_IMAGE_SLOTS, SITE_PAGES, getSiteImages } from "@/lib/site-images";
+import type { SettingsTab } from "@/lib/settings-tabs";
 import { getSiteTexts } from "@/lib/site-texts-server";
 import { TEXT_DEFS } from "@/lib/site-texts";
+import { SettingsForm } from "@/components/admin/SettingsForm";
+import { LegalEditorForm } from "@/components/admin/LegalEditorForm";
 import { SitePageEditor } from "@/components/admin/SitePageEditor";
 
 export default async function AdminPaginasWebPage({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
   const { pagina } = await searchParams;
   const page = SITE_PAGES.find((p) => p.key === pagina) ?? SITE_PAGES[0];
-  const [images, texts, settings] = await Promise.all([
+  const [images, texts, settings, faqs, testimonials, legal] = await Promise.all([
     getSiteImages(),
     getSiteTexts(),
-    prisma.siteSettings.findUnique({ where: { id: 1 }, select: { heroPhrases: true } }),
+    prisma.siteSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } }),
+    prisma.faq.findMany({ orderBy: { order: "asc" } }),
+    prisma.testimonial.findMany({ orderBy: { order: "asc" } }),
+    prisma.legalPage.findMany(),
   ]);
   const slotKeys = new Set(page.sections.flatMap((s) => s.slots ?? []));
   const slots = SITE_IMAGE_SLOTS.filter((s) => slotKeys.has(s.key));
 
+  const form = (tab: SettingsTab) => <SettingsForm tab={tab} initialSettings={settings} initialFaqs={faqs} initialTestimonials={testimonials} />;
+  const legalOrder = ["aviso", "privacidad", "cookies"];
+  const forms = {
+    contacto: form("contacto"),
+    preguntas: form("preguntas"),
+    opiniones: form("opiniones"),
+    legal: <LegalEditorForm pages={legal.sort((a, b) => legalOrder.indexOf(a.slug) - legalOrder.indexOf(b.slug)).map((p) => ({ slug: p.slug, title: p.title, content: p.content, updatedAt: p.updatedAt.toISOString() }))} />,
+  };
+
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-5 md:p-8">
       <div className="flex flex-col gap-1">
-        <h1 className="font-serif text-2xl font-normal">Páginas de la web</h1>
+        <h1 className="font-serif text-2xl font-normal">¿Qué página quieres cambiar?</h1>
         <p className="max-w-2xl text-sm text-admin-ink-soft">
-          Elige una página y cambia sus textos y fotos. Las secciones están en el mismo orden que en la web.
+          Elígela y cambia sus textos y fotos, en el mismo orden en que se ven.
         </p>
       </div>
 
@@ -65,7 +80,8 @@ export default async function AdminPaginasWebPage({ searchParams }: { searchPara
           images={images}
           textDefs={TEXT_DEFS}
           texts={texts}
-          phrases={settings?.heroPhrases ?? []}
+          phrases={settings.heroPhrases}
+          forms={forms}
         />
       </div>
     </div>

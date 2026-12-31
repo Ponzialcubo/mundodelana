@@ -9,11 +9,11 @@ export const STATUS_LABEL: Record<PieceStatus, string> = {
 };
 
 export const STATUS_BADGE: Record<PieceStatus, { label: string; bg: string; fg: string }> = {
-  DISPONIBLE: { label: "DISPONIBLE", bg: "#7DB58D", fg: "#ffffff" },
+  DISPONIBLE: { label: "DISPONIBLE", bg: "#3F7A55", fg: "#ffffff" },
   TRABAJANDO_EN_ELLO: { label: "TRABAJANDO EN ELLO", bg: "#F5A0C4", fg: "#3B2438" },
   RESERVADO: { label: "A MEDIDA", bg: "#F5A0C4", fg: "#3B2438" },
-  VENDIDO: { label: "VENDIDO", bg: "#F1E8EE", fg: "#7E6679" },
-  VENDIDO_POR_ENCARGO: { label: "VENDIDO POR ENCARGO", bg: "#F1E8EE", fg: "#7E6679" },
+  VENDIDO: { label: "VENDIDO", bg: "#F1E8EE", fg: "#6E5869" },
+  VENDIDO_POR_ENCARGO: { label: "VENDIDO POR ENCARGO", bg: "#F1E8EE", fg: "#6E5869" },
 };
 
 export const STATUS_DOT: Record<PieceStatus, string> = {

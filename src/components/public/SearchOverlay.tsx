@@ -69,7 +69,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[60] flex flex-col bg-surface" role="dialog" aria-label="Buscar">
       <form onSubmit={submit} className="flex items-center gap-2 border-b border-ink/10 px-4 py-3">
-        <span className="text-lg text-ink/45" aria-hidden="true">⌕</span>
+        <span className="text-lg text-ink/70" aria-hidden="true">⌕</span>
         <input
           ref={inputRef}
           value={query}
@@ -139,12 +139,12 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
                 ))}
                 {results.categories.map((c) => (
                   <Link key={c.slug} href={`/categoria/${c.slug}`} onClick={onClose} className={chip}>
-                    {c.name} <span className="text-ink/45">· {c.count}</span>
+                    {c.name} <span className="text-ink/70">· {c.count}</span>
                   </Link>
                 ))}
                 {results.brands.map((b) => (
                   <Link key={b.slug} href={`/marca/${b.slug}`} onClick={onClose} className={chip}>
-                    {b.name} <span className="text-ink/45">· {b.count}</span>
+                    {b.name} <span className="text-ink/70">· {b.count}</span>
                   </Link>
                 ))}
               </div>

@@ -2,9 +2,7 @@ import Link from "next/link";
 import { ticketsQueEsperan } from "@/lib/asistente";
 import { getAdminSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { getActiveCampaign } from "@/lib/campaigns";
 import { AdminIcon } from "@/components/admin/AdminIcon";
-import type { NavIcon } from "@/components/admin/admin-nav";
 import { leerDiseno } from "@/lib/panel-diseno";
 
 function relativeTime(date: Date) {
@@ -28,7 +26,7 @@ export default async function AdminDashboardPage() {
     OR: [{ mainImage: null }, { mainImage: "" }, { price: { lte: 0 } }, { publicationStatus: "BORRADOR" as const }],
   };
 
-  const [pendingOrders, productCounts, activeSubs, likesAgg, incomplete, topProducts, incompleteCount, unreadMessages, campaign, waitingTickets] = await Promise.all([
+  const [pendingOrders, productCounts, activeSubs, likesAgg, incomplete, topProducts, incompleteCount, unreadMessages, waitingTickets] = await Promise.all([
     prisma.order.findMany({ where: { state: "NUEVO" }, orderBy: { createdAt: "asc" }, take: 5 }),
     prisma.product.groupBy({ by: ["publicationStatus"], _count: true }),
     prisma.subscriber.count({ where: { state: "ACTIVO" } }),
@@ -42,21 +40,11 @@ export default async function AdminDashboardPage() {
     }),
     prisma.product.count({ where: incompleteWhere }),
     prisma.contactMessage.count({ where: { readAt: null, reply: null } }),
-    getActiveCampaign(),
     ticketsQueEsperan(),
   ]);
-  // Order and visibility of the blocks (Diseño del panel), applied with CSS order so the markup stays as it is.
+  // Order and visibility of the blocks (chosen in Ajustes), applied with CSS order so the markup stays as it is.
   const bloques = leerDiseno((await prisma.siteSettings.findUnique({ where: { id: 1 }, select: { panelDesign: true } }))?.panelDesign).bloques;
   const o = (k: string) => { const i = bloques.findIndex((b) => b.k === k); return { order: i + 1, display: bloques[i]?.ver === false ? "none" : undefined }; };
-
-  const shortcuts: { href: string; icon: NavIcon; title: string; text: string; tone: string }[] = [
-    { href: "/admin/productos?pub=PENDIENTE", icon: "products", title: "Poner precios", text: incompleteCount ? `${incompleteCount} piezas sin precio o foto` : "Todo al día", tone: "#FBE7F1" },
-    campaign
-      ? { href: `/admin/fechas/${campaign.id}`, icon: "dates", title: campaign.name, text: "Fecha especial en la web ahora", tone: "#DDF0E4" }
-      : { href: "/admin/fechas", icon: "dates", title: "Fechas especiales", text: "Prepara la próxima con tiempo", tone: "#DDF0E4" },
-    { href: "/admin/imagenes-web", icon: "pages", title: "Páginas de la web", text: "Textos, banners y fotos", tone: "#EEE2FB" },
-    { href: "/admin/asistente", icon: "assistant", title: "Asistente", text: waitingTickets ? `${waitingTickets} esperando tu respuesta` : "Pide cambios en la web", tone: "#FDF3DC" },
-  ];
 
   const publishedProducts = productCounts.find((p) => p.publicationStatus === "PUBLICADO")?._count ?? 0;
   const draftProducts = productCounts.find((p) => p.publicationStatus === "BORRADOR")?._count ?? 0;
@@ -86,18 +74,15 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      <div style={o("atajos")} className="grid grid-cols-2 gap-3 lg:col-span-2 lg:grid-cols-4">
-        {shortcuts.map((c) => (
-          <Link key={c.href} href={c.href} className="flex flex-col gap-2.5 rounded-2xl border border-admin-ink/10 bg-white p-4 transition hover:shadow-[0_8px_24px_rgba(42,27,46,.07)]">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: c.tone }}>
-              <AdminIcon name={c.icon} className="h-5 w-5" />
-            </span>
-            <span className="flex flex-col">
-              <span className="text-sm font-medium">{c.title}</span>
-              <span className="text-[13px] text-admin-ink-soft">{c.text}</span>
-            </span>
-          </Link>
-        ))}
+      <div style={o("atajos")} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-2">
+        <Link href="/admin/productos/nuevo" className="flex items-center gap-4 rounded-2xl bg-admin-ink p-5 text-white transition hover:bg-pink-deep">
+          <AdminIcon name="photos" className="h-7 w-7 shrink-0" />
+          <span className="flex flex-col"><span className="text-[17px] font-semibold">Subir un producto</span><span className="text-sm text-white/85">Pon la foto y la IA rellena el resto</span></span>
+        </Link>
+        <Link href="/admin/asistente" className="flex items-center gap-4 rounded-2xl border border-admin-ink/10 bg-white p-5 transition hover:border-admin-ink/30">
+          <AdminIcon name="assistant" className="h-7 w-7 shrink-0" />
+          <span className="flex flex-col"><span className="text-[17px] font-semibold">Pedir un cambio</span><span className="text-sm text-admin-ink-soft">{waitingTickets ? `${waitingTickets} esperando tu respuesta` : "El asistente lo hace en la web por ti"}</span></span>
+        </Link>
       </div>
 
       {unreadMessages > 0 && (
@@ -118,7 +103,7 @@ export default async function AdminDashboardPage() {
             <span className="font-serif text-lg font-medium">
               {pendingOrders.length} encargo{pendingOrders.length === 1 ? "" : "s"} sin responder
             </span>
-            <Link href="/admin/pedidos" className="text-sm font-medium text-admin-link">Ver todos</Link>
+            <Link href="/admin/pedidos?ver=nuevos" className="text-sm font-medium text-admin-link">Ver todos</Link>
           </div>
           <div className="flex flex-col divide-y divide-admin-ink/8 rounded-lg bg-white">
             {pendingOrders.map((o) => (

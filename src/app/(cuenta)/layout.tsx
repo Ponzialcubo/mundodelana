@@ -27,10 +27,10 @@ export default async function AccountLayout({ children }: { children: React.Reac
       <header className="sticky top-0 z-40 border-b border-ink/10 bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 md:px-8 md:py-3.5">
           <Link href="/cuenta" className="flex items-center gap-2.5">
-            <Image src="/logo-mundolana.png" alt="" width={36} height={36} className="h-9 w-9" />
+            <Image unoptimized src="/logo-96.webp" alt="" width={36} height={36} className="h-9 w-9" />
             <span className="flex flex-col leading-none">
               <span className="font-serif text-[18px] font-medium">Mundolana</span>
-              <span className="mt-0.5 text-[11px] uppercase tracking-[.14em] text-ink/55">Mi cuenta</span>
+              <span className="mt-0.5 text-[11px] uppercase tracking-[.14em] text-ink/70">Mi cuenta</span>
             </span>
           </Link>
           <Link href="/catalogo" className="flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-[13.5px] font-medium text-surface">
@@ -45,7 +45,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-pink font-serif text-lg font-medium">{customer.name[0]?.toUpperCase()}</span>
             <span className="flex min-w-0 flex-col">
               <span className="truncate font-medium">{customer.name}</span>
-              <span className="truncate text-[12.5px] text-ink/55">{customer.email}</span>
+              <span className="truncate text-[12.5px] text-ink/70">{customer.email}</span>
             </span>
           </div>
           <AccountNav unread={unread} />

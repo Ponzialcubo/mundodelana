@@ -12,7 +12,7 @@ export function CatalogSearch({ defaultValue }: { defaultValue: string }) {
       }}
       className="flex w-full items-center gap-2.5 rounded-full border border-ink/16 bg-white px-5 py-3 md:w-[260px]"
     >
-      <span className="text-sm text-ink/45">⌕</span>
+      <span className="text-sm text-ink/70">⌕</span>
       <input
         name="q"
         defaultValue={defaultValue}

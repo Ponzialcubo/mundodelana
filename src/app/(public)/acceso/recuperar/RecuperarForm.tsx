@@ -25,7 +25,7 @@ export function RecuperarForm() {
   if (sent) {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-5 py-14 text-center md:px-0">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage text-2xl text-white">✓</span>
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-deep text-2xl text-white">✓</span>
         <h1 className="font-serif text-[26px] font-normal">Revisa tu correo</h1>
         <p className="text-[14px] font-light text-ink/75">
           Si existe una cuenta con ese email, te hemos enviado un enlace para elegir una nueva contraseña. Caduca en
@@ -51,7 +51,7 @@ export function RecuperarForm() {
         <button type="submit" disabled={loading} className="rounded-full bg-ink px-6 py-3.5 text-[14.5px] font-medium text-surface transition hover:bg-pink-deep disabled:opacity-60">
           {loading ? "Enviando…" : "Enviar enlace"}
         </button>
-        <Link href="/acceso" className="text-center text-xs text-ink/60 underline">
+        <Link href="/acceso" className="text-center text-xs text-ink/75 underline">
           Volver a entrar
         </Link>
       </form>

@@ -134,6 +134,8 @@ export type PageSection = {
   slots?: string[];
   /** The rotating words of the home banner. */
   phrases?: boolean;
+  /** A form of its own inside the section. */
+  form?: "contacto" | "preguntas" | "opiniones" | "legal";
   /** Content edited elsewhere: explained with a link. */
   elsewhere?: { text: string; href: string; label: string };
 };
@@ -153,6 +155,7 @@ export const SITE_PAGES: SitePage[] = [
       { id: "fecha", title: "Fecha especial", where: "Debajo del banner, solo mientras hay una fecha en marcha.", elsewhere: { text: "Se prepara en Fechas especiales: texto, imagen y cuándo se muestra.", href: "/admin/fechas", label: "Ir a Fechas especiales" } },
       { id: "buscando", title: "¿Qué estás buscando?", where: "Tarjetas de los bloques de la tienda.", elsewhere: { text: "Usan las mismas fotos que las tarjetas de la Tienda.", href: "/admin/imagenes-web?pagina=tienda", label: "Ir a Tienda" } },
       { id: "sobre-mi", title: "Bloque «Sobre mí»", where: "Hacia el final, junto a tu foto (la foto principal de Sobre mí).", texts: keys(TEXTS.home, "aboutTitle", "aboutText") },
+      { id: "opiniones", title: "Lo que dicen mis clientas", where: "Las tres primeras visibles salen en Inicio y en «Cómo funciona».", form: "opiniones" },
       { id: "fotos", title: "Banner «¿Tienes una idea?»", where: "Al final de la portada. Tus fotos van rotando de fondo; sin fotos sale un ovillo en 3D.", slots: ["hero", "hero-2", "hero-3", "hero-4"] },
     ],
   },
@@ -185,7 +188,7 @@ export const SITE_PAGES: SitePage[] = [
     summary: "La página que convence para encargar.",
     sections: [
       { id: "cabecera", title: "Cabecera", where: "Arriba: título, presentación y foto.", texts: keys(TEXTS.how, ".title", "titleHighlight", "intro"), slots: ["how"] },
-      { id: "preguntas", title: "Preguntas «Antes de pedir»", where: "Al final de la página.", elsewhere: { text: "Salen de tus preguntas frecuentes.", href: "/admin/ajustes?seccion=preguntas", label: "Ir a Preguntas frecuentes" } },
+      { id: "preguntas", title: "Preguntas «Antes de pedir»", where: "Al final de la página.", elsewhere: { text: "Salen de tus preguntas frecuentes.", href: "/admin/imagenes-web?pagina=preguntas", label: "Ir a Preguntas" } },
     ],
   },
   {
@@ -195,8 +198,22 @@ export const SITE_PAGES: SitePage[] = [
     summary: "Dónde te escriben.",
     sections: [
       { id: "cabecera", title: "Cabecera", where: "Arriba: título, presentación y foto.", texts: keys(TEXTS.contact, ".title", "titleHighlight", "intro"), slots: ["contact"] },
-      { id: "datos", title: "Teléfono, email y horario", where: "Tarjetas de contacto y horario.", elsewhere: { text: "Se cambian en Configuración.", href: "/admin/ajustes", label: "Ir a Configuración" } },
+      { id: "datos", title: "Teléfono, email y horario", where: "Tarjetas de contacto, pie de la web y botón de WhatsApp.", form: "contacto" },
     ],
+  },
+  {
+    key: "preguntas",
+    label: "Preguntas",
+    href: "/faq",
+    summary: "Lo que suelen preguntarte.",
+    sections: [{ id: "lista", title: "Preguntas frecuentes", where: "Página de preguntas y final de «Cómo funciona».", form: "preguntas" }],
+  },
+  {
+    key: "legal",
+    label: "Textos legales",
+    href: "/legal/aviso",
+    summary: "Aviso legal, privacidad y cookies.",
+    sections: [{ id: "textos", title: "Textos legales", where: "Enlaces del pie de la web.", form: "legal" }],
   },
 ];
 

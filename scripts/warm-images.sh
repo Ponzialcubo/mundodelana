@@ -9,8 +9,8 @@ SQL='select "mainImage" from "Product" where "publicationStatus"='"'"'PUBLICADO'
 docker exec mundodelana-db-1 sh -c "psql -U \$POSTGRES_USER -d \$POSTGRES_DB -tA -c \"$SQL\"" | while read -r url; do
   [ -z "$url" ] && continue
   enc=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$url")
-  # Cards (q75) and the product gallery on phones (828px, q80).
-  for wq in 390:75 640:75 828:80; do
+  # Cards (q60) and the product gallery on phones (q70).
+  for wq in 384:60 640:60 640:70 828:70; do
     curl -s -o /dev/null -H "Accept: image/webp,*/*" "$SITE/_next/image?url=$enc&w=${wq%:*}&q=${wq#*:}"
   done
 done

@@ -21,29 +21,29 @@ export default async function MensajesPage() {
     <div className="flex flex-col gap-5 pt-6 md:pt-0">
       <div className="flex flex-col gap-1">
         <h1 className="font-serif text-[28px] font-normal md:text-[34px]">Mensajes con Elvira</h1>
-        <p className="text-[14px] text-ink/60">Todo lo que me has escrito desde la web y mis respuestas.</p>
+        <p className="text-[14px] text-ink/75">Todo lo que me has escrito desde la web y mis respuestas.</p>
       </div>
 
       <div className="flex flex-col gap-4 rounded-2xl bg-white p-4 md:p-6">
-        {messages.length === 0 && <p className="py-6 text-center text-[14px] text-ink/60">Aún no me has escrito. ¡Pregunta lo que quieras!</p>}
+        {messages.length === 0 && <p className="py-6 text-center text-[14px] text-ink/75">Aún no me has escrito. ¡Pregunta lo que quieras!</p>}
         {messages.map((m) => (
           <div key={m.id} className="flex flex-col gap-2.5">
-            <span className="self-center text-[11.5px] text-ink/45">{formatDate(m.createdAt)}</span>
+            <span className="self-center text-[11.5px] text-ink/70">{formatDate(m.createdAt)}</span>
             <div className="ml-auto flex max-w-[85%] flex-col gap-1 rounded-2xl rounded-br-md bg-pink/35 px-4 py-3">
               <p className="whitespace-pre-line text-[14.5px] leading-relaxed">{m.message}</p>
-              <span className="self-end text-[11px] text-ink/50">{time(m.createdAt)}</span>
+              <span className="self-end text-[11px] text-ink/70">{time(m.createdAt)}</span>
             </div>
             {m.reply ? (
               <div className="flex max-w-[85%] items-end gap-2">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage/40 font-serif text-sm">E</span>
                 <div className="flex flex-col gap-1 rounded-2xl rounded-bl-md bg-cream px-4 py-3">
-                  <span className="text-[11.5px] font-medium text-ink/60">Elvira</span>
+                  <span className="text-[11.5px] font-medium text-ink/75">Elvira</span>
                   <p className="whitespace-pre-line text-[14.5px] leading-relaxed">{m.reply}</p>
-                  {m.repliedAt && <span className="self-end text-[11px] text-ink/50">{formatDate(m.repliedAt)} · {time(m.repliedAt)}</span>}
+                  {m.repliedAt && <span className="self-end text-[11px] text-ink/70">{formatDate(m.repliedAt)} · {time(m.repliedAt)}</span>}
                 </div>
               </div>
             ) : (
-              <span className="text-[12px] text-ink/50">Pendiente de respuesta · contesto en menos de 24 h laborables</span>
+              <span className="text-[12px] text-ink/70">Pendiente de respuesta · contesto en menos de 24 h laborables</span>
             )}
           </div>
         ))}

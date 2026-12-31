@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,10 +10,11 @@ import { FooterWithSettings } from "@/components/public/FooterWithSettings";
 import { STATUS_DOT, STATUS_SCHEMA_AVAILABILITY, formatPrice, hasPrice, productAction } from "@/lib/product-status";
 import { Icon, type IconName } from "@/components/public/Icon";
 import { MobileBuyBar } from "@/components/public/MobileBuyBar";
-import { productMetaFallback, getSiteSettings, phoneDigits, SITE_URL } from "@/lib/seo";
+import { BreadcrumbJsonLd, JsonLd } from "@/components/JsonLd";
+import { fullDescription, productMetaFallback, getSiteSettings, phoneDigits, SITE_URL } from "@/lib/seo";
 
 const SUMMARY = "flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden";
-const PLUS = "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-ink/60 transition group-open:rotate-45";
+const PLUS = "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-ink/75 transition group-open:rotate-45";
 
 export async function generateMetadata({
   params,
@@ -37,7 +39,7 @@ export async function generateMetadata({
 
   const fallback = productMetaFallback(product);
   const title = product.metaTitle?.trim() || fallback.metaTitle;
-  const description = product.metaDescription?.trim() || fallback.metaDescription;
+  const description = fullDescription(product.metaDescription?.trim() || fallback.metaDescription);
   const canonical = `/producto/${slug}`;
   const noindex = product.publicationStatus !== "PUBLICADO";
 
@@ -52,7 +54,7 @@ export async function generateMetadata({
       description,
       url: canonical,
       type: "website",
-      images: product.mainImage ? [{ url: product.mainImage }] : undefined,
+      images: product.mainImage ? [{ url: product.mainImage, alt: product.name }] : OG_IMAGES,
     },
   };
 }
@@ -115,32 +117,38 @@ export default async function ProductoPage({ params }: { params: Promise<{ slug:
     { icon: "camera", title: "Fotos del avance", text: "Validas antes de terminar" },
   ];
 
-  const productJsonLd = {
+  // Google only accepts a product with its price: until it is set, there is nothing to declare.
+  const price = Number(product.price);
+  const productJsonLd = priced && {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.shortDescription || product.description || undefined,
     image: galleryPhotoUrls.map((url) => (url.startsWith("http") ? url : `${SITE_URL}${url}`)),
     category: category?.name,
-    // Without a real price Google would show "0 €": leave the offer out until it's set.
-    offers: hasPrice(product.price.toString())
-      ? {
-          "@type": "Offer",
-          url: `${SITE_URL}/producto/${slug}`,
-          priceCurrency: "EUR",
-          price: product.price.toString(),
-          availability: STATUS_SCHEMA_AVAILABILITY[product.pieceStatus],
-        }
-      : undefined,
+    sku: product.slug,
+    brand: { "@type": "Brand", name: "Mundolana" },
+    offers: {
+      "@type": "Offer",
+      url: `${SITE_URL}/producto/${slug}`,
+      priceCurrency: "EUR",
+      price: price.toFixed(2),
+      availability: STATUS_SCHEMA_AVAILABILITY[product.pieceStatus],
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@id": `${SITE_URL}/#tienda` },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: price >= 60 ? "0" : "4.50", currency: "EUR" },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "ES" },
+      },
+    },
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
-      />
-      <div className="mx-auto w-full max-w-[1304px] px-5 pt-4 text-[13px] text-ink/65 md:px-8 md:pt-6">
+      {productJsonLd && <JsonLd data={productJsonLd} />}
+      <BreadcrumbJsonLd trail={[category ? { name: category.name, path: `/categoria/${category.slug}` } : { name: "Tienda", path: "/catalogo" }, { name: product.name, path: `/producto/${slug}` }]} />
+      <div className="mx-auto w-full max-w-[1304px] px-5 pt-4 text-[13px] text-ink/75 md:px-8 md:pt-6">
         <Link href="/">Inicio</Link>
         <span className="mx-2">/</span>
         {category && (
@@ -176,7 +184,7 @@ export default async function ProductoPage({ params }: { params: Promise<{ slug:
               <span className={priced ? "font-serif text-[28px] leading-none md:text-[32px]" : "font-serif text-[22px] leading-tight md:text-[26px]"}>
                 {formatPrice(product.price.toString(), product.priceType)}
               </span>
-              <span className="text-[12.5px] text-ink/60">
+              <span className="text-[12.5px] text-ink/75">
                 {priced ? "Envío 4,50 € · gratis desde 60 €" : "Depende del tamaño y los colores: te lo digo sin compromiso."}
               </span>
             </div>
@@ -208,7 +216,7 @@ export default async function ProductoPage({ params }: { params: Promise<{ slug:
                 </span>
                 <span className="flex flex-col">
                   <span className="text-[13.5px] font-medium leading-snug">{perk.title}</span>
-                  <span className="text-[12.5px] leading-snug text-ink/60">{perk.text}</span>
+                  <span className="text-[12.5px] leading-snug text-ink/75">{perk.text}</span>
                 </span>
               </li>
             ))}

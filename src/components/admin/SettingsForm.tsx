@@ -1,6 +1,6 @@
 "use client";
 
-import { SETTINGS_TABS, type SettingsTab } from "@/lib/settings-tabs";
+import type { SettingsTab } from "@/lib/settings-tabs";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -21,21 +21,21 @@ type Testimonial = { id: string; text: string; author: string; origin: string | 
 
 
 const INPUT = "w-full rounded-lg border border-admin-ink/14 bg-admin-bg px-4 py-2.5 text-[16px] outline-none focus:border-admin-ink/40 md:text-sm";
-const CARD = "flex flex-col gap-4 rounded-2xl border border-admin-ink/10 bg-white p-5 md:p-6";
+const CARD = "flex flex-col gap-4";
 
 export function SettingsForm({
   initialSettings,
   initialFaqs,
   initialTestimonials,
-  initialTab,
+  tab,
 }: {
   initialSettings: Settings;
   initialFaqs: Faq[];
   initialTestimonials: Testimonial[];
-  initialTab: SettingsTab;
+  /** Each block is edited where it shows: contact in «Contacto», questions in «Preguntas»… */
+  tab: SettingsTab;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [settings, setSettings] = useState(initialSettings);
   const [faqs, setFaqs] = useState(initialFaqs);
   const [testimonials, setTestimonials] = useState(initialTestimonials);
@@ -53,11 +53,6 @@ export function SettingsForm({
     setSaving(false);
     setSaved(true);
     router.refresh();
-  }
-
-  function switchTab(key: SettingsTab) {
-    setTab(key);
-    window.history.replaceState(null, "", `?seccion=${key}`);
   }
 
   // ---- FAQs: text saves when leaving the field, order with arrows
@@ -101,7 +96,6 @@ export function SettingsForm({
     await fetch(`/api/admin/testimonios/${id}`, { method: "DELETE" });
   }
 
-  const current = SETTINGS_TABS.find((t) => t.key === tab)!;
   const saveBar = (
     <div className="flex items-center gap-3">
       <button onClick={saveSettings} disabled={saving} className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-6 py-2.5 text-sm font-medium disabled:opacity-60">
@@ -112,26 +106,7 @@ export function SettingsForm({
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-5 md:p-8">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-serif text-2xl font-normal">Configuración</h1>
-        <p className="text-sm text-admin-ink-soft">Datos generales de la web.</p>
-      </div>
-
-      <nav className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0">
-        {SETTINGS_TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => switchTab(t.key)}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium ${tab === t.key ? "bg-admin-ink text-white" : "border border-admin-ink/14 bg-white"}`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </nav>
-      <p className="-mt-1 text-xs text-admin-ink-soft">📍 {current.hint}</p>
-
+    <>
       {tab === "contacto" && (
         <div className={CARD}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -289,6 +264,6 @@ export function SettingsForm({
           {saveBar}
         </div>
       )}
-    </div>
+    </>
   );
 }

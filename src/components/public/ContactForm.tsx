@@ -98,7 +98,7 @@ export function ContactForm({
           className="rounded-lg border border-ink/16 bg-white px-4 py-3 text-sm outline-none"
         />
       </label>
-      <span className="text-xs text-ink/55">Solo uso tus datos para contestarte. Nada de listas de correo.</span>
+      <span className="text-xs text-ink/70">Solo uso tus datos para contestarte. Nada de listas de correo.</span>
       {error && <span className="text-xs text-admin-danger">Algo ha fallado, inténtalo de nuevo.</span>}
       <button
         type="submit"

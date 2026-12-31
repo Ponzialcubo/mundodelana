@@ -47,7 +47,7 @@ export function CampaignBanner({ campaign, deadline, compact = false }: { campai
         </>
       ) : (
         <span className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[56%] md:inset-y-0 md:left-auto md:right-[4%] md:h-full md:w-[38%]">
-          <WoolPiece {...campaignLook(campaign.slug)} intro className="h-full w-full" />
+          <WoolPiece {...campaignLook(campaign.slug)} scroll className="h-full w-full" />
         </span>
       )}
 

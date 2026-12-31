@@ -53,10 +53,9 @@ export default async function AdminRedesPage({ searchParams }: { searchParams: P
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-5 md:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex max-w-2xl flex-col gap-1">
-          <h1 className="font-serif text-2xl font-normal">Redes sociales</h1>
+          <h1 className="font-serif text-2xl font-normal">Publicar en Instagram</h1>
           <p className="text-sm text-admin-ink-soft">
-            Prepara publicaciones de Instagram desde tus productos: las mismas fotos y encuadres que en la web, el texto y los
-            hashtags. Publícalas al momento, prográmalas o descárgalas para subirlas a mano (TikTok, historias).
+            Elige un producto y publícalo al momento, prográmalo o descárgalo para subirlo a mano.
           </p>
           <p className="text-xs text-admin-faint">
             Cuenta conectada: @mundolana16

@@ -48,7 +48,7 @@ export function RestablecerForm({ token }: { token: string }) {
           {loading ? "Guardando…" : "Guardar contraseña"}
         </button>
         {error && (
-          <Link href="/acceso/recuperar" className="text-center text-xs text-ink/60 underline">
+          <Link href="/acceso/recuperar" className="text-center text-xs text-ink/75 underline">
             Pedir un enlace nuevo
           </Link>
         )}

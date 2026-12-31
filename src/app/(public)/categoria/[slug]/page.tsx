@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +9,8 @@ import { segmentOf } from "@/lib/catalog-segments";
 import { PageBanner } from "@/components/public/PageBanner";
 import { SEGMENT_LOOK } from "@/lib/wool/colors";
 import { FooterWithSettings } from "@/components/public/FooterWithSettings";
-import { categoryMetaFallback } from "@/lib/seo";
+import { BreadcrumbJsonLd, ProductListJsonLd } from "@/components/JsonLd";
+import { categoryMetaFallback, fullDescription } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -18,21 +20,21 @@ export async function generateMetadata({
   const { slug } = await params;
   const category = await prisma.category.findUnique({
     where: { slug },
-    select: { name: true, description: true, metaTitle: true, metaDescription: true },
+    select: { name: true, description: true, metaTitle: true, metaDescription: true, coverImage: true },
   });
 
   if (!category) return { title: "Categoría no encontrada" };
 
   const fallback = categoryMetaFallback(category);
   const title = category.metaTitle?.trim() || fallback.metaTitle;
-  const description = category.metaDescription?.trim() || fallback.metaDescription;
+  const description = fullDescription(category.metaDescription?.trim() || fallback.metaDescription);
   const canonical = `/categoria/${slug}`;
 
   return {
     title: { absolute: title },
     description,
     alternates: { canonical },
-    openGraph: { title, description, url: canonical, type: "website" },
+    openGraph: { title, description, url: canonical, type: "website", images: category.coverImage ? [{ url: category.coverImage }] : OG_IMAGES },
   };
 }
 
@@ -61,6 +63,8 @@ export default async function CategoriaPage({ params }: { params: Promise<{ slug
 
   return (
     <>
+      <BreadcrumbJsonLd trail={[{ name: "Tienda", path: "/catalogo" }, { name: category.name, path: `/categoria/${slug}` }]} />
+      <ProductListJsonLd name={category.name} slugs={products.map((p) => p.slug)} />
       <PageBanner
         title={category.name}
         text={category.description || `Piezas de ${category.name}. Todo se teje a mano y por encargo.`}
@@ -76,10 +80,10 @@ export default async function CategoriaPage({ params }: { params: Promise<{ slug
       </nav>
 
       <section className="mx-auto flex w-full max-w-[1240px] items-center justify-between px-5 pt-5 md:px-8">
-        <span className="text-[13px] text-ink/65">
+        <span className="text-[13px] text-ink/75">
           {products.length} {products.length === 1 ? "pieza" : "piezas"}
         </span>
-        <Link href="/catalogo" className="border-b border-ink/25 text-[13px] text-ink/65">
+        <Link href="/catalogo" className="border-b border-ink/25 text-[13px] text-ink/75">
           Ver toda la tienda
         </Link>
       </section>
@@ -90,7 +94,7 @@ export default async function CategoriaPage({ params }: { params: Promise<{ slug
             {products.map((p, i) => (
               <ProductCard
                 key={p.id}
-                priority={i < 4}
+                priority={i < 2}
                 product={{
                   slug: p.slug,
                   name: p.name,

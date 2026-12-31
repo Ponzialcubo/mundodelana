@@ -35,8 +35,8 @@ export function NewsletterToggle({ initialActive }: { initialActive: boolean }) 
           style={{ transform: active ? "translateX(20px)" : "translateX(0)" }}
         />
       </button>
-      <span className="text-xs text-ink/60">{active ? "Activada" : "Desactivada"}</span>
-      <span className="text-xs text-ink/55">
+      <span className="text-xs text-ink/75">{active ? "Activada" : "Desactivada"}</span>
+      <span className="text-xs text-ink/70">
         {active
           ? "Te aviso cuando hay piezas nuevas, un correo al mes como mucho."
           : "No recibirás avisos de nuevos productos por email."}

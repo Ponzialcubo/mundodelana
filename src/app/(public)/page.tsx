@@ -6,11 +6,16 @@ import { ProductCard, type ProductCardData } from "@/components/public/ProductCa
 import { FooterWithSettings } from "@/components/public/FooterWithSettings";
 import { WoolPiece } from "@/components/public/wool/WoolPiece";
 import { HomeHero } from "@/components/public/HomeHero";
+import { Clothesline } from "@/components/public/Clothesline";
+import { YarnRail } from "@/components/public/YarnRail";
+import { WoolStudio } from "@/components/public/WoolStudio";
 import { KnitSteps } from "@/components/public/KnitSteps";
 import { IdeaBanner } from "@/components/public/IdeaBanner";
 import { CampaignBanner } from "@/components/public/CampaignBanner";
 import { SegmentCard } from "@/components/public/SegmentCard";
-import { getSiteSettings } from "@/lib/seo";
+import { getDefaultMeta, getSiteSettings } from "@/lib/seo";
+import { OG_IMAGES } from "@/lib/og";
+import type { Metadata } from "next";
 import { getSiteTexts } from "@/lib/site-texts-server";
 import { SEGMENTS } from "@/lib/catalog-segments";
 import { SEGMENT_PIECE } from "@/lib/wool/colors";
@@ -41,13 +46,18 @@ function toCard(p: ProductWithCategories): ProductCardData {
 }
 
 
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = await getDefaultMeta();
+  return { title: { absolute: title }, description, alternates: { canonical: "/" }, openGraph: { title, description, url: "/", type: "website", images: OG_IMAGES } };
+}
+
 export default async function HomePage() {
   const [{ heroPhrases }, texts, images, campaign, featured, categories, gallery, testimonials] = await Promise.all([
     getSiteSettings(),
     getSiteTexts(),
     getSiteImages(),
     getActiveCampaign(),
-    prisma.product.findMany({ where: { ...PUBLISHED, featured: true, mainImage: { not: null } }, include: CARD_INCLUDE, take: 8, orderBy: { updatedAt: "desc" } }),
+    prisma.product.findMany({ where: { ...PUBLISHED, featured: true, mainImage: { not: null } }, include: CARD_INCLUDE, take: 14, orderBy: { updatedAt: "desc" } }),
     prisma.category.findMany({
       orderBy: { order: "asc" },
       select: { slug: true, name: true, coverImage: true, coverFocalX: true, coverFocalY: true, coverZoom: true, _count: { select: { products: { where: PUBLISHED } } } },
@@ -128,11 +138,11 @@ export default async function HomePage() {
             Ir a la tienda
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
+        <Clothesline>
           {segments.map((s) => (
-            <SegmentCard key={s.key} piece={SEGMENT_PIECE[s.key]} href={`/catalogo#${s.key}`} photo={segmentPhoto(s)} title={s.title} subtitle={s.subtitle} tint={s.tint} />
+            <SegmentCard hanging key={s.key} piece={SEGMENT_PIECE[s.key]} href={`/catalogo#${s.key}`} photo={segmentPhoto(s)} title={s.title} subtitle={s.subtitle} tint={s.tint} />
           ))}
-        </div>
+        </Clothesline>
       </section>
 
       {/* Favourites */}
@@ -144,13 +154,15 @@ export default async function HomePage() {
               Ver todo
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-5 md:gap-y-8">
-            {featured.slice(0, featured.length >= 8 ? 8 : featured.length >= 4 ? 4 : featured.length).map((p) => (
+          <YarnRail label="Las piezas favoritas">
+            {featured.map((p) => (
               <ProductCard key={p.id} product={toCard(p)} />
             ))}
-          </div>
+          </YarnRail>
         </section>
       )}
+
+      <WoolStudio />
 
       <KnitSteps />
 
@@ -181,7 +193,7 @@ export default async function HomePage() {
             {about ? (
               <Image src={about.url} alt="Elvira tejiendo en su taller" fill sizes="(min-width: 768px) 380px, 100vw" className="object-cover" style={frameStyle(about)} />
             ) : (
-              <WoolPiece piece="corazon" intro className="h-full w-full" />
+              <WoolPiece piece="corazon" scroll className="h-full w-full" />
             )}
           </div>
           <div className="flex max-w-lg flex-col gap-3 px-2 pb-4 md:px-0 md:pb-0">
@@ -206,7 +218,7 @@ export default async function HomePage() {
                 <blockquote className="text-[16px] leading-relaxed text-ink">«{t.text}»</blockquote>
                 <figcaption className="mt-auto flex flex-col">
                   <span className="text-[13.5px] font-medium">{t.author}</span>
-                  {t.origin && <span className="text-xs text-ink/55">{t.origin}</span>}
+                  {t.origin && <span className="text-xs text-ink/70">{t.origin}</span>}
                 </figcaption>
               </figure>
             ))}

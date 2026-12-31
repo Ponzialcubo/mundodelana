@@ -6,10 +6,13 @@ import { useState } from "react";
 export function OrderForm({
   phone,
   product,
+  idea,
   customer,
 }: {
   phone: string;
   product?: { slug: string; name: string } | null;
+  /** Starts the description with what was chosen in «Elígelo a tu gusto». */
+  idea?: string;
   /** Signed-in customer: fields prefilled, and the order shows up in their account. */
   customer?: { name: string; phone: string | null } | null;
 }) {
@@ -42,7 +45,7 @@ export function OrderForm({
   if (sent) {
     return (
       <section className="flex flex-col items-center gap-4 px-5 py-16 text-center md:px-8">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage text-2xl text-white">✓</span>
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-deep text-2xl text-white">✓</span>
         <h2 className="max-w-md font-serif text-[26px] font-normal leading-tight md:text-[32px]">
           ¡Recibido! Te escribo por WhatsApp muy pronto
         </h2>
@@ -56,7 +59,7 @@ export function OrderForm({
             href={`https://wa.me/${phone}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-sage px-6 py-3.5 text-[14.5px] font-medium text-white"
+            className="rounded-full bg-sage-deep px-6 py-3.5 text-[14.5px] font-medium text-white"
           >
             Abrir WhatsApp ahora
           </a>
@@ -87,11 +90,11 @@ export function OrderForm({
               name="requestText"
               required
               rows={5}
-              defaultValue={product ? `Me interesa «${product.name}». ` : undefined}
+              defaultValue={product ? `Me interesa «${product.name}». ` : idea}
               placeholder="Ej: un amigurumi de mi perro, un teckel marrón con collar rojo, de unos 25 cm, para el cumpleaños de mi madre el 14 de octubre."
               className="rounded-lg border border-ink/16 bg-white px-4 py-3 text-sm outline-none"
             />
-            <span className="text-xs text-ink/55">Cuanto más concreto, más ajustado será el presupuesto.</span>
+            <span className="text-xs text-ink/70">Cuanto más concreto, más ajustado será el presupuesto.</span>
           </label>
 
           <label className="flex flex-col gap-2">
@@ -99,7 +102,7 @@ export function OrderForm({
             <div className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-ink/25 bg-white px-4 py-8 text-center">
               <svg viewBox="0 0 24 24" className="h-8 w-8 text-pink-deep" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4V8Z" /><circle cx="12" cy="13" r="3.4" /></svg>
               <span className="text-sm text-ink/75">{fileName || "Toca para elegir una foto"}</span>
-              <span className="text-xs text-ink/50">JPG o PNG, hasta 10 MB.</span>
+              <span className="text-xs text-ink/70">JPG o PNG, hasta 10 MB.</span>
               <input
                 type="file"
                 name="photo"
@@ -132,7 +135,7 @@ export function OrderForm({
             />
           </label>
 
-          <span className="text-xs text-ink/55">Te escribo por WhatsApp con precio y plazo. Sin compromiso.</span>
+          <span className="text-xs text-ink/70">Te escribo por WhatsApp con precio y plazo. Sin compromiso.</span>
           {error && <span className="text-xs text-admin-danger">Algo ha fallado, inténtalo de nuevo.</span>}
           <button
             type="submit"

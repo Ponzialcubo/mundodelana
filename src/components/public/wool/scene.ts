@@ -6,25 +6,33 @@ import type { PieceKey } from "@/lib/wool/colors";
 export type SceneOptions = {
   piece: PieceKey;
   colors: Colors;
-  /** Works the piece stitch by stitch when it appears. */
-  intro: boolean;
   /** No movement at all (reduced motion). */
   still: boolean;
   /** Full turns (globe) instead of a gentle sway (characters). */
   spin: boolean;
   /** Slight framing changes: 1 fills the canvas. */
   zoom: number;
+  /** How much is worked when it first shows. */
+  start: number;
+  /** The yarn winds into balls as the piece comes undone; "center" gathers them where the piece was. */
+  ball?: "side" | "center";
   onReady?: () => void;
+  /** Stitches on the piece right now, and the turn in radians: for the counter and the side scroller. */
+  onFrame?: (stitches: number, turn: number) => void;
 };
 
 export type WoolScene = {
   setColors: (c: Colors) => void;
-  /** Drives how much is worked from outside (scroll); null gives control back. */
+  /** Drives how much is worked from outside (scroll). */
   setProgress: (t: number) => void;
+  /** Works it again from the first stitch. */
+  knit: () => void;
+  /** Turns the piece by hand. */
+  turnBy: (radians: number) => void;
   dispose: () => void;
 };
 
-const INTRO_MS = 2600;
+const KNIT_MS = 2400;
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 /** Aluminium hook with a soft grip, tip at the origin. */
@@ -149,50 +157,115 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
   const tipWorld = new THREE.Vector3();
   const strandEnd = new THREE.Vector3(1.9, -1.9, 0.4);
 
-  let external: number | null = null;
-  let progress = options.intro && !options.still ? 0 : 1;
-  let introStart = 0;
+  // The yarn that comes off the piece: one ball per colour, wound as it is undone.
+  let balls: { piece: Piece; share: number }[] = [];
+  function makeBalls() {
+    balls.forEach((b) => { scene.remove(b.piece.group); b.piece.dispose(); });
+    balls = options.ball
+      ? [{ c: colors.main, share: 0.62 }, { c: colors.accent, share: 0.4 }].map(({ c, share }) => {
+          const p = buildPiece("ovillo", { main: c, accent: c }, small);
+          p.group.visible = false;
+          scene.add(p.group);
+          return { piece: p, share };
+        })
+      : [];
+  }
+  makeBalls();
+
+  let target = options.start;
+  let progress = options.start;
+  let knitFrom = 0;
   let turn = 0;
   let velocity = 0;
+  let tilt = 0;
   let dragging = false;
+  let moved = 0;
   let lastX = 0;
+  let lastY = 0;
   let px = 0;
   let py = 0;
   let tx = 0;
   let ty = 0;
-  let toolFade = progress < 1 ? 1 : 0;
+  let hookFade = 0;
+  let wound = 0;
   let raf = 0;
   let visible = false;
   let last = 0;
+  let clock = 0;
   let disposed = false;
+  let over = false;
   // Slow phones: first fewer pixels, then no idle movement (it still reacts to scroll, drag and colour).
   let slow = 0;
   let level = 0;
   let calm = false;
 
-  function placeTools(time: number) {
-    const show = toolFade > 0.01 && options.piece !== "ovillo";
-    hook.group.visible = strand.mesh.visible = show;
-    if (!show) return;
-    tipWorld.copy(piece.tip).applyMatrix4(piece.group.matrixWorld);
-    // The hook works at the front: follow the round's height and width, not its far side.
-    const out = Math.min(1.05, Math.hypot(tipWorld.x, tipWorld.z));
-    const wob = options.still ? 0 : time * 9;
-    tipWorld.set(out * 0.72 + Math.sin(wob) * 0.035, tipWorld.y + Math.cos(wob) * 0.03, out * 0.72 + 0.05);
-    hook.group.position.copy(tipWorld);
-    hook.group.position.x += (1 - toolFade) * 1.6;
-    hook.group.position.y += (1 - toolFade) * 1.2;
-    hook.group.rotation.set(0.35, 0, -0.85 + Math.sin(wob) * 0.05);
-    strand.update(hook.group.position, strandEnd, time);
+  const ray = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const poke = new THREE.Vector3(9, 9, 9);
+  const body = new THREE.Sphere(new THREE.Vector3(), options.piece === "globo" ? 1.08 : 0.85);
+  /** Where the pointer touches the wool: a sphere is close enough to every piece. */
+  function aim(e: PointerEvent) {
+    const r = canvas.getBoundingClientRect();
+    pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(pointer, camera);
+    if (!ray.ray.intersectSphere(body, poke)) {
+      ray.ray.closestPointToPoint(body.center, poke);
+      if (poke.length() > 1.25) return false;
+    }
+    return true;
   }
+
+  const smooth = THREE.MathUtils.smoothstep;
+  function placeTools(knitting: boolean, dt: number) {
+    const undone = 1 - progress;
+    const working = progress > 0.002 && undone > 0.002 && options.piece !== "ovillo";
+    const wantHook = working && (knitting || !options.ball) ? 1 : 0;
+    hookFade = options.still ? wantHook : hookFade + (wantHook - hookFade) * Math.min(1, dt * 6);
+    hook.group.visible = working && hookFade > 0.02;
+
+    tipWorld.copy(piece.tip).applyMatrix4(piece.group.matrixWorld);
+    // Work at the front: follow the round's height and width, not its far side.
+    const out = Math.min(1.05, Math.hypot(tipWorld.x, tipWorld.z));
+    const wob = options.still ? 0 : clock * 9;
+    tipWorld.set(out * 0.72 + Math.sin(wob) * 0.035 * hookFade, tipWorld.y + Math.cos(wob) * 0.03 * hookFade, out * 0.72 + 0.05);
+    piece.touch.uTip.value.copy(tipWorld);
+    piece.touch.uLoose.value = working ? 0.9 : 0;
+    piece.touch.uTime.value = clock;
+
+    // Balls sit on the floor beside the piece and grow with the yarn they get back.
+    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect;
+    const gather = options.ball === "center" ? smooth(undone, 0.72, 1) : 0;
+    balls.forEach(({ piece: b, share }, i) => {
+      const max = share * (options.ball === "center" ? 1 : 0.62);
+      const r = max * Math.cbrt(undone);
+      b.group.visible = r > 0.03;
+      b.setProgress(Math.max(0.001, r));
+      const x0 = (i === 0 ? 1 : -1) * Math.min(1.5, half * 0.9 - r - 0.03);
+      const x1 = i === 0 ? -0.24 : 0.68;
+      b.group.position.set(x0 + (x1 - x0) * gather, -1.18 + r, i === 0 ? 0.35 : 0.6);
+      b.group.rotation.set(wound * 0.7, 0.4 + i, -wound * (i ? -1 : 1));
+    });
+
+    if (working && balls.length) strandEnd.copy(balls[0].piece.group.position).add(offset.set(-0.1, balls[0].share * 0.5 * Math.cbrt(undone), 0.1));
+    strand.mesh.visible = working && (balls.length > 0 || hookFade > 0.02);
+    if (strand.mesh.visible) strand.update(tipWorld, strandEnd, clock);
+    if (hook.group.visible) {
+      hook.group.position.copy(tipWorld);
+      hook.group.position.x += (1 - hookFade) * 1.6;
+      hook.group.position.y += (1 - hookFade) * 1.2;
+      hook.group.rotation.set(0.35, 0, -0.85 + Math.sin(wob) * 0.05);
+    }
+  }
+  const offset = new THREE.Vector3();
 
   function frame(now: number) {
     raf = 0;
     if (disposed) return;
-    const time = now / 1000;
-    const real = last ? time - last : 0.016;
+    const real = last ? (now - last) / 1000 : 0.016;
     const dt = Math.min(0.05, real);
-    slow = real > 0.045 ? slow + 1 : Math.max(0, slow - 1);
+    last = now;
+    clock += dt;
+    slow = real > 0.045 && real < 1 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 14 && level < 2) {
       slow = 0;
       level++;
@@ -200,41 +273,52 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
       else calm = true;
       resize();
     }
-    last = time;
 
-    let target = 1;
-    if (external !== null) target = external;
-    else if (options.intro && !options.still) {
-      introStart ||= now;
-      target = ease(Math.min(1, (now - introStart) / INTRO_MS));
+    const before = progress;
+    if (knitFrom) {
+      const t = Math.min(1, (now - knitFrom) / KNIT_MS);
+      progress = ease(t) * target;
+      if (t >= 1) knitFrom = 0;
+    } else if (options.still) progress = target;
+    else {
+      const next = progress + (target - progress) * Math.min(1, dt * 8);
+      progress = Math.abs(next - target) < 0.0012 ? target : next;
     }
-    if (external !== null && !options.still) {
-      const next = progress + (target - progress) * Math.min(1, dt * 7);
-      progress = Math.abs(next - target) < 0.0015 ? target : next;
-    } else progress = target;
+    const step = progress - before;
+    wound -= step * 26;
     piece.setProgress(progress);
-    const wantTools = progress > 0.002 && progress < 1 ? 1 : 0;
-    toolFade = options.still ? wantTools : toolFade + (wantTools - toolFade) * Math.min(1, dt * 6);
 
     if (!options.still) {
       if (!dragging) {
         turn += velocity * dt;
-        velocity *= Math.pow(0.05, dt);
-        if (options.spin) turn += dt * (progress < 1 ? 0.75 : 0.2);
-        else turn += -turn * Math.min(1, dt * 1.2);
+        velocity *= Math.pow(0.06, dt);
+        tilt += -tilt * Math.min(1, dt * 2.2);
+        // The yarn being pulled makes the piece go round.
+        if (options.spin) turn += dt * 0.2 + step * 5;
+        else turn += -turn * Math.min(1, dt * 1.1);
       }
       px += (tx - px) * Math.min(1, dt * 4);
       py += (ty - py) * Math.min(1, dt * 4);
     }
-    const sway = options.still || options.spin ? 0 : Math.sin(time * 0.7) * 0.16;
-    pivot.rotation.set(baseX + py * 0.16, baseY + turn + sway + px * 0.3, 0);
-    pivot.position.y = options.still ? 0 : Math.sin(time * 1.1) * 0.018;
+    const sway = options.still || options.spin ? 0 : Math.sin(clock * 0.7) * 0.16;
+    pivot.rotation.set(baseX + py * 0.14 + tilt, baseY + turn + sway + px * 0.26, 0);
+    pivot.position.y = options.still ? 0 : Math.sin(clock * 1.1) * 0.018;
     pivot.updateMatrixWorld(true);
-    placeTools(time);
-    shadowMaterial.opacity = 0.35 + 0.65 * progress;
+    placeTools(knitFrom > 0 || target > progress || (step === 0 && !options.ball), dt);
+
+    const t = piece.touch;
+    t.uPoke.value.lerp(poke, t.uForce.value < 0.05 ? 1 : Math.min(1, dt * 14));
+    t.uForce.value += ((over ? (dragging ? 0.35 : 0.85) : 0) - t.uForce.value) * Math.min(1, dt * 7);
+    if (t.uWaveAmp.value > 0.01) {
+      t.uWave.value += dt * 1.9;
+      t.uWaveAmp.value *= Math.pow(0.22, dt);
+    } else t.uWaveAmp.value = 0;
+
+    shadowMaterial.opacity = options.ball === "center" ? 0.8 + 0.2 * progress : 0.35 + 0.65 * progress;
     renderer.render(scene, camera);
+    options.onFrame?.(Math.round(progress * piece.stitches), turn);
     // Calm mode keeps going only while something is actually changing.
-    const busy = dragging || progress !== target || toolFade > 0.02 || Math.abs(velocity) > 0.05;
+    const busy = dragging || progress !== target || knitFrom > 0 || Math.abs(velocity) > 0.05 || t.uWaveAmp.value > 0;
     if (visible && !options.still && (!calm || busy)) schedule();
     else last = 0;
   }
@@ -257,24 +341,58 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
   io.observe(canvas);
 
   const onMove = (e: PointerEvent) => {
-    if (calm && dragging) schedule();
     tx = (e.clientX / window.innerWidth) * 2 - 1;
     ty = (e.clientY / window.innerHeight) * 2 - 1;
     if (!dragging) return;
     const d = (e.clientX - lastX) * 0.009;
+    // A mouse can also tip it; on touch screens vertical movement is the page scrolling.
+    if (e.pointerType === "mouse") tilt = THREE.MathUtils.clamp(tilt + (e.clientY - lastY) * 0.006, -0.9, 0.9);
+    moved += Math.abs(e.clientX - lastX) + Math.abs(e.clientY - lastY);
     lastX = e.clientX;
+    lastY = e.clientY;
     turn += d;
     velocity = d / 0.016;
+    if (calm) schedule();
   };
-  const onDown = (e: PointerEvent) => { dragging = true; lastX = e.clientX; velocity = 0; canvas.style.cursor = "grabbing"; };
-  const onUp = () => { dragging = false; velocity = THREE.MathUtils.clamp(velocity, -6, 6); canvas.style.cursor = ""; };
+  const onHover = (e: PointerEvent) => { over = aim(e) && e.pointerType === "mouse"; };
+  const onLeave = () => { over = false; };
+  const onDown = (e: PointerEvent) => { dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; velocity = 0; over = aim(e); canvas.style.cursor = "grabbing"; };
+  const onUp = (e: PointerEvent) => {
+    if (!dragging) return;
+    dragging = false;
+    velocity = THREE.MathUtils.clamp(velocity, -7, 7);
+    canvas.style.cursor = "";
+    if (e.pointerType !== "mouse") over = false;
+    // A tap, not a drag: a ripple runs through the stitches.
+    if (e.type === "pointerup" && moved < 8 && poke.x < 9) {
+      piece.touch.uWaveAt.value.copy(poke);
+      piece.touch.uWave.value = 0;
+      piece.touch.uWaveAmp.value = 1.5;
+      if (!options.spin) velocity += pointer.x > 0 ? 3 : -3;
+      schedule();
+    }
+  };
+  // Trackpads and mice with a side wheel turn it too.
+  const onWheel = (e: WheelEvent) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    turn -= e.deltaX * 0.006;
+    velocity = -e.deltaX * 0.05;
+    schedule();
+  };
   if (!options.still) {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
     canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointermove", onHover, { passive: true });
+    canvas.addEventListener("pointerleave", onLeave);
+    canvas.addEventListener("wheel", onWheel, { passive: false });
   }
+  // First frame now, so the picture under it can go without a blink.
   resize();
+  cancelAnimationFrame(raf);
+  frame(performance.now());
   options.onReady?.();
 
   return {
@@ -284,13 +402,18 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
       const old = piece;
       piece = buildPiece(options.piece, colors, small);
       piece.setProgress(progress);
+      piece.touch.uWaveAt.value.set(0, -1, 0.6);
+      piece.touch.uWaveAmp.value = options.still ? 0 : 1.1;
       pivot.remove(old.group);
       pivot.add(piece.group);
       old.dispose();
       strand.mat.color.set(c.main);
+      makeBalls();
       schedule();
     },
-    setProgress(t) { external = t; schedule(); },
+    setProgress(t) { target = t; if (calm || !visible || options.still) schedule(); },
+    knit() { if (options.still) return; progress = 0; knitFrom = performance.now(); schedule(); },
+    turnBy(r) { turn += r; velocity = r * 12; schedule(); },
     dispose() {
       disposed = true;
       cancelAnimationFrame(raf);
@@ -300,6 +423,10 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onHover);
+      canvas.removeEventListener("pointerleave", onLeave);
+      canvas.removeEventListener("wheel", onWheel);
+      balls.forEach((b) => b.piece.dispose());
       piece.dispose();
       hook.dispose();
       strand.dispose();

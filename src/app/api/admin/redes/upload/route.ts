@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { warmImage } from "@/lib/warm-image";
 import { getAdminSession } from "@/lib/session";
 import { UPLOADS_DIR, MAX_UPLOAD_BYTES, resolveMediaKind } from "@/lib/uploads";
 import { processImage, processVideo, randomFilename } from "@/lib/media-processing";
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
     const { buffer, extension } = await processImage(inputBuffer);
     const filename = randomFilename(extension);
     await writeFile(path.join(UPLOADS_DIR, filename), buffer);
+    after(() => warmImage(`/uploads/${filename}`));
     return NextResponse.json({ url: `/uploads/${filename}`, mediaType: "image" });
   }
 

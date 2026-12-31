@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/components/public/ContactForm";
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/contacto" },
-  openGraph: { title, description, url: "/contacto" },
+  openGraph: { title, description, url: "/contacto", images: OG_IMAGES },
 };
 
 function absoluteUrl(url: string) {
@@ -84,7 +85,7 @@ export default async function ContactoPage() {
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-serif text-[18px] leading-tight">{c.title}</span>
-        <span className="truncate text-[13px] text-ink/60">{c.detail}</span>
+        <span className="truncate text-[13px] text-ink/75">{c.detail}</span>
       </span>
       <span className="shrink-0 text-[13px] font-medium" style={{ color: c.color }}>
         {c.cta} <span className="inline-block transition group-hover:translate-x-0.5">→</span>
@@ -116,11 +117,11 @@ export default async function ContactoPage() {
               Horario del taller
             </span>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 whitespace-nowrap text-[12.5px]">
-              <dt className="text-ink/55">Lun – Vie</dt>
+              <dt className="text-ink/70">Lun – Vie</dt>
               <dd className="text-right font-medium">{hours.weekday}</dd>
-              <dt className="text-ink/55">Sábado</dt>
+              <dt className="text-ink/70">Sábado</dt>
               <dd className="text-right font-medium">{hours.saturday}</dd>
-              <dt className="text-ink/55">Domingo</dt>
+              <dt className="text-ink/70">Domingo</dt>
               <dd className="text-right font-medium">{hours.sunday}</dd>
             </dl>
           </div>
@@ -161,14 +162,14 @@ export default async function ContactoPage() {
             <Link href="/como-funciona" className="group flex items-center justify-between gap-4 rounded-3xl border border-ink/10 bg-white p-6">
               <span className="flex flex-col gap-0.5">
                 <span className="font-serif text-[19px]">Cómo funciona un encargo</span>
-                <span className="text-[13.5px] text-ink/65">Pasos, plazos y pagos</span>
+                <span className="text-[13.5px] text-ink/75">Pasos, plazos y pagos</span>
               </span>
               <span className="transition group-hover:translate-x-0.5">→</span>
             </Link>
             <Link href="/faq" className="group flex items-center justify-between gap-4 rounded-3xl border border-ink/10 bg-white p-6">
               <span className="flex flex-col gap-0.5">
                 <span className="font-serif text-[19px]">Preguntas frecuentes</span>
-                <span className="text-[13.5px] text-ink/65">Envíos, materiales y cuidados</span>
+                <span className="text-[13.5px] text-ink/75">Envíos, materiales y cuidados</span>
               </span>
               <span className="transition group-hover:translate-x-0.5">→</span>
             </Link>

@@ -41,7 +41,7 @@ export default async function AdminFotosPage({ searchParams }: { searchParams: P
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-5 md:p-9">
       <div className="flex flex-col gap-1">
-        <h1 className="font-serif text-2xl font-normal">Fotos</h1>
+        <h1 className="font-serif text-2xl font-normal">Crear productos con mis fotos</h1>
         <p className="text-sm text-admin-ink-soft">
           Trae tus publicaciones de Instagram y conviértelas en productos de la tienda.
         </p>

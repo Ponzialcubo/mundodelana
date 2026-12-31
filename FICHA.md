@@ -18,7 +18,7 @@ Web: https://mundolana.es · Panel: https://mundolana.es/admin (detrás de una �
 - Cuenta de clienta en `src/app/(cuenta)/cuenta/` (pedidos, datos, mensajes). Acceso con email y contraseña o con Google.
 - Componentes en `src/components/` (públicos) y `src/components/admin/` (panel). Estilos globales y colores en `src/app/globals.css` (`--color-pink`, `--color-cream`, `--color-ink`… y los del panel `--color-admin-*`).
 - **Textos de las páginas**: valores por defecto en `src/lib/site-texts.ts`. La dueña puede sobrescribirlos desde Panel → «Páginas de la web» (tabla `SiteText`). Si una clave tiene fila en `SiteText`, manda la fila y cambiar el código no se verá: en ese caso decirle que lo cambie ella en el panel o proponerle el texto.
-- Panel en `src/app/admin/(dashboard)/`: Inicio, Pedidos, Mensajes, Productos, Categorías, Personajes, Fotos de Instagram, Páginas de la web, Fechas especiales, Redes sociales, Configuración, Newsletter, Textos legales, Mi perfil, **Asistente**. Menú en `src/components/admin/admin-nav.ts`.
+- Panel en `src/app/admin/(dashboard)/`, **5 apartados**: Inicio · Clientas (pedidos, mensajes, suscriptoras) · Productos (piezas, categorías, personajes) · Mi web (páginas, fechas especiales) · Instagram (publicar, crear productos con mis fotos). Aparte, Asistente y Ajustes. Menú y pestañas en `src/components/admin/admin-nav.ts` + `SectionTabs.tsx`. Contacto, preguntas, opiniones y textos legales se editan en «Mi web» (campo `form` de `src/lib/site-pages.ts`). `/admin/perfil`, `/diseno`, `/legal` y `/mas` redirigen.
 - Regla de Next: un componente con `"use client"` no puede exportar constantes que lea una página de servidor (llegan como referencia, no como valor). Las constantes compartidas van en `src/lib/`.
 
 ## Asistente IA (9 nov 2026)
@@ -41,6 +41,13 @@ Web: https://mundolana.es · Panel: https://mundolana.es/admin (detrás de una �
 - Cabecera de las páginas: `PageBanner` (pieza 3D) o `SplitHero` (la foto de Elvira si la ha subido; si no, pieza 3D). Las fotos «hero» subidas en el panel salen ahora en el banner final de la portada (`IdeaBanner`).
 - **Ficha de producto**: fotos + precio y botón «Rellenar con IA» (`/api/admin/productos/autorrellenar`), que escribe nombre, textos, materiales, categoría, personaje, relacionados y Google. Nunca pisa lo que haya escrito ella; se puede deshacer o pedir otra versión. En la lista, «Completar con IA» abre la ficha con `?ia=1`.
 
+## Segunda vuelta: interactiva, rápida y panel sencillo (31 dic 2026)
+- **Portada**: el globo se desteje en dos ovillos al bajar y se teje al subir (`HomeHero`, `scene.ts` → `setProgress`), se gira con la tira de hilo (`TurnStrip`) o arrastrándolo, y los puntos reaccionan al dedo (`feelTouch` en `crochet.ts`). «Elígelo a tu gusto» (`WoolStudio`) lleva a `/encargo?pieza=&color=&detalle=` con el texto ya escrito.
+- **Carga**: cada pieza 3D enseña desde el principio su foto (`public/lana/p/*-{240,448,640}.webp`, lista en `src/lib/wool/posters.json`); three.js solo se descarga con el primer movimiento del visitante. Una combinación nueva de pieza y color necesita su foto o usará la genérica `public/lana/<pieza>.webp`.
+- **Fotos**: al subirlas se pasan a WebP y se preparan los tamaños de la tienda (`src/lib/warm-image.ts`); si cambian tamaños o calidades, cambiar también `scripts/warm-images.sh`.
+- **SEO**: datos para Google en `src/components/JsonLd.tsx` y `OrganizationJsonLd.tsx` (producto solo si tiene precio); título y descripción de la portada salen de Ajustes (antes no se usaban); imagen al compartir `public/og.jpg` (`src/lib/og.ts`); descripciones cortas se completan con `fullDescription`.
+- Contraste: texto secundario como mínimo `text-ink/70`.
+
 ## Arreglos
 - 2026-11-09: Configuración (`/admin/ajustes`) daba error 500: las pestañas se importaban desde el formulario cliente. Movidas a `src/lib/settings-tabs.ts`.
 - 2026-11-09: el `<main>` del panel usa `overflow-x-clip` (con `hidden` no funcionaban las barras fijas al hacer scroll).
@@ -51,6 +58,7 @@ Web: https://mundolana.es · Panel: https://mundolana.es/admin (detrás de una �
 
 ## Diseño del panel como Colegio (10 nov 2026)
 - Móvil: cabecera con menú (cajón con todas las secciones por grupos), título de la pantalla y botón «Agente»; barra inferior con 4 secciones elegidas en **/admin/diseno** y «Nuevo producto» en el centro. Dentro de un chat del asistente no hay barras.
+- (31 dic) La barra y la pantalla de entrada ya no se personalizan: el menú son 5 apartados fijos. Solo queda elegir los bloques de Inicio, en Ajustes.
 - Diseño guardado en `SiteSettings.panelDesign` (JSON, `src/lib/panel-diseno.ts`; migración `20261111200000_panel_design`, solo añade una columna). API `PUT /api/admin/diseno`. Inicio ordena/oculta sus bloques con CSS `order` según ese diseño. Pantalla al abrir: una vez por visita.
 - Asistente: barra de progreso estimado (lista y tarjeta del encargo), botón «Plegar» (vuelve a la última pantalla) y píldora flotante (`asistente/Pildora.tsx`) con los tickets en marcha y el chat plegado.
 - Zoom con los dedos + botón «Tamaño normal» (`VueltaZoom` en `AdminSidebar.tsx`).

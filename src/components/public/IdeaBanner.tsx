@@ -38,7 +38,7 @@ export function IdeaBanner({ slides = [] }: { slides?: Slide[] }) {
             Pedir a medida
           </Link>
         </div>
-        {!photo && <WoolPiece piece="ovillo" main="#EFB040" spin intro className="h-[240px] w-full md:h-[380px]" />}
+        {!photo && <WoolPiece piece="ovillo" main="#EFB040" spin scroll className="h-[240px] w-full md:h-[380px]" />}
       </div>
     </section>
   );

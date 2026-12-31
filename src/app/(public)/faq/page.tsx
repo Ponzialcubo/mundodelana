@@ -1,3 +1,5 @@
+import { BreadcrumbJsonLd, JsonLd } from "@/components/JsonLd";
+import { OG_IMAGES } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/faq" },
-  openGraph: { title, description, url: "/faq" },
+  openGraph: { title, description, url: "/faq", images: OG_IMAGES },
 };
 
 export default async function FaqPage() {
@@ -27,6 +29,8 @@ export default async function FaqPage() {
 
   return (
     <>
+      {faqs.length > 0 && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })) }} />}
+      <BreadcrumbJsonLd trail={[{ name: "Preguntas frecuentes", path: "/faq" }]} />
       <PageBanner title="Preguntas frecuentes" text="Lo que suelen preguntarme antes de encargar: plazos, materiales, envíos y pagos." piece="conejo" main="#86B8E6" accent="#F4F1EA" tint="#DDEAF7" />
 
       <section className="mx-auto w-full max-w-[920px] px-5 pb-14 pt-10 md:pb-16">

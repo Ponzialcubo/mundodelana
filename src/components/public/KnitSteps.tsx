@@ -53,7 +53,7 @@ export function KnitSteps() {
       <div className="mx-auto grid w-full max-w-[1180px] grid-cols-1 px-5 pb-12 pt-10 md:grid-cols-2 md:gap-16 md:px-8 md:py-16">
         <h2 className="font-serif text-[30px] font-normal leading-[1.1] md:col-start-2 md:text-[44px]">Así nace tu encargo</h2>
         <div className="sticky top-[57px] z-10 -mx-5 bg-lilac-soft px-5 md:top-24 md:col-start-1 md:row-span-2 md:row-start-1 md:mx-0 md:self-start md:px-0">
-          <WoolPiece piece="osito" main={hex} accent={accent} progress={progress} zoom={1.08} className="h-[270px] md:h-[min(520px,calc(100svh-230px))]" />
+          <WoolPiece piece="osito" main={hex} accent={accent} progress={progress} ball="side" className="h-[270px] md:h-[min(520px,calc(100svh-230px))]" />
           <div className="flex justify-center pb-2">
             <YarnPicker value={yarn} onChange={setYarn} label="Color del osito" />
           </div>

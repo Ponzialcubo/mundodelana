@@ -61,13 +61,13 @@ export function BrandEditorForm({ initial }: { initial?: BrandFormData }) {
   return (
     <div className="flex flex-col gap-6 p-6 md:p-9">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-2xl font-normal">{isEdit ? "Editar marca" : "Nueva marca"}</h1>
+        <h1 className="font-serif text-2xl font-normal">{isEdit ? "Editar personaje" : "Nuevo personaje"}</h1>
         <div className="flex gap-2.5">
           <button onClick={() => router.push("/admin/marcas")} className="rounded-full border border-admin-ink/16 bg-white px-4 py-2.5 text-sm font-medium">
             Cancelar
           </button>
           <button onClick={save} disabled={loading} className="rounded-full bg-admin-ink text-white transition hover:bg-pink-deep px-4 py-2.5 text-sm font-medium disabled:opacity-60">
-            {loading ? "Guardando…" : "Guardar marca"}
+            {loading ? "Guardando…" : "Guardar"}
           </button>
         </div>
       </div>
@@ -134,7 +134,7 @@ export function BrandEditorForm({ initial }: { initial?: BrandFormData }) {
               <span className="w-8 text-center font-medium">{data.order}</span>
               <button onClick={() => set("order", data.order + 1)} className="h-8 w-8 rounded-full border border-admin-ink/16 text-sm">+</button>
             </div>
-            <span className="text-xs text-admin-faint">La marca solo aparece en el catálogo si tiene productos publicados.</span>
+            <span className="text-xs text-admin-faint">El personaje solo aparece en el catálogo si tiene productos publicados.</span>
           </div>
 
           {isEdit && (

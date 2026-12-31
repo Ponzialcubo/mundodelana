@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import type { Metadata } from "next";
 import { frameStyle } from "@/lib/framing";
 import Link from "next/link";
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/sobre-mi" },
-  openGraph: { title, description, url: "/sobre-mi" },
+  openGraph: { title, description, url: "/sobre-mi", images: OG_IMAGES },
 };
 
 // Real workshop photos used until the owner uploads her own in "Imágenes de la web".
@@ -65,7 +66,7 @@ export default async function SobreMiPage() {
         badge={
           <div className="rounded-2xl bg-white px-5 py-4 shadow-[0_12px_32px_rgba(59,36,56,.14)]">
             <span className="block font-serif text-[22px] italic leading-none text-pink-deep">Elvira</span>
-            <span className="mt-1 block text-[12px] text-ink/60">Mundolana · taller en Galicia</span>
+            <span className="mt-1 block text-[12px] text-ink/75">Mundolana · taller en Galicia</span>
           </div>
         }
       >
@@ -73,7 +74,7 @@ export default async function SobreMiPage() {
           {STATS.map(([big, small]) => (
             <div key={small} className="flex flex-col">
               <dt className="font-serif text-[24px] leading-none md:text-[28px]">{big}</dt>
-              <dd className="mt-1 text-[12px] text-ink/60">{small}</dd>
+              <dd className="mt-1 text-[12px] text-ink/75">{small}</dd>
             </div>
           ))}
         </dl>
@@ -125,7 +126,7 @@ export default async function SobreMiPage() {
           <blockquote className="-mt-6 font-serif text-[24px] leading-snug md:text-[32px]">
             {texts["about.quote"]}
           </blockquote>
-          <figcaption className="text-[13.5px] text-ink/60">{texts["about.quoteNote"]}</figcaption>
+          <figcaption className="text-[13.5px] text-ink/75">{texts["about.quoteNote"]}</figcaption>
         </figure>
       </section>
 

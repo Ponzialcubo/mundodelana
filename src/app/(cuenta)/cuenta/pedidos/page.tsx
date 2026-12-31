@@ -14,13 +14,13 @@ export default async function PedidosPage() {
     <div className="flex flex-col gap-5 pt-6 md:pt-0">
       <div className="flex flex-col gap-1">
         <h1 className="font-serif text-[28px] font-normal md:text-[34px]">Mis pedidos</h1>
-        <p className="text-[14px] text-ink/60">Tus encargos y reservas, con el punto en el que está cada uno.</p>
+        <p className="text-[14px] text-ink/75">Tus encargos y reservas, con el punto en el que está cada uno.</p>
       </div>
 
       {orders.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl bg-white p-10 text-center">
           <span className="font-serif text-[20px]">Todavía no tienes pedidos</span>
-          <span className="max-w-sm text-[14px] text-ink/65">Cuando encargues algo con tu cuenta iniciada, aparecerá aquí.</span>
+          <span className="max-w-sm text-[14px] text-ink/75">Cuando encargues algo con tu cuenta iniciada, aparecerá aquí.</span>
           <Link href="/encargo" className="mt-1 rounded-full bg-pink px-5 py-3 text-[14px] font-medium">
             Pedir algo a medida
           </Link>

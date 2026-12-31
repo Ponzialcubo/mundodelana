@@ -26,7 +26,7 @@ export function Footer({
       <div className="flex flex-col gap-2.5">
         <span className="flex items-center gap-3 font-serif text-[26px]">
           {/* eslint-disable-next-line @next/next/no-img-element -- tiny static logo */}
-          <img src="/logo-mundolana.png" alt="" width={44} height={44} className="h-11 w-11" />
+          <img loading="lazy" src="/logo-96.webp" alt="" width={44} height={44} className="h-11 w-11" />
           Mundolana
         </span>
         <span className="text-[13.5px] font-light leading-relaxed text-surface/70">

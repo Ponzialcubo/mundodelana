@@ -19,7 +19,7 @@ export function FaqAccordion({ faqs }: { faqs: Faq[] }) {
   return (
     <div className="flex flex-col gap-6">
       <label className="flex items-center gap-2.5 rounded-full border border-ink/16 bg-white px-5 py-3 md:w-[340px]">
-        <span className="text-sm text-ink/45">⌕</span>
+        <span className="text-sm text-ink/70">⌕</span>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}

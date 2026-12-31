@@ -57,7 +57,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
               {item.label}
             </Link>
           ))}
-          <p className="mt-3 hidden max-w-[200px] text-xs text-ink/55 md:block">
+          <p className="mt-3 hidden max-w-[200px] text-xs text-ink/70 md:block">
             ¿Dudas sobre tus datos? Escríbeme a {publicEmail} y te contesto yo.
           </p>
         </aside>

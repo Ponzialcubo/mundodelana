@@ -1,3 +1,5 @@
+import { OG_IMAGES } from "@/lib/og";
+import { fullDescription } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BannerImage } from "@/components/public/BannerImage";
@@ -14,12 +16,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const campaign = await prisma.campaign.findUnique({ where: { slug } });
   if (!campaign) return { title: "Fecha no encontrada" };
   const title = `Regalos de ${campaign.name} hechos a mano`;
-  const description = campaign.metaDescription ?? campaign.bannerText;
+  const description = fullDescription(campaign.metaDescription || campaign.bannerText);
   return {
     title,
     description,
     alternates: { canonical: `/fechas/${slug}` },
-    openGraph: { title, description, url: `/fechas/${slug}`, images: campaign.bannerImage ? [{ url: campaign.bannerImage }] : undefined },
+    openGraph: { title, description, url: `/fechas/${slug}`, images: campaign.bannerImage ? [{ url: campaign.bannerImage }] : OG_IMAGES },
   };
 }
 
@@ -51,12 +53,12 @@ export default async function FechaPage({ params }: { params: Promise<{ slug: st
           />
         ) : (
           <span className="absolute inset-0 flex items-start justify-center md:items-center md:justify-end md:pr-[6%]" style={{ background: campaign.accent }}>
-            <WoolPiece {...campaignLook(campaign.slug)} intro className="h-[54%] w-full md:h-[94%] md:w-[42%]" />
+            <WoolPiece {...campaignLook(campaign.slug)} scroll priority sizes="(min-width: 768px) 420px, 240px" className="h-[54%] w-full md:h-[94%] md:w-[42%]" />
           </span>
         )}
         {image && <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent md:bg-gradient-to-r md:from-black/55 md:via-black/20" />}
         <div className={`relative mx-auto flex w-full max-w-[1240px] flex-col gap-3 px-5 pb-9 pt-16 md:px-8 md:pb-14 [&>*]:max-w-[560px] ${image ? "text-white" : "text-ink"}`}>
-          <Link href="/catalogo" className="text-[13px] opacity-80">‹ Tienda</Link>
+          <Link href="/catalogo" className="text-[13px]">‹ Tienda</Link>
           <h1 className="font-serif text-[36px] font-normal leading-[1.06] md:text-[54px]">{campaign.bannerTitle}</h1>
           <p className="max-w-lg text-[15.5px] font-light leading-relaxed opacity-90">{campaign.bannerText}</p>
           {live && deadlinePending(campaign) && (
@@ -78,7 +80,7 @@ export default async function FechaPage({ params }: { params: Promise<{ slug: st
             {campaign.products.map((p, i) => (
               <ProductCard
                 key={p.id}
-                priority={i < 4}
+                priority={i < 2}
                 product={{
                   slug: p.slug, name: p.name, price: p.price.toString(), priceType: p.priceType, pieceStatus: p.pieceStatus, likes: p.likes,
                   categoryName: p.categories[0]?.name, mainImage: p.mainImage, mainImageFocalX: p.mainImageFocalX, mainImageFocalY: p.mainImageFocalY, mainImageZoom: p.mainImageZoom,

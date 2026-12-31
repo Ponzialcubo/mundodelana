@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
+import { getActiveCampaign } from "@/lib/campaigns";
 import { SITE_URL } from "@/lib/seo";
 
 // Generated at runtime (needs the DB), not prerendered at build time.
@@ -12,20 +13,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     { url: url("/"), changeFrequency: "weekly", priority: 1 },
     { url: url("/catalogo"), changeFrequency: "daily", priority: 0.9 },
+    { url: url("/catalogo/todo"), changeFrequency: "daily", priority: 0.6 },
     { url: url("/como-funciona"), changeFrequency: "monthly", priority: 0.6 },
     { url: url("/sobre-mi"), changeFrequency: "monthly", priority: 0.5 },
     { url: url("/encargo"), changeFrequency: "monthly", priority: 0.7 },
     { url: url("/faq"), changeFrequency: "monthly", priority: 0.4 },
     { url: url("/contacto"), changeFrequency: "yearly", priority: 0.4 },
-    { url: url("/legal/aviso"), changeFrequency: "yearly", priority: 0.2 },
-    { url: url("/legal/privacidad"), changeFrequency: "yearly", priority: 0.2 },
-    { url: url("/legal/cookies"), changeFrequency: "yearly", priority: 0.2 },
   ];
+
+  // The special date that is on the web right now.
+  const campaign = await getActiveCampaign();
+  if (campaign) staticPages.push({ url: url(`/fechas/${campaign.slug}`), changeFrequency: "daily", priority: 0.8 });
 
   // Only published products are indexable.
   const products = await prisma.product.findMany({
     where: { publicationStatus: "PUBLICADO" },
-    select: { slug: true, updatedAt: true },
+    select: { slug: true, updatedAt: true, mainImage: true },
     orderBy: { updatedAt: "desc" },
   });
 
@@ -34,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: p.updatedAt,
     changeFrequency: "weekly",
     priority: 0.8,
+    images: p.mainImage ? [p.mainImage.startsWith("http") ? p.mainImage : url(p.mainImage)] : undefined,
   }));
 
   // Only categories/brands with at least one published product are indexable.

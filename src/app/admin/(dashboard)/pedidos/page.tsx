@@ -1,123 +1,63 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { AdminChip } from "@/components/admin/AdminFilters";
-import type { Prisma, OrderState } from "@/generated/prisma";
+import type { OrderState } from "@/generated/prisma";
 
-const STATE_LABEL: Record<OrderState, string> = {
-  NUEVO: "Nuevo",
-  COTIZADO: "Cotizado",
-  CONFIRMADO: "Confirmado",
-  ENVIADO: "Enviado",
-  ENTREGADO: "Entregado",
+const STATE: Record<OrderState, { label: string; bg: string }> = {
+  NUEVO: { label: "Nuevo", bg: "#FBDCEA" },
+  COTIZADO: { label: "Precio enviado", bg: "#FDEFD0" },
+  CONFIRMADO: { label: "Confirmado", bg: "#DDF0E4" },
+  ENVIADO: { label: "Enviado", bg: "#DDEAF7" },
+  ENTREGADO: { label: "Entregado", bg: "#EFEBF1" },
 };
 
-const STATE_DOT: Record<OrderState, string> = {
-  NUEVO: "#F5A0C4",
-  COTIZADO: "#EFB040",
-  CONFIRMADO: "#3F7A55",
-  ENVIADO: "#86A9C9",
-  ENTREGADO: "#7DB58D",
-};
+const FILTERS: { key: string; label: string; states?: OrderState[] }[] = [
+  { key: "nuevos", label: "Por responder", states: ["NUEVO"] },
+  { key: "marcha", label: "En marcha", states: ["COTIZADO", "CONFIRMADO", "ENVIADO"] },
+  { key: "terminados", label: "Terminados", states: ["ENTREGADO"] },
+  { key: "todos", label: "Todos" },
+];
 
-export default async function AdminPedidosPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ state?: string; type?: string }>;
-}) {
-  const { state = "Todos", type = "Todos" } = await searchParams;
-
-  const where: Prisma.OrderWhereInput = {
-    ...(state !== "Todos" ? { state: state as OrderState } : {}),
-    ...(type !== "Todos" ? { type: type as Prisma.EnumOrderTypeFilter["equals"] } : {}),
-  };
-
-  const [orders, total] = await Promise.all([
-    prisma.order.findMany({ where, orderBy: { createdAt: "desc" } }),
-    prisma.order.count(),
-  ]);
-
-  function href(params: Record<string, string>) {
-    const usp = new URLSearchParams();
-    const merged = { state, type, ...params };
-    if (merged.state !== "Todos") usp.set("state", merged.state);
-    if (merged.type !== "Todos") usp.set("type", merged.type);
-    const qs = usp.toString();
-    return `/admin/pedidos${qs ? `?${qs}` : ""}`;
-  }
+export default async function AdminPedidosPage({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
+  const { ver } = await searchParams;
+  const orders = await prisma.order.findMany({ orderBy: { createdAt: "desc" }, include: { product: { select: { name: true } } } });
+  const of = (f: (typeof FILTERS)[number]) => orders.filter((o) => !f.states || f.states.includes(o.state));
+  // Opens on what needs an answer; with nothing pending, on everything.
+  const filter = FILTERS.find((f) => f.key === ver) ?? (of(FILTERS[0]).length ? FILTERS[0] : FILTERS[3]);
+  const shown = of(filter);
 
   return (
-    <div className="flex flex-col gap-6 p-6 md:p-9">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-serif text-2xl font-normal">Pedidos</h1>
-          <p className="text-sm text-admin-ink-soft">{orders.length} de {total} pedidos</p>
-        </div>
-        <button className="rounded-full border border-admin-ink/16 bg-white px-4 py-2.5 text-sm font-medium">
-          Exportar CSV
-        </button>
-      </div>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-5 md:p-8">
+      <h1 className="font-serif text-2xl font-normal">Pedidos</h1>
+      <nav aria-label="Filtrar pedidos" className="no-bar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
+        {FILTERS.map((f) => (
+          <Link key={f.key} href={`/admin/pedidos?ver=${f.key}`} aria-current={f === filter ? "page" : undefined} className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-medium ${f === filter ? "bg-admin-ink text-white" : "border border-admin-ink/14 bg-white"}`}>
+            {f.label} <span className={f === filter ? "text-white/75" : "text-admin-ink-soft"}>{of(f).length}</span>
+          </Link>
+        ))}
+      </nav>
 
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap gap-2">
-          <AdminChip label="Todos" active={state === "Todos"} href={href({ state: "Todos" })} />
-          {(["NUEVO", "COTIZADO", "CONFIRMADO", "ENVIADO", "ENTREGADO"] as OrderState[]).map((s) => (
-            <AdminChip key={s} label={STATE_LABEL[s]} active={state === s} href={href({ state: s })} />
+      {shown.length ? (
+        <ul className="flex flex-col divide-y divide-admin-ink/8 rounded-2xl border border-admin-ink/10 bg-white">
+          {shown.map((o) => (
+            <li key={o.id}>
+              <Link href={`/admin/pedidos/${o.id}`} className="flex items-start justify-between gap-3 px-4 py-3.5">
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-[15.5px] font-semibold">{o.clientName}</span>
+                  <span className="line-clamp-2 text-sm text-admin-ink-soft">{o.product ? `${o.product.name}: ` : ""}{o.requestText}</span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end gap-1.5">
+                  <span className="rounded-full px-2.5 py-1 text-[12.5px] font-medium" style={{ background: STATE[o.state].bg }}>{STATE[o.state].label}</span>
+                  <span className="text-[12.5px] text-admin-ink-soft">{o.createdAt.toLocaleDateString("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" })}</span>
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <AdminChip label="Todos" active={type === "Todos"} href={href({ type: "Todos" })} />
-          <AdminChip label="Personalizado" active={type === "PERSONALIZADO"} href={href({ type: "PERSONALIZADO" })} />
-          <AdminChip label="Reserva de stock" active={type === "RESERVA_STOCK"} href={href({ type: "RESERVA_STOCK" })} />
-        </div>
-      </div>
-
-      <div className="overflow-x-auto rounded-xl border border-admin-ink/10 bg-white">
-        <table className="w-full min-w-[720px] text-sm">
-          <thead>
-            <tr className="border-b border-admin-ink/10 bg-admin-surface-soft text-left text-xs text-admin-faint">
-              <th className="px-4 py-3 font-medium">Referencia</th>
-              <th className="px-4 py-3 font-medium">Clienta</th>
-              <th className="px-4 py-3 font-medium">Producto</th>
-              <th className="px-4 py-3 font-medium">Tipo</th>
-              <th className="px-4 py-3 font-medium">Estado</th>
-              <th className="px-4 py-3 font-medium">Fecha</th>
-              <th className="px-4 py-3 font-medium" />
-            </tr>
-          </thead>
-          <tbody>
-            {orders.map((o) => (
-              <tr key={o.id} className="border-b border-admin-ink/6">
-                <td className="px-4 py-3 font-mono text-xs">{o.ref}</td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-col">
-                    <span className="font-medium">{o.clientName}</span>
-                    <span className="text-xs text-admin-ink-soft">{o.clientPhone}</span>
-                  </div>
-                </td>
-                <td className="px-4 py-3 text-admin-ink-soft">{o.requestText.slice(0, 34)}…</td>
-                <td className="px-4 py-3 text-admin-ink-soft">
-                  {o.type === "PERSONALIZADO" ? "Personalizado" : "Reserva de stock"}
-                </td>
-                <td className="px-4 py-3">
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: STATE_DOT[o.state] }} />
-                    {STATE_LABEL[o.state]}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-admin-ink-soft">
-                  {o.createdAt.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })}
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <Link href={`/admin/pedidos/${o.id}`} className="font-medium text-admin-link">Abrir</Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {orders.length === 0 && (
-          <div className="p-12 text-center text-admin-ink-soft">Ningún pedido con estos filtros</div>
-        )}
-      </div>
+        </ul>
+      ) : (
+        <p className="rounded-2xl border border-dashed border-admin-ink/20 bg-white p-8 text-center text-sm text-admin-ink-soft">
+          {orders.length ? "No hay pedidos aquí." : "Todavía no hay pedidos. Cuando alguien rellene el formulario de encargo, saldrá aquí."}
+        </p>
+      )}
     </div>
   );
 }

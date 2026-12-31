@@ -31,8 +31,48 @@ export type Piece = {
   /** Where the hook is for the current progress, in the group's space. */
   tip: THREE.Vector3;
   stitches: number;
+  /** Shared with the yarn shader: where the pointer presses, the ripple of a tap and the loose stitches by the hook. */
+  touch: Touch;
   dispose: () => void;
 };
+
+export type Touch = {
+  uPoke: { value: THREE.Vector3 };
+  uForce: { value: number };
+  uWaveAt: { value: THREE.Vector3 };
+  uWave: { value: number };
+  uWaveAmp: { value: number };
+  uTip: { value: THREE.Vector3 };
+  uLoose: { value: number };
+  uTime: { value: number };
+};
+const newTouch = (): Touch => ({
+  uPoke: { value: new THREE.Vector3(9, 9, 9) }, uForce: { value: 0 },
+  uWaveAt: { value: new THREE.Vector3(9, 9, 9) }, uWave: { value: 0 }, uWaveAmp: { value: 0 },
+  uTip: { value: new THREE.Vector3(9, 9, 9) }, uLoose: { value: 0 }, uTime: { value: 0 },
+});
+
+/** Each stitch lifts on its own: under the pointer, along a ripple, and where the yarn is being pulled out. */
+function feelTouch(material: THREE.MeshStandardMaterial, touch: Touch) {
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, touch);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>
+uniform vec3 uPoke; uniform float uForce; uniform vec3 uWaveAt; uniform float uWave; uniform float uWaveAmp;
+uniform vec3 uTip; uniform float uLoose; uniform float uTime;`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>
+#ifdef USE_INSTANCING
+  vec3 st = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  float dp = distance(st, uPoke);
+  float ring = distance(st, uWaveAt) - uWave;
+  float dt = distance(st, uTip);
+  float up = uForce * exp(-dp * dp * 13.0) + uWaveAmp * exp(-ring * ring * 34.0)
+    + uLoose * exp(-dt * dt * 42.0) * (0.75 + 0.25 * sin(uTime * 16.0 + st.x * 40.0));
+  transformed.xy *= 1.0 + 0.22 * up;
+  transformed.z += up * 1.35;
+#endif`);
+  };
+}
 
 const TAU = Math.PI * 2;
 
@@ -381,6 +421,8 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false): Piece {
   const tip = new THREE.Vector3();
   const yarnMaterial = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, vertexColors: true, bumpMap: plies(), bumpScale: 1.4 });
   disposables.push(yarnMaterial);
+  const touch = newTouch();
+  feelTouch(yarnMaterial, touch);
 
   if (kind === "ovillo") {
     const ball = yarnBall(colors.main);
@@ -390,7 +432,7 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false): Piece {
     const coreMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(colors.main).multiplyScalar(0.4), roughness: 1 });
     group.add(new THREE.Mesh(ball.geometry, mat), new THREE.Mesh(ball.core, coreMat));
     disposables.push(ball.geometry, ball.core, mat, coreMat, map);
-    return { group, tip, stitches: 0, setProgress: (t) => group.scale.setScalar(Math.max(0.001, t)), dispose: () => disposables.forEach((d) => d.dispose()) };
+    return { group, tip, touch, stitches: 0, setProgress: (t) => group.scale.setScalar(Math.max(0.001, t)), dispose: () => disposables.forEach((d) => d.dispose()) };
   }
 
   const { parts, beads = [], lift = 0, scale = 1 } = recipe(kind, colors);
@@ -496,5 +538,5 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false): Piece {
   }
   setProgress(1);
 
-  return { group, setProgress, tip, stitches: total, dispose: () => disposables.forEach((d) => d.dispose()) };
+  return { group, setProgress, tip, touch, stitches: total, dispose: () => disposables.forEach((d) => d.dispose()) };
 }

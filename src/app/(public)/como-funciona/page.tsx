@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/como-funciona" },
-  openGraph: { title, description, url: "/como-funciona" },
+  openGraph: { title, description, url: "/como-funciona", images: OG_IMAGES },
 };
 
 const STEPS = [
@@ -75,7 +76,7 @@ export default async function ComoFuncionaPage() {
             </span>
             <span className="flex flex-col">
               <span className="text-[13.5px] font-medium">Presupuesto en menos de 24 h</span>
-              <span className="text-[12px] text-ink/60">Contesto yo, no un bot</span>
+              <span className="text-[12px] text-ink/75">Contesto yo, no un bot</span>
             </span>
           </div>
         }

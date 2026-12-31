@@ -39,7 +39,7 @@ export function PageBanner({
           <h1 className="font-serif text-[32px] font-normal leading-[1.08] tracking-[-.01em] md:text-[52px]">{title}</h1>
           {text && <p className="max-w-[52ch] text-[15px] leading-relaxed text-ink/80 md:text-[17px]">{text}</p>}
         </div>
-        <WoolPiece piece={piece} main={main} accent={accent} spin={spin} intro className="h-[150px] md:row-span-2 md:h-[270px] lg:h-[300px]" />
+        <WoolPiece piece={piece} main={main} accent={accent} spin={spin} scroll priority sizes="(min-width: 768px) 300px, 116px" className="h-[150px] md:row-span-2 md:h-[270px] lg:h-[300px]" />
         {children && <div className="col-span-2 mt-4 md:col-span-1 md:mt-0 md:self-start">{children}</div>}
       </div>
     </section>

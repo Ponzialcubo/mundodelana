@@ -81,7 +81,7 @@ export function AuthTabs() {
         </button>
       </form>
 
-      <div className="flex items-center gap-3 text-xs text-ink/45">
+      <div className="flex items-center gap-3 text-xs text-ink/70">
         <span className="h-px flex-1 bg-ink/12" />
         o con tu email
         <span className="h-px flex-1 bg-ink/12" />
@@ -113,7 +113,7 @@ export function AuthTabs() {
           <button type="submit" disabled={loading} className="rounded-full bg-ink px-6 py-3.5 text-[14.5px] font-medium text-surface transition hover:bg-pink-deep disabled:opacity-60">
             {loading ? "Entrando…" : "Entrar"}
           </button>
-          <Link href="/acceso/recuperar" className="text-center text-xs text-ink/60 underline">
+          <Link href="/acceso/recuperar" className="text-center text-xs text-ink/75 underline">
             ¿Has olvidado tu contraseña?
           </Link>
         </form>
@@ -129,7 +129,7 @@ export function AuthTabs() {
           <button type="submit" disabled={loading} className="rounded-full bg-ink px-6 py-3.5 text-[14.5px] font-medium text-surface transition hover:bg-pink-deep disabled:opacity-60">
             {loading ? "Creando cuenta…" : "Crear cuenta"}
           </button>
-          <p className="text-center text-xs text-ink/55">
+          <p className="text-center text-xs text-ink/70">
             Al crear la cuenta aceptas el aviso legal y la política de privacidad.
           </p>
         </form>

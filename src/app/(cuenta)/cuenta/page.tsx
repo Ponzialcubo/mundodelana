@@ -21,7 +21,7 @@ export default async function CuentaPage() {
     <div className="flex flex-col gap-6 pt-6 md:pt-0">
       <div className="flex flex-col gap-1">
         <h1 className="font-serif text-[30px] font-normal leading-tight md:text-[38px]">Hola, {customer.name.split(" ")[0]}</h1>
-        <p className="text-[14px] text-ink/60">Clienta desde {customer.createdAt.toLocaleDateString("es-ES", { month: "long", year: "numeric" })}</p>
+        <p className="text-[14px] text-ink/75">Clienta desde {customer.createdAt.toLocaleDateString("es-ES", { month: "long", year: "numeric" })}</p>
       </div>
 
       {unread > 0 && (
@@ -62,7 +62,7 @@ export default async function CuentaPage() {
           {lastMessage ? (
             <>
               <span className="line-clamp-2 text-[14.5px] text-ink/80">«{lastMessage.message}»</span>
-              <span className="text-[12.5px] text-ink/55">
+              <span className="text-[12.5px] text-ink/70">
                 {formatDate(lastMessage.createdAt)} · {lastMessage.reply ? "Respondido" : "Pendiente de respuesta"}
               </span>
             </>
@@ -101,7 +101,7 @@ export default async function CuentaPage() {
         ].map((l) => (
           <Link key={l.href} href={l.href} className="flex flex-col rounded-2xl bg-cream p-4 md:p-5">
             <span className="font-serif text-[17px]">{l.title}</span>
-            <span className="text-[12.5px] text-ink/60">{l.text}</span>
+            <span className="text-[12.5px] text-ink/75">{l.text}</span>
           </Link>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,7 +31,7 @@ export async function generateMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical },
-    openGraph: { title, description, url: canonical, type: "website" },
+    openGraph: { title, description, url: canonical, type: "website", images: OG_IMAGES },
   };
 }
 
@@ -68,10 +69,10 @@ export default async function MarcaPage({ params }: { params: Promise<{ slug: st
       )}
 
       <section className="mx-auto flex w-full max-w-[1240px] items-center justify-between px-5 pt-5 md:px-8">
-        <span className="text-[13px] text-ink/65">
+        <span className="text-[13px] text-ink/75">
           {products.length} {products.length === 1 ? "pieza" : "piezas"}
         </span>
-        <Link href="/catalogo" className="border-b border-ink/25 text-[13px] text-ink/65">
+        <Link href="/catalogo" className="border-b border-ink/25 text-[13px] text-ink/75">
           Ver toda la tienda
         </Link>
       </section>
@@ -82,7 +83,7 @@ export default async function MarcaPage({ params }: { params: Promise<{ slug: st
             {products.map((p, i) => (
               <ProductCard
                 key={p.id}
-                priority={i < 4}
+                priority={i < 2}
                 showCategory
                 product={{
                   slug: p.slug,
