@@ -2,7 +2,7 @@
  * The panel in five sections. Each one opens on what is used most; the rest of
  * the section is a tab at the top of its pages. «Ajustes» and the assistant sit apart.
  */
-export type NavIcon = "home" | "orders" | "messages" | "products" | "categories" | "brands" | "photos" | "pages" | "dates" | "social" | "settings" | "newsletter" | "legal" | "profile" | "ideas" | "assistant";
+export type NavIcon = "home" | "orders" | "messages" | "products" | "categories" | "brands" | "photos" | "pages" | "dates" | "social" | "settings" | "newsletter" | "legal" | "profile" | "ideas" | "assistant" | "patterns";
 type Count = "orders" | "messages" | "asistente";
 export type NavTab = { href: string; label: string; badge?: Count };
 export type NavItem = { href: string; label: string; hint: string; icon: NavIcon; badges?: Count[]; tabs?: NavTab[] };
@@ -18,11 +18,12 @@ export const SECTIONS: NavItem[] = [
     ],
   },
   {
-    href: "/admin/productos", label: "Productos", hint: "Piezas, fotos y precios", icon: "products",
+    href: "/admin/productos", label: "Productos", hint: "Piezas, precios y patrones", icon: "products",
     tabs: [
       { href: "/admin/productos", label: "Piezas" },
       { href: "/admin/categorias", label: "Categorías" },
       { href: "/admin/marcas", label: "Personajes" },
+      { href: "/admin/patrones", label: "Patrones" },
     ],
   },
   {

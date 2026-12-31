@@ -275,6 +275,37 @@ model Design {
   @@index([createdAt])
 }
 
+/// A pattern of the owner: the piece designed by the agent, and what she chooses to make it.
+/// The rounds are not kept: they are always worked out from `data` and `options` (src/lib/patterns).
+model Pattern {
+  id String @id @default(cuid())
+
+  prompt    String
+  /// Photo it was made from (/uploads/…).
+  reference String?
+
+  state    DesignState @default(GENERANDO)
+  error    String?
+  title    String?
+  data     Json?
+  /// The piece before the last change, to undo it.
+  previous Json?
+  options  Json
+  tips     String[]
+  notes    String      @default("")
+
+  /// Studio photo, and what it was taken of: when that changes it is taken again.
+  image    String?
+  imageKey String?
+
+  /// When the agent was last asked.
+  askedAt   DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+}
+
 model OrderImage {
   id      String @id @default(cuid())
   url     String

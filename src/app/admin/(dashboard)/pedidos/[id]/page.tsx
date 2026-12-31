@@ -1,3 +1,4 @@
+import { FromDesignButton } from "@/components/admin/patrones/FromDesignButton";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -61,6 +62,7 @@ export default async function AdminPedidoDetallePage({ params }: { params: Promi
                 <span>Lanas:</span>
                 {paletteOf(order.design.data as unknown as Design).slice(0, 8).map((c) => <span key={c} title={c} className="h-6 w-6 rounded-full ring-1 ring-admin-ink/15" style={{ background: c }} />)}
               </div>
+              <FromDesignButton designId={order.design.id} />
             </div>
           )}
 

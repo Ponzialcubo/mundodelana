@@ -148,9 +148,10 @@ export const mirrorShape = (s: DesignShape): DesignShape => (s.type === "tubo" ?
 
 /** Rounds worked out by the pattern for a part, instead of the ones the engine makes up. */
 export type Worked = { surface: Surface; rows: Row[] };
+export type WorkedFor = (index: number, mirrored: boolean) => Worked | null;
 
 /** Turns a written design into parts the crochet engine can work, centred and filling the frame. */
-export function designRecipe(design: Design, worked?: (index: number, mirrored: boolean) => Worked | null): Recipe {
+export function designRecipe(design: Design, worked?: WorkedFor): Recipe {
   const parts: Part[] = [];
   const beads: Bead[] = [];
   const cords: Cord[] = [];

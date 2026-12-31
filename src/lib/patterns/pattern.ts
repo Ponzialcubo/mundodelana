@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Row, Surface } from "@/lib/wool/crochet";
 import type { Design, DesignPart, DesignShape, LonLat, Vec3 } from "@/lib/wool/design";
-import { finder, mirrorShape, placesOf, surfaceOf, type Worked } from "@/lib/wool/design-recipe";
+import { finder, mirrorShape, placesOf, surfaceOf, type WorkedFor } from "@/lib/wool/design-recipe";
 import { nameColors, YARN_PRESETS, type PatternOptions } from "./gauge";
 import { change, say, tidy, type Group } from "./stitches";
 
@@ -52,11 +52,11 @@ export type Pattern = {
   hours: number;
   level: "Fácil" | "Intermedio" | "Avanzado";
   widthCm: number;
-  uses: { blo: boolean; chain: boolean; embroidery: boolean };
+  /** Height from which no part is too small to be worked. Null when it is already fine. */
+  betterCm: number | null;
 };
 
 const EYES = [3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24];
-const list = (xs: string[]) => new Intl.ListFormat("es", { type: "conjunction" }).format(xs);
 const cm = (mm: number) => Math.max(0.5, Math.round(mm / 5) / 2);
 const es = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -175,9 +175,7 @@ const volume = (f: Surface, s: DesignShape) => {
   return b.x * b.y * b.z * (isShell(s) ? 0.2 : s.type === "aro" ? 0.2 : s.type === "tubo" ? 0.5 : 1);
 };
 
-export class PatternError extends Error {}
-
-export function makePattern(design: Design, options: PatternOptions): Pattern & { worked: (index: number, mirrored: boolean) => Worked | null; mmPerUnit: number } {
+export function makePattern(design: Design, options: PatternOptions): Pattern & { worked: WorkedFor } {
   const shapes = design.parts.map((p) => surfaceOf(p.shape));
   const places = design.parts.map(placesOf);
   const box = new THREE.Box3();
@@ -201,7 +199,8 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
       if (i === j || volumes[j] < volumes[i] || (volumes[j] === volumes[i] && j > i)) return;
       places[j].forEach(({ matrix, mirrored }, k) => {
         const buried = mine.filter((p) => buriedIn(p, j, k)).length / mine.length;
-        let score = buried;
+        // Between two it goes into, the big one: a scarf is sewn to the neck, not to a paw.
+        let score = buried * Math.cbrt(volumes[j]);
         if (buried < 0.02) {
           const theirs = rings(mirrored ? surfaceOf(mirrorShape(design.parts[j].shape)) : shapes[j], 14, 14, matrix).flat();
           let near = 99;
@@ -255,20 +254,20 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
     if ((technique === "corazon" || technique === "estrella") && widest / w < 22) technique = "bordado";
 
     const color = (v: number) => part.bands.find((b) => v >= b.from && v <= b.to)?.color ?? part.color;
-    const row = (s0: number, at: number, step: number, n: number) => { const v = m.vAt(s0); void at; return { v, n, w: m.around(v) / n, h: step, color: color(v) }; };
+    const row = (s0: number, step: number, n: number) => { const v = m.vAt(s0); return { v, n, w: m.around(v) / n, h: step, color: color(v) }; };
     const edges = new Set<number>();
 
     if (technique === "cordon" || technique === "bordado") {
       const n = 3;
       const step = Math.max(h * 0.8, m.length / 60);
       const count = Math.max(1, Math.round(m.length / step));
-      const rows = Array.from({ length: count }, (_, i) => row(((i + 0.5) / count) * m.length, 0, m.length / count, n));
+      const rows = Array.from({ length: count }, (_, i) => row(((i + 0.5) / count) * m.length, m.length / count, n));
       return { part, index, technique, surface, mirrored, rows, open: false, edges, host };
     }
     if (technique === "aro") {
       const n = Math.max(5, Math.round(widest / w));
       const count = Math.max(6, Math.round(m.length / h));
-      return { part, index, technique, surface, mirrored, rows: Array.from({ length: count }, (_, i) => row(((i + 0.5) / count) * m.length, 0, m.length / count, n)), open: true, edges, host };
+      return { part, index, technique, surface, mirrored, rows: Array.from({ length: count }, (_, i) => row(((i + 0.5) / count) * m.length, m.length / count, n)), open: true, edges, host };
     }
 
     // Which end is hidden in the part it is sewn to: that one is left open.
@@ -276,10 +275,12 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
     const cut = s.type === "bola" ? s.cut : undefined;
     let [from, to] = [0, m.length];
     let [openLow, openHigh] = [Boolean(cut && cut[0] > 0.02), Boolean(cut && cut[1] < 0.98)];
-    if (!cut && host && technique === "espiral") {
-      const hid = rings(surface, V, 16, matrix).map((ring) => ring.filter((p) => buriedIn(p, host.index, host.place)).length / ring.length);
-      const low = hid.findIndex((f) => f < 0.5);
-      const high = hid.findLastIndex((f) => f < 0.5);
+    // The main part is open at the neck, where the head goes on.
+    const into = host ? [host] : hosts.flatMap((x, j) => (x?.index === index && volumes[j] > volumes[index] * 0.25 ? [{ index: j, place: 0 }] : []));
+    if (!cut && into.length && technique === "espiral") {
+      const hid = rings(surface, V, 16, matrix).map((ring) => ring.filter((p) => into.some((x) => buriedIn(p, x.index, x.place))).length / ring.length);
+      const low = hid.findIndex((f) => f < 0.85);
+      const high = hid.findLastIndex((f) => f < 0.85);
       if (low >= 0) {
         const a = low > 0 ? m.lengthAt(low / V) - h * 0.6 : 0;
         const b = high < V ? m.lengthAt(high / V) + h * 0.6 : m.length;
@@ -292,7 +293,8 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
     }
     // Worked from the closed end to the open one; with both closed, the base first.
     const ends = [0, 1].map((v) => { surface(0, v, tmp); return tmp.applyMatrix4(matrix).y; });
-    const top = (s.type === "bola" || s.type === "torno") && !host && s.type === "bola";
+    // A head starts at the crown, a body at its base.
+    const top = !host && s.type === "bola";
     const backwards = openLow !== openHigh ? openLow : (top ? ends[1] > ends[0] : ends[1] < ends[0] - 0.05);
     const closedStart = backwards ? !openHigh : !openLow;
     const closedEnd = backwards ? !openLow : !openHigh;
@@ -305,12 +307,12 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
     const raw = Array.from({ length: count }, (_, i) => m.around(m.vAt(at(Math.min(length, (closedStart ? i + 1 : i + 0.5) * step)))) / w);
     const n = tidy(raw, closedStart, closedEnd);
     const seen = (i: number) => (closedStart && closedEnd ? step * (0.62 + (i * (count - 0.24)) / Math.max(1, count - 1)) : (i + 0.55) * step);
-    const rows = n.map((k, i) => row(at(Math.min(length, seen(i))), i, step, k));
+    const rows = n.map((k, i) => row(at(Math.min(length, seen(i))), step, k));
     // Sharp corners: from a flat base to a wall.
     if (s.type === "torno") {
       const dir = (d: number) => { const [a, b] = [new THREE.Vector3(), new THREE.Vector3()]; surface(0.25, m.vAt(at(Math.max(0, d - step * 0.5))), a); surface(0.25, m.vAt(at(Math.min(length, d + step * 0.5))), b); return b.sub(a).normalize(); };
       let last = -9;
-      for (let i = 2; i < count - 1; i++) {
+      for (let i = 2; i < count - (closedEnd ? 1 : 3); i++) {
         const turn = dir((i - 0.6) * step).angleTo(dir((i + 1.4) * step));
         if (turn > 1.05 && i - last > 3) { edges.add(i); last = i; }
       }
@@ -337,8 +339,6 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
   const totals = new Map<string, number>();
   const spend = (hex: string, metres: number) => totals.set(hex, (totals.get(hex) ?? 0) + metres);
   const perStitch = ((50 / options.st) * 6) / 1000;
-  const used = { blo: false, chain: false, embroidery: design.lines.length > 0 };
-  const chain = "Cadeneta";
   const seenNames = new Map<string, number>();
 
   const parts = works.map((k): PatternPart => {
@@ -347,7 +347,7 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
     const steps: Step[] = [];
     const finish: string[] = [];
     const b = new THREE.Box3().setFromPoints(rings(k.surface, 24, 24).flat()).getSize(new THREE.Vector3()).multiplyScalar(mm).toArray().sort((x, y) => y - x);
-    const thin = b[2] < b[1] * 0.5 && !["aro", "cordon", "bordado"].includes(technique);
+    const thin = b[2] < b[1] * 0.62 && !["aro", "cordon", "bordado"].includes(technique);
     const stuffing = isShell(part.shape) ? "" : b[2] < 9 ? "No lleva relleno." : thin ? "Aplánala con la mano. No lleva relleno, o solo una pizca." : b[1] < 22 ? "Rellena poco a poco, ayudándote del mango del ganchillo." : "Rellena con firmeza a medida que avanzas, sin que se abran los puntos.";
     const first = rows[0]?.color ?? part.color;
     let stitches = rows.reduce((n, r) => n + r.n, 0);
@@ -367,7 +367,7 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
       rows.forEach((r, i) => {
         const text = (t: string) => (i > 0 && r.color !== rows[i - 1].color ? `Cambia a ${names[r.color].toLowerCase()}. ${t}` : t);
         if (i === 0) {
-          if (technique === "anillo") { used.chain = true; push({ label: "", text: `${chain} de ${r.n} puntos. Ciérrala en anillo con 1 pr, sin que se retuerza.`, color: r.color }); push({ label: "V1", text: "1 pb en cada punto de cadeneta", n: r.n, color: r.color }); }
+          if (technique === "anillo") { push({ label: "", text: `Cadeneta de ${r.n} puntos. Ciérrala en anillo con 1 pr, sin que se retuerza.`, color: r.color }); push({ label: "V1", text: "1 pb en cada punto de cadeneta", n: r.n, color: r.color }); }
           else push({ label: "V1", text: `Anillo mágico con ${r.n} pb`, n: r.n, color: r.color });
           return;
         }
@@ -375,7 +375,6 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
         const groups = change(from, r.n, shifted);
         if (from !== r.n) shifted = !shifted;
         const edge = k.edges.has(i);
-        if (edge) used.blo = true;
         push({ label: `V${i + 1}`, text: text(edge ? `Coge solo la hebra de atrás: ${say(groups)}` : say(groups)), n: r.n, color: r.color, groups });
       });
       start = technique === "aro" ? "Tubo recto que luego se cierra en círculo" : technique === "anillo" ? "Por el borde de abajo" : k.open ? "Por la punta" : "Por el centro de un extremo";
@@ -384,31 +383,28 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
       else if (k.open) finish.push(isShell(part.shape) ? "Termina con 1 pr y deja una hebra larga para coser." : "No la cierres: 1 pr, corta y deja una hebra larga para coser.");
       else finish.push(`Corta la hebra, pásala por los ${rows[rows.length - 1].n} puntos que quedan, tira para cerrar y esconde el cabo.`);
     } else if (technique === "cordon") {
-      used.chain = true;
       const mmLong = measure(k.surface).length * mm;
       const n = Math.max(3, Math.round(mmLong / (50 / options.st)));
       const ring = part.shape.type === "aro";
-      steps.push({ label: "", text: `${chain} de ${n} puntos (unos ${es(cm(mmLong))} cm).`, color: first });
+      steps.push({ label: "", text: `Cadeneta de ${n} puntos (unos ${es(cm(mmLong))} cm).`, color: first });
       steps.push({ label: "F1", text: "Desde la 2ª cadeneta, 1 pr en cada punto", n: n - 1, color: first });
       stitches = n * 2;
       outline = [];
       start = "Cordón fino";
       finish.push(ring ? "Une los extremos para formar el círculo y deja hebra para coser." : "Deja hebra en los dos extremos para coser. Si tiene que aguantar la forma, mete un alambre forrado.");
     } else if (technique === "bordado") {
-      used.embroidery = true;
       stitches = 12;
       outline = [];
       colors = [part.color];
       start = "A mano";
       steps.push({ label: "", text: `Es muy pequeña a este tamaño (unos ${es(cm(b[0]))} cm): bórdala con varias puntadas juntas o usa un botón o un pompón.`, color: part.color });
     } else if (technique === "caja" && part.shape.type === "caja") {
-      used.chain = used.blo = true;
       const [x, y, z] = part.shape.size;
       const a = Math.max(3, Math.round((2 * x) / w));
       const f = Math.max(2, Math.round((2 * z) / h));
       const walls = Math.max(1, Math.round((2 * y) / h));
       const n = 2 * a + 2 * f;
-      steps.push({ label: "", text: `${chain} de ${a + 1} puntos.`, color: part.color });
+      steps.push({ label: "", text: `Cadeneta de ${a + 1} puntos.`, color: part.color });
       steps.push({ label: "F1", text: `Desde la 2ª cadeneta, ${a} pb. Gira`, n: a, color: part.color });
       steps.push({ label: f > 2 ? `F2-F${f}` : "F2", text: "1 cadeneta, 1 pb en cada punto. Gira", n: a, times: f - 1, color: part.color });
       steps.push({ label: "V1", text: `Rodea la base: ${a} pb en cada lado largo y ${f} pb en cada lateral`, n, color: part.color });
@@ -461,10 +457,10 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
       const at = spotOn(k.index, s.at);
       const r = Math.round(s.r / h);
       const where = `centrada en la vuelta ${at.round}`;
-      if (r < 1) { finish.push(`Mancha ${names[s.color].toLowerCase()}: bórdala con unas puntadas, ${where}.`); used.embroidery = true; spend(s.color, 0.3 * count); continue; }
+      if (r < 1) { finish.push(`Mancha en ${names[s.color].toLowerCase()}: bórdala con unas puntadas, ${where}.`); spend(s.color, 0.3 * count); continue; }
       const k2 = Math.min(r, 12);
       const circle = k2 === 1 ? "anillo mágico con 6 pb" : `anillo mágico con 6 pb y sube 6 puntos por vuelta hasta ${k2 * 6} (${k2} vueltas)`;
-      finish.push(`Mancha ${names[s.color].toLowerCase()}: ${circle}. Cósela plana, ${where}.`);
+      finish.push(`Mancha en ${names[s.color].toLowerCase()}: ${circle}. Cósela plana, ${where}.`);
       spend(s.color, 3 * k2 * (k2 + 1) * perStitch * 1.15 * count + 0.4 * count);
       colors = [...new Set([...colors, s.color])];
     }
@@ -491,16 +487,15 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
     const pair = d.mirror && !twin;
     const n = works[i].rows[at.round - 1]?.n ?? 6;
     const apart = pair ? Math.max(1, Math.round(gap(at.u, spotOn(i, [-d.at[0], d.at[1]]).u) * n) - 1) : 0;
-    const where = `en ${parts[i].name.toLowerCase()}, entre ${between(at.round, i)}${apart ? `, con ${apart} ${apart === 1 ? "punto" : "puntos"} entre ${d.type === "ojo" ? "ellos" : "uno y otro"}` : ""}`;
+    const where = `en «${parts[i].name.toLowerCase()}», entre ${between(at.round, i)}${apart ? `, con ${apart} ${apart === 1 ? "punto" : "puntos"} entre ${d.type === "ojo" ? "ellos" : "uno y otro"}` : ""}`;
     const mmWide = d.size[0] * 2 * mm;
     const units = (pair ? 2 : 1) * (d.mirror && twin ? 2 : 1);
     if (d.type === "ojo") {
-      if (mmWide < 2.6) { face.push(`${units > 1 ? "Ojos" : "Ojo"}: bórdalos con un nudo en ${names[d.color]?.toLowerCase() ?? "negro"}, ${where}.`); used.embroidery = true; continue; }
+      if (mmWide < 2.6) { face.push(`${units > 1 ? "Ojos" : "Ojo"}: bórdalos con un nudo en ${names[d.color]?.toLowerCase() ?? "negro"}, ${where}.`); continue; }
       const e = EYES.reduce((a, x) => (Math.abs(x - mmWide) < Math.abs(a - mmWide) ? x : a));
       eyes.set(e, (eyes.get(e) ?? 0) + units);
       face.push(`${units > 1 ? "Ojos" : "Ojo"} de seguridad de ${e} mm: ${where}. Ponlos antes de rellenar y cerrar.`);
     } else {
-      used.embroidery = used.embroidery || d.type !== "boton";
       const c = (names[d.color] ?? "").toLowerCase();
       const wide = `${es(Math.max(0.3, Math.round(mmWide) / 10))} cm de ancho`;
       face.push(d.type === "nariz" ? `Nariz: bórdala en ${c}, de unos ${wide}, ${where}.` : d.type === "mejilla" ? `${units > 1 ? "Mejillas" : "Mejilla"}: puntadas horizontales en ${c} o un toque de colorete, de unos ${wide}, ${where}.` : `${units > 1 ? "Botones" : "Botón"} de ${Math.max(3, Math.round(mmWide))} mm en ${c}: ${where}.`);
@@ -516,7 +511,7 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
     const n = works[i].rows[at[0].round - 1]?.n ?? 6;
     const wide = Math.max(1, Math.round(gap(at[0].u, at[at.length - 1].u) * n));
     const c = (names[l.color] ?? "negro").toLowerCase();
-    face.push(`Bordado en ${c} en ${parts[i].name.toLowerCase()}${l.mirror ? ", igual a los dos lados" : ""}: ${a === z ? `sobre la vuelta ${a}` : `de la vuelta ${at[0].round} a la ${at[at.length - 1].round === at[0].round ? (a === at[0].round ? z : a) : at[at.length - 1].round}`}, ocupando ${wide} ${wide === 1 ? "punto" : "puntos"} de ancho. Mira la foto para la forma.`);
+    face.push(`Bordado en ${c} en «${parts[i].name.toLowerCase()}»${l.mirror ? ", igual a los dos lados" : ""}: ${a === z ? `sobre la vuelta ${a}` : `de la vuelta ${at[0].round} a la ${at[at.length - 1].round === at[0].round ? (a === at[0].round ? z : a) : at[at.length - 1].round}`}, ocupando ${wide} ${wide === 1 ? "punto" : "puntos"} de ancho. Mira la foto para la forma.`);
     spend(l.color, 0.5 * (l.mirror ? 2 : 1));
   }
 
@@ -550,7 +545,7 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
     const total = works[j].rows.length;
     const hostName = parts[j].name.toLowerCase();
     const me = parts[i].name.toLowerCase();
-    const rowsText = works[j].technique === "bordado" || total < 3 ? "" : m.tight < 0.35 && !paired ? (a <= 2 ? `centrada en el inicio, sobre la vuelta ${z}` : z >= total - 1 ? `centrada en el final, sobre la vuelta ${a}` : a === z ? `alrededor de la vuelta ${a}` : `alrededor, entre las vueltas ${a} y ${z}`) : a === z ? `en la vuelta ${a}` : `entre las vueltas ${a} y ${z}`;
+    const rowsText = works[j].technique === "bordado" || total < 3 ? "" : isShell(k.part.shape) ? `con el borde a la altura de la vuelta ${a <= 2 ? z : a}` : k.technique === "aro" ? `alrededor, a la altura de la vuelta ${Math.round((a + z) / 2)}` : m.tight < 0.35 && !paired ? (a <= 2 ? `centrada en el inicio, hasta la vuelta ${z}` : z >= total - 1 ? `centrada en el final, desde la vuelta ${a}` : a === z ? `alrededor de la vuelta ${a}` : `alrededor, entre las vueltas ${a} y ${z}`) : a === z ? `en la vuelta ${a}` : `entre las vueltas ${a} y ${z}`;
     let spacing = "";
     if (paired) {
       const other = contactOf(1);
@@ -581,17 +576,20 @@ export function makePattern(design: Design, options: PatternOptions): Pattern & 
   const stitches = parts.reduce((n, p) => n + p.stitches * p.count, 0);
   const pieces = parts.reduce((n, p) => n + p.count, 0);
   const rounds = works.reduce((n, k, i) => n + (k.technique === "bordado" ? 0 : k.rows.length) * parts[i].count, 0);
+  // A ball needs at least 6 stitches around.
+  const tight = works.filter((k) => k.technique !== "cordon" && k.technique !== "aro").map((k) => { const m = measure(k.surface); return Math.max(...Array.from({ length: 21 }, (_, i) => m.around(i / 20))) / w; });
+  const smallest = Math.min(99, ...tight);
+  const better = Math.ceil((options.heightCm * 6.5) / smallest);
+  const betterCm = smallest < 5 && better <= 60 ? better : null;
   const hours = Math.max(1, Math.round((stitches / 850 + pieces * 0.18 + face.length * 0.08) * 2) / 2);
   const score = pieces + everyColor.length + (rounds > 200 ? 6 : 0) + (works.some((k) => ["caja", "corazon", "estrella"].includes(k.technique)) ? 3 : 0);
 
   return {
-    parts, assembly, face, names, stitches, rounds, pieces, hours,
+    parts, assembly, face, names, betterCm, stitches, rounds, pieces, hours,
     materials: { yarn, other },
-    level: score < 11 ? "Fácil" : score < 24 ? "Intermedio" : "Avanzado",
+    level: score < 11 ? "Fácil" : score < 27 ? "Intermedio" : "Avanzado",
     widthCm: Math.round((size.x * mm) / 5) / 2,
-    uses: used,
     worked: (index, mirrored) => ({ surface: mirrored ? works[index].mirrored : works[index].surface, rows: [...works[index].rows].sort((a, b) => a.v - b.v) }),
-    mmPerUnit: mm,
   };
 }
 
@@ -624,4 +622,3 @@ export function patternText(title: string, p: Pattern, o: PatternOptions, tips: 
   if (notes.trim()) out.push("", "NOTAS", notes.trim());
   return out.join("\n");
 }
-export { list };

@@ -49,8 +49,13 @@ export function tidy(raw: number[], closedStart: boolean, closedEnd: boolean): n
     const n = Math.min(8, Math.max(4, Math.round(max)));
     return raw.map(() => n);
   }
-  const q = max >= 14.5 ? 6 : 3;
-  const n = raw.map((r) => Math.max(6, Math.round(r / q) * q));
+  const small = max < 14.5;
+  // Slow slopes (a tail, a pointed ear) go up by 3; the rest by 6.
+  const n = raw.map((r, i) => {
+    const slope = Math.abs((raw[Math.min(raw.length - 1, i + 1)] - raw[Math.max(0, i - 1)]) / 2);
+    const q = small || (r < 17 && slope < 3.6) ? 3 : 6;
+    return Math.max(6, Math.round(r / q) * q);
+  });
   if (closedStart) n[0] = 6;
   // One round up and straight back down (or the other way) is only noise of the rounding.
   for (let i = 1; i < n.length - 1; i++) if (n[i - 1] === n[i + 1]) n[i] = n[i - 1];
@@ -58,5 +63,11 @@ export function tidy(raw: number[], closedStart: boolean, closedEnd: boolean): n
   // From the end backwards, so it can always be closed.
   if (closedEnd) n[n.length - 1] = Math.min(n[n.length - 1], 12);
   for (let i = n.length - 2; i >= 0; i--) n[i] = Math.min(n[i], n[i + 1] + 6, n[i + 1] * 2);
+  // From 9, 15 or 21, a step of 3 leads back to the multiples of 6.
+  for (let i = 1; i < n.length; i++) {
+    const d = n[i] - n[i - 1];
+    const step = n[i - 1] % 6 ? 3 : 6;
+    if (Math.abs(d) > step) n[i] = n[i - 1] + Math.sign(d) * step;
+  }
   return n;
 }

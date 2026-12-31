@@ -3,13 +3,15 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { buildPiece, type Colors, type Piece } from "@/lib/wool/crochet";
 import type { PieceKey } from "@/lib/wool/colors";
 import type { Design } from "@/lib/wool/design";
-import { designRecipe } from "@/lib/wool/design-recipe";
+import { designRecipe, type WorkedFor } from "@/lib/wool/design-recipe";
 
 export type SceneOptions = {
   piece: PieceKey;
   colors: Colors;
   /** A piece written by the agent, instead of one of ours. */
   design?: Design;
+  /** With the rounds of its pattern instead of the engine's own. */
+  worked?: WorkedFor;
   /** No movement at all (reduced motion). */
   still: boolean;
   /** Full turns (globe) instead of a gentle sway (characters). */
@@ -148,7 +150,7 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
   scene.add(pivot);
   let colors = options.colors;
   const build = (d = options.design) => {
-    const p = buildPiece(options.piece, colors, small, d && designRecipe(d));
+    const p = buildPiece(options.piece, colors, small, d && designRecipe(d, options.worked));
     if (d) p.group.traverse((o) => { o.castShadow = o.receiveShadow = true; });
     return p;
   };

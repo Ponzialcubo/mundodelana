@@ -57,6 +57,13 @@ Web: https://mundolana.es · Panel: https://mundolana.es/admin (detrás de una �
   - Va al encargo con `/encargo?diseno=ID` (`Order.designId`) y se ve en 3D en el pedido del panel.
   - Para afinar las instrucciones: `scripts/probar-disenos.mjs`.
 
+## Patrones de la dueña (31 dic 2026)
+- Panel → Productos → **Patrones** (`/admin/patrones`): de una foto o una idea sale la imagen de la pieza y su patrón vuelta a vuelta, con PDF. También desde un pedido con diseño de clienta («Sacar el patrón», sin gastar IA).
+- **La IA solo decide las formas** (`PATTERN_SYSTEM` en `src/lib/design-prompt.ts`, sonnet, por el agente; no hay generador de imágenes). Vueltas, puntos, medidas, materiales y montaje los **calcula** `src/lib/patterns/pattern.ts`; la aritmética de cada vuelta está en `stitches.ts` y los hilos y tensiones en `gauge.ts`. Cambiar altura, hilo, tensión o color no gasta IA.
+- **La foto se hace en el navegador** de Elvira (`src/lib/patterns/photo.ts`): los mismos puntos del patrón, con luz de estudio y muchas exposiciones sumadas (máx. unos 40 s en equipos lentos). Se guarda en `/uploads` y se repite sola si cambia la pieza (`photo-key.ts`; subir `STUDIO` obliga a rehacerlas todas).
+- Tabla `Pattern` (guarda la pieza y las opciones, no las vueltas). PDF: `/admin/patrones/[id]/imprimir`, con la ventana de imprimir.
+- Tras tocar el cálculo: `npx tsx scripts/comprobar-patrones.mts [carpeta con diseños] [--ver]` comprueba que todas las vueltas cuadran. Para afinar las instrucciones: `scripts/probar-patrones.mjs`.
+
 ## Arreglos
 - 2026-11-09: Configuración (`/admin/ajustes`) daba error 500: las pestañas se importaban desde el formulario cliente. Movidas a `src/lib/settings-tabs.ts`.
 - 2026-11-09: el `<main>` del panel usa `overflow-x-clip` (con `hidden` no funcionaban las barras fijas al hacer scroll).

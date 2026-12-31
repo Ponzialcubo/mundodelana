@@ -74,10 +74,14 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      <div style={o("atajos")} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-2">
+      <div style={o("atajos")} className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-2">
         <Link href="/admin/productos/nuevo" className="flex items-center gap-4 rounded-2xl bg-admin-ink p-5 text-white transition hover:bg-pink-deep">
           <AdminIcon name="photos" className="h-7 w-7 shrink-0" />
           <span className="flex flex-col"><span className="text-[17px] font-semibold">Subir un producto</span><span className="text-sm text-white/85">Pon la foto y la IA rellena el resto</span></span>
+        </Link>
+        <Link href="/admin/patrones" className="flex items-center gap-4 rounded-2xl border border-admin-ink/10 bg-white p-5 transition hover:border-admin-ink/30">
+          <AdminIcon name="patterns" className="h-7 w-7 shrink-0" />
+          <span className="flex flex-col"><span className="text-[17px] font-semibold">Crear un patrón</span><span className="text-sm text-admin-ink-soft">De una foto o una idea, con su imagen</span></span>
         </Link>
         <Link href="/admin/asistente" className="flex items-center gap-4 rounded-2xl border border-admin-ink/10 bg-white p-5 transition hover:border-admin-ink/30">
           <AdminIcon name="assistant" className="h-7 w-7 shrink-0" />

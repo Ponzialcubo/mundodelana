@@ -4,6 +4,7 @@ import { useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore,
 import type { WoolScene } from "./scene";
 import { YARNS, type PieceKey } from "@/lib/wool/colors";
 import type { Design } from "@/lib/wool/design";
+import type { WorkedFor } from "@/lib/wool/design-recipe";
 import { posterFor } from "@/lib/wool/posters";
 
 export type WoolHandle = { knit: () => void; turnBy: (radians: number) => void; picture: () => string | null };
@@ -12,6 +13,8 @@ type Props = {
   piece: PieceKey;
   /** A piece written by the agent, with the picture taken of it last time. */
   design?: Design;
+  /** Rounds of its pattern. Give the piece another key when they change. */
+  worked?: WorkedFor;
   picture?: string | null;
   onLive?: () => void;
   main?: string;
@@ -68,14 +71,14 @@ function progressAt(el: Element) {
  * comes with the visitor's first move and only when the piece is near. Without
  * WebGL, saving data or with reduced motion, the picture stays.
  */
-export function WoolPiece({ piece, design, picture, onLive, main = YARNS[0].hex, accent = YARNS[0].accent, spin = false, zoom = 1, progress, scroll = false, ball, priority = false, sizes = "320px", onFrame, knitOnShow = false, handle, className = "" }: Props) {
+export function WoolPiece({ piece, design, worked, picture, onLive, main = YARNS[0].hex, accent = YARNS[0].accent, spin = false, zoom = 1, progress, scroll = false, ball, priority = false, sizes = "320px", onFrame, knitOnShow = false, handle, className = "" }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<WoolScene | null>(null);
   const shown = useRef<Design | undefined>(undefined);
-  const latest = useRef({ main, accent, progress, onFrame, knitOnShow, design, onLive });
+  const latest = useRef({ main, accent, progress, onFrame, knitOnShow, design, worked, onLive });
   useEffect(() => {
-    latest.current = { main, accent, progress, onFrame, knitOnShow, design, onLive };
+    latest.current = { main, accent, progress, onFrame, knitOnShow, design, worked, onLive };
   });
   const [state, setState] = useState<"waiting" | "live" | "still">("waiting");
   const poster = design ? null : posterFor(piece, main, accent, zoom);
@@ -99,6 +102,7 @@ export function WoolPiece({ piece, design, picture, onLive, main = YARNS[0].hex,
         sceneRef.current = createWoolScene(canvas, {
           piece,
           design: latest.current.design,
+          worked: latest.current.worked,
           colors: { main, accent },
           spin,
           zoom,

@@ -430,7 +430,7 @@ function filling(surface: Surface, paint: Paint, rows: Row[], inset: number): TH
 }
 
 /** A ball of yarn: many crossed windings around a core. */
-function yarnBall(color: string): { geometry: THREE.BufferGeometry; core: THREE.BufferGeometry } {
+export function yarnBall(color: string): { geometry: THREE.BufferGeometry; core: THREE.BufferGeometry } {
   const loops: THREE.BufferGeometry[] = [];
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
