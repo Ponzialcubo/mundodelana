@@ -1,9 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DesignControls, DesignStage } from "@/components/public/DesignStudio";
 import { FadeImage } from "@/components/public/FadeImage";
 import { Swatch } from "@/components/public/Swatch";
 import { studioMemory, useDesign } from "@/components/public/useDesign";
@@ -12,6 +12,10 @@ import { frameStyle } from "@/lib/framing";
 import { keepDraft } from "@/lib/order-draft";
 import { ORDER_COLORS, colorNames } from "@/lib/wool/colors";
 import type { PriceType } from "@/generated/prisma";
+
+// Only for who asks for a design: the home page stays light.
+const DesignStage = dynamic(() => import("@/components/public/DesignStudio").then((m) => m.DesignStage), { ssr: false });
+const DesignControls = dynamic(() => import("@/components/public/DesignStudio").then((m) => m.DesignControls), { ssr: false });
 
 export type StudioPiece = { slug: string; name: string; group: string; words: string; price: string; priceType: PriceType; image: string; focalX: number; focalY: number; zoom: number };
 
