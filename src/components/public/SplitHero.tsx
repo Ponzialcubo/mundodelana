@@ -52,7 +52,7 @@ export function SplitHero({
                 alt={photoAlt}
                 fill
                 priority
-                sizes="(min-width: 1024px) 480px, (min-width: 540px) 480px, 90vw"
+                sizes="(min-width: 1024px) 480px, (min-width: 540px) 480px, 65vw"
                 quality={70}
                 fetchPriority="high"
                 className="object-cover"

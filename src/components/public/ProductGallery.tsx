@@ -91,7 +91,8 @@ export function ProductGallery({ productName, items }: { productName: string; it
                     src={item.url}
                     alt={i === 0 ? productName : `${productName} — foto ${i + 1}`}
                     fill
-                    sizes="(min-width: 768px) 560px, 100vw"
+                    // Phones: 2 real pixels per point are enough, and it weighs half.
+                    sizes="(min-width: 768px) 560px, 70vw"
                     quality={70}
                     priority={i === 0}
                     className="object-cover"
