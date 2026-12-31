@@ -77,7 +77,8 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
           type="search"
           enterKeyHint="search"
           placeholder="Busca piezas, categorías o personajes…"
-          className="min-w-0 flex-1 bg-transparent py-2 text-[16px] text-ink outline-none"
+          aria-label="Buscar en la tienda"
+          className="min-w-0 flex-1 bg-transparent py-2 text-[16px] text-ink !outline-none"
         />
         <button type="button" onClick={onClose} className="shrink-0 px-2 py-2 text-[14px] font-medium text-ink/70">
           Cerrar
