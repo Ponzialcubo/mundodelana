@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { AccountInvite } from "@/components/public/AccountInvite";
 import { WoolPiece, type WoolHandle } from "@/components/public/wool/WoolPiece";
 import { Swatch } from "@/components/public/Swatch";
 import { studioMemory, type DesignApi } from "@/components/public/useDesign";
@@ -87,10 +88,9 @@ export function DesignControls({ api, photo, onNew, onAsked }: { api: DesignApi;
   const data = design.data;
 
   const ask = async () => {
-    if (!signedIn) { studioMemory.set("md_cambio", change); return setNeedsAccount(true); }
+    if (!signedIn) return setNeedsAccount(true);
     if (await make(change, null, design)) { studioMemory.set("md_cambio", ""); onAsked(); }
   };
-  const back = encodeURIComponent(`/?diseno=${design.id}#a-tu-gusto`);
 
   return (
     <div className="flex flex-col gap-6">
@@ -125,12 +125,6 @@ export function DesignControls({ api, photo, onNew, onAsked }: { api: DesignApi;
       </form>
 
       {error && <p role="alert" className="rounded-2xl bg-white px-4 py-3 text-[15px]">{error}</p>}
-      {needsAccount && (
-        <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl bg-pink/45 p-5">
-          <p className="text-[15.5px] leading-relaxed">Para guardarlo, cambiarlo o hacer otro, entra en tu cuenta. Es gratis y este diseño se queda en ella.</p>
-          <Link href={`/acceso?volver=${back}`} rel="nofollow" className="rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-surface">Entrar o crear cuenta</Link>
-        </div>
-      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <Link href={`/encargo?diseno=${design.id}`} rel="nofollow" onClick={() => keepDraft({ text: "", photo })} className="rounded-full bg-ink px-7 py-4 text-[15.5px] font-medium text-surface transition hover:bg-pink-deep">Pedir precio de este</Link>
@@ -143,8 +137,17 @@ export function DesignControls({ api, photo, onNew, onAsked }: { api: DesignApi;
         >
           {design.saved ? "Guardado ✓" : "Guardar"}
         </button>
-        <button type="button" onClick={onNew} className="px-2 py-3 text-[15px] font-medium underline decoration-pink decoration-2 underline-offset-4 hover:text-pink-deep">Crear otro</button>
+<button type="button" onClick={onNew} className="rounded-full bg-pink px-6 py-4 text-[15px] font-medium transition hover:brightness-95">Hacer otro diseño</button>
       </div>
+      {!signedIn && (
+        <AccountInvite
+          back={`/?diseno=${design.id}#a-tu-gusto`}
+          onGo={() => studioMemory.set("md_cambio", change)}
+          strong={needsAccount}
+          title={needsAccount ? "Para eso, entra en tu cuenta" : "¿Te gusta? Guárdalo en tu cuenta"}
+          text="Crearla es gratis. Este diseño se queda en ella, y puedes cambiarlo y hacer más."
+        />
+      )}
       {design.saved && <Link href="/cuenta/disenos" className="w-fit text-[14.5px] font-medium underline underline-offset-4">Ver mis diseños</Link>}
       <p className="text-[13.5px] text-ink/75">Es un dibujo hecho por una inteligencia artificial para hacernos una idea. La pieza de verdad la tejo yo a mano y puede variar.</p>
     </div>

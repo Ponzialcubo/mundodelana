@@ -10,11 +10,11 @@ const store = {
 };
 
 /** A design made by the server's agent: asking for it, waiting, changing it and keeping it. */
-export function useDesign(active: boolean) {
+export function useDesign(active: boolean, account: boolean) {
   const [design, setDesign] = useState<DesignView | null>(null);
   /** Versions before this one, to go back. */
   const [before, setBefore] = useState<DesignView[]>([]);
-  const [signedIn, setSignedIn] = useState(false);
+  const [signedIn, setSignedIn] = useState(account);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [needsAccount, setNeedsAccount] = useState(false);

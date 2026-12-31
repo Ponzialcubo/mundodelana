@@ -40,7 +40,8 @@ export function Header({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [openSection, setOpenSection] = useState<string | null>("tienda");
+  const [openSection, setOpenSection] = useState<string | null>(null);
+  const [openSegment, setOpenSegment] = useState<string | null>(null);
   const pathname = usePathname();
 
   // Lock the page behind the menu while it's open.
@@ -68,6 +69,7 @@ export function Header({
                 {link.label}
               </Link>
             ))}
+            <Link href="/#a-tu-gusto" className="hidden rounded-full bg-[#DDF0E4] px-3 py-1.5 hover:text-pink-deep xl:block">Personaliza el tuyo</Link>
             {campaign && (
               <Link href={`/fechas/${campaign.slug}`} className="rounded-full bg-pink/40 px-3 py-1.5 font-medium">
                 {campaign.name}
@@ -95,7 +97,7 @@ export function Header({
             </Link>
             <button
               type="button"
-              onClick={() => setMenuOpen(true)}
+              onClick={() => { setOpenSection(null); setOpenSegment(null); setMenuOpen(true); }}
               aria-label="Abrir menú"
               className="flex h-11 w-11 flex-col items-center justify-center gap-[5px] rounded-full border border-ink/15 bg-white md:hidden"
             >
@@ -129,8 +131,16 @@ export function Header({
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 pb-6">
+            <Link href="/#a-tu-gusto" className="mt-4 flex items-center gap-3 rounded-2xl bg-[#DDF0E4] py-2.5 pl-2.5 pr-4">
+              <Image unoptimized src="/lana/disenos/gato.webp" alt="" width={84} height={84} className="h-[84px] w-[84px] shrink-0 rounded-xl object-cover" />
+              <span className="flex flex-1 flex-col gap-0.5">
+                <span className="font-serif text-[21px] leading-tight">Personaliza tu amigurumi</span>
+                <span className="text-[14.5px] leading-snug text-ink/80">Sube una foto y mira cómo quedaría</span>
+              </span>
+              <span className="text-xl text-ink/75">›</span>
+            </Link>
             {campaign && (
-              <Link href={`/fechas/${campaign.slug}`} className="mt-4 flex items-center justify-between rounded-2xl bg-pink/45 px-4 py-4">
+              <Link href={`/fechas/${campaign.slug}`} className="mt-3 flex items-center justify-between rounded-2xl bg-pink/45 px-4 py-4">
                 <span className="flex flex-col">
                   <span className="text-[11px] uppercase tracking-[.14em] text-ink/70">Ahora</span>
                   <span className="font-serif text-[19px]">{campaign.name}</span>
@@ -146,21 +156,27 @@ export function Header({
                   <span className={`text-xl text-ink/70 transition-transform ${openSection === "tienda" ? "rotate-90" : ""}`}>›</span>
                 </button>
                 {openSection === "tienda" && (
-                  <div className="flex flex-col gap-4 pb-5">
-                    <Link href="/catalogo" className="rounded-xl bg-white px-4 py-3 text-[15px] font-medium">
+                  <div className="flex flex-col pb-4">
+                    <Link href="/catalogo" className="mb-1 rounded-xl bg-white px-4 py-3 text-[15px] font-medium">
                       Ver toda la tienda
                     </Link>
-                    {segments.map((s) => (
-                      <div key={s.key} className="flex flex-col gap-1">
-                        <span className="px-1 text-[13px] font-medium text-ink-soft">{s.title}</span>
-                        {s.categories.map((c) => (
-                          <Link key={c.slug} href={`/categoria/${c.slug}`} className="flex items-center justify-between rounded-lg px-1 py-2 text-[16px]">
-                            {c.name}
-                            <span className="text-[13px] text-ink/70">{c.count}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    ))}
+                    {segments.map((seg) => {
+                      const on = openSegment === seg.key;
+                      return (
+                        <div key={seg.key} className="flex flex-col">
+                          <button type="button" onClick={() => setOpenSegment(on ? null : seg.key)} aria-expanded={on} className="flex items-center justify-between px-1 py-3 text-left text-[17px] font-medium">
+                            {seg.title}
+                            <span className={`text-lg text-ink/70 transition-transform ${on ? "rotate-90" : ""}`}>›</span>
+                          </button>
+                          {on && seg.categories.map((c) => (
+                            <Link key={c.slug} href={`/categoria/${c.slug}`} className="flex items-center justify-between py-2.5 pl-4 pr-1 text-[16px]">
+                              {c.name}
+                              <span className="text-[13px] text-ink/70">{c.count}</span>
+                            </Link>
+                          ))}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>

@@ -23,7 +23,7 @@ export default async function DisenosPage() {
           <h1 className="font-serif text-[28px] font-normal md:text-[34px]">Mis diseños</h1>
           <p className="text-[14.5px] text-ink/75">Ábrelos para girarlos, cambiarlos o pedirme precio.</p>
         </div>
-        {designs.length > 0 && <Link href="/?diseno=nuevo#a-tu-gusto" className="rounded-full bg-ink px-6 py-3.5 text-[14.5px] font-medium text-surface">Crear otro</Link>}
+        {designs.length > 0 && <Link href="/?diseno=nuevo#a-tu-gusto" className="rounded-full bg-ink px-6 py-3.5 text-[14.5px] font-medium text-surface">Hacer otro diseño</Link>}
       </div>
 
       {designs.length === 0 && (
