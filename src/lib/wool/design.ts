@@ -48,6 +48,12 @@ const obj = (x: unknown): Record<string, unknown> => (x && typeof x === "object"
 const vec = (x: unknown, min: number, max: number, d: number): Vec3 => [0, 1, 2].map((i) => num(list(x)[i], min, max, d)) as Vec3;
 const hex = (x: unknown, d = "#F5A0C4") => (typeof x === "string" && /^#[0-9a-f]{6}$/i.test(x.trim()) ? x.trim().toUpperCase() : d);
 const words = (x: unknown, max: number) => (typeof x === "string" ? x.replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max) : "");
+/** Whole sentences up to a length: never cut halfway. */
+const sentences = (t: string, max: number) => {
+  if (t.length <= max) return t;
+  const end = t.slice(0, max).lastIndexOf(". ");
+  return end > 40 ? t.slice(0, end + 1) : `${t.slice(0, t.lastIndexOf(" ", max))}…`;
+};
 const lonlat = (x: unknown): LonLat => [num(list(x)[0], -180, 180, 0), num(list(x)[1], -90, 90, 0)];
 
 function shape(p: Record<string, unknown>): DesignShape | null {
@@ -112,7 +118,7 @@ export function cleanDesign(raw: unknown): Design | null {
   const TYPES = ["ojo", "nariz", "mejilla", "boton"] as const;
   return {
     title: words(d.title, 60) || "Mi diseño",
-    note: words(d.note, 260),
+    note: sentences(words(d.note, 600), 240),
     view: num(d.view, -180, 180, -14),
     parts,
     details: list(d.details).slice(0, 40).map(obj).filter((x) => ids.has(String(x.on)) && TYPES.includes(x.type as never)).map((x) => ({
