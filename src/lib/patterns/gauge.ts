@@ -50,7 +50,9 @@ export function nameColors(hexes: string[]): Record<string, string> {
   const used = new Set<string>();
   for (const h of hexes) {
     if (out[h]) continue;
-    const near = [...NAMES].sort((a, b) => far(h, a[1]) - far(h, b[1])).slice(0, 2).map((n) => n[0]);
+    const sorted = [...NAMES].sort((a, b) => far(h, a[1]) - far(h, b[1]));
+    // The second best only when it is nearly as good: two blacks are «Negro» and «Negro 2», not «Chocolate».
+    const near = sorted.slice(0, 2).filter((n, i) => !i || far(h, n[1]) < far(h, sorted[0][1]) * 1.6 + 500).map((n) => n[0]);
     let name = near.find((n) => !used.has(n));
     for (let i = 2; !name; i++) if (!used.has(`${near[0]} ${i}`)) name = `${near[0]} ${i}`;
     used.add(name);

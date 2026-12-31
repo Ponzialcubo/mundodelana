@@ -9,7 +9,7 @@ const Dot = ({ hex, big = false }: { hex: string; big?: boolean }) => <span aria
 export function Facts({ pattern: p, options: o }: { pattern: Pattern; options: PatternOptions }) {
   const facts: [string, string][] = [["Altura", `${es(o.heightCm)} cm`], ["Ancho", `${es(p.widthCm)} cm`], ["Dificultad", p.level], ["Piezas", String(p.pieces)], ["Puntos", p.stitches.toLocaleString("es-ES", { useGrouping: "always" })], ["Tiempo aprox.", `${es(p.hours)} h`]];
   return (
-    <dl className="grid grid-cols-3 gap-x-4 gap-y-4 xl:grid-cols-6 print:grid-cols-6">
+    <dl className="grid grid-cols-3 gap-x-4 gap-y-4 min-[1400px]:grid-cols-6 print:grid-cols-6">
       {facts.map(([k, v]) => <div key={k} className="flex flex-col"><dt className="text-[13px] text-admin-ink-soft">{k}</dt><dd className="text-[17px] font-semibold tabular-nums">{v}</dd></div>)}
     </dl>
   );
