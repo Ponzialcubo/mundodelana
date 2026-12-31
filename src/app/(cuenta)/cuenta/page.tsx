@@ -93,8 +93,9 @@ export default async function CuentaPage() {
         )}
       </section>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
+          { href: "/cuenta/disenos", title: "Mis diseños", text: "Los que has guardado" },
           { href: "/catalogo", title: "Ver la tienda", text: "Todas las piezas" },
           { href: "/encargo", title: "Pedir a medida", text: "Cuéntame tu idea" },
           { href: "/faq", title: "Dudas", text: "Plazos, envíos y pagos" },

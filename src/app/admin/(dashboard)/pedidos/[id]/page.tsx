@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { WoolPiece } from "@/components/public/wool/WoolPiece";
+import { paletteOf, type Design } from "@/lib/wool/design";
 import { prisma } from "@/lib/prisma";
 import { OrderStateChips, OrderNotes } from "@/components/admin/OrderDetailPanel";
 
@@ -8,7 +10,7 @@ export default async function AdminPedidoDetallePage({ params }: { params: Promi
   const { id } = await params;
   const order = await prisma.order.findUnique({
     where: { id },
-    include: { budgetLines: true, referenceImages: true, product: true },
+    include: { budgetLines: true, referenceImages: true, product: true, design: true },
   });
   if (!order) notFound();
 
@@ -46,6 +48,21 @@ export default async function AdminPedidoDetallePage({ params }: { params: Promi
               )}
             </div>
           </div>
+
+          {order.design?.data && (
+            <div className="flex flex-col gap-3 rounded-xl border border-admin-ink/10 bg-white p-6">
+              <span className="font-serif text-base font-medium">Su diseño: {order.design.title}</span>
+              <div className="mx-auto aspect-square w-full max-w-[420px] overflow-hidden rounded-xl bg-[#DDF0E4]">
+                <WoolPiece piece="ovillo" design={order.design.data as unknown as Design} picture={order.design.image} className="h-full w-full" />
+              </div>
+              <span className="text-sm text-admin-ink-soft">Lo ha hecho en la web con la IA. Gíralo para verlo por todos los lados. Es orientativo.</span>
+              <p className="whitespace-pre-line text-sm">Lo que pidió: «{order.design.prompt}»</p>
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span>Lanas:</span>
+                {paletteOf(order.design.data as unknown as Design).slice(0, 8).map((c) => <span key={c} title={c} className="h-6 w-6 rounded-full ring-1 ring-admin-ink/15" style={{ background: c }} />)}
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-col gap-3 rounded-xl border border-admin-ink/10 bg-white p-6">
             <span className="font-serif text-base font-medium">Fotos de referencia</span>

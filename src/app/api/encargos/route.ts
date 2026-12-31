@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { NextResponse } from "next/server";
+import { myDesign, whoAmI } from "@/lib/designs";
 import { prisma } from "@/lib/prisma";
 import { getCustomerSession } from "@/lib/session";
 import { UPLOADS_DIR } from "@/lib/uploads";
@@ -60,6 +61,9 @@ export async function POST(req: Request) {
     ? await prisma.product.findUnique({ where: { slug: productSlug }, select: { id: true } })
     : null;
 
+  const designId = String(form.get("designId") ?? "");
+  const design = designId ? await myDesign(designId, await whoAmI()) : null;
+
   const ref = await nextRef("ENC");
 
   // Signed-in customers can follow the order from their account.
@@ -75,6 +79,7 @@ export async function POST(req: Request) {
       type: "PERSONALIZADO",
       state: "NUEVO",
       productId: product?.id,
+      designId: design?.id,
       customerId: customer?.id,
       clientEmail: customer?.email,
       referenceImages: photoUrl ? { create: [{ url: photoUrl }] } : undefined,

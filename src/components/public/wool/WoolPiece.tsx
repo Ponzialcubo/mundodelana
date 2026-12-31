@@ -3,12 +3,17 @@
 import { useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore, type Ref } from "react";
 import type { WoolScene } from "./scene";
 import { YARNS, type PieceKey } from "@/lib/wool/colors";
+import type { Design } from "@/lib/wool/design";
 import { posterFor } from "@/lib/wool/posters";
 
-export type WoolHandle = { knit: () => void; turnBy: (radians: number) => void };
+export type WoolHandle = { knit: () => void; turnBy: (radians: number) => void; picture: () => string | null };
 
 type Props = {
   piece: PieceKey;
+  /** A piece written by the agent, with the picture taken of it last time. */
+  design?: Design;
+  picture?: string | null;
+  onLive?: () => void;
   main?: string;
   accent?: string;
   spin?: boolean;
@@ -63,21 +68,22 @@ function progressAt(el: Element) {
  * comes with the visitor's first move and only when the piece is near. Without
  * WebGL, saving data or with reduced motion, the picture stays.
  */
-export function WoolPiece({ piece, main = YARNS[0].hex, accent = YARNS[0].accent, spin = false, zoom = 1, progress, scroll = false, ball, priority = false, sizes = "320px", onFrame, knitOnShow = false, handle, className = "" }: Props) {
+export function WoolPiece({ piece, design, picture, onLive, main = YARNS[0].hex, accent = YARNS[0].accent, spin = false, zoom = 1, progress, scroll = false, ball, priority = false, sizes = "320px", onFrame, knitOnShow = false, handle, className = "" }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<WoolScene | null>(null);
-  const latest = useRef({ main, accent, progress, onFrame, knitOnShow });
+  const shown = useRef<Design | undefined>(undefined);
+  const latest = useRef({ main, accent, progress, onFrame, knitOnShow, design, onLive });
   useEffect(() => {
-    latest.current = { main, accent, progress, onFrame, knitOnShow };
+    latest.current = { main, accent, progress, onFrame, knitOnShow, design, onLive };
   });
   const [state, setState] = useState<"waiting" | "live" | "still">("waiting");
-  const poster = posterFor(piece, main, accent, zoom);
-  const hasPoster = Boolean(poster);
+  const poster = design ? null : posterFor(piece, main, accent, zoom);
+  const hasPoster = Boolean(design ? picture : poster);
   // Nothing moves for whoever asked for it: the picture is all there is, unless they pick another colour.
   const quiet = useQuiet();
-  const pictureOnly = quiet && hasPoster;
-  useImperativeHandle(handle, () => ({ knit: () => sceneRef.current?.knit(), turnBy: (r) => sceneRef.current?.turnBy(r) }), []);
+  const pictureOnly = quiet && hasPoster && !design;
+  useImperativeHandle(handle, () => ({ knit: () => sceneRef.current?.knit(), turnBy: (r) => sceneRef.current?.turnBy(r), picture: () => sceneRef.current?.picture() ?? null }), []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -92,6 +98,7 @@ export function WoolPiece({ piece, main = YARNS[0].hex, accent = YARNS[0].accent
         const { main, accent, progress } = latest.current;
         sceneRef.current = createWoolScene(canvas, {
           piece,
+          design: latest.current.design,
           colors: { main, accent },
           spin,
           zoom,
@@ -101,7 +108,9 @@ export function WoolPiece({ piece, main = YARNS[0].hex, accent = YARNS[0].accent
           onReady: () => setState("live"),
           onFrame: (n, turn) => latest.current.onFrame?.(n, turn),
         });
+        shown.current = latest.current.design;
         if (latest.current.knitOnShow) sceneRef.current.knit();
+        latest.current.onLive?.();
       } catch {
         if (!cancelled) setState("still");
       }
@@ -125,6 +134,11 @@ export function WoolPiece({ piece, main = YARNS[0].hex, accent = YARNS[0].accent
 
   useEffect(() => sceneRef.current?.setColors({ main, accent }), [main, accent]);
   useEffect(() => {
+    if (!design || !sceneRef.current || shown.current === design) return;
+    shown.current = design;
+    sceneRef.current.setDesign(design);
+  }, [design]);
+  useEffect(() => {
     if (progress !== undefined) sceneRef.current?.setProgress(progress);
   }, [progress]);
 
@@ -147,7 +161,7 @@ export function WoolPiece({ piece, main = YARNS[0].hex, accent = YARNS[0].accent
       {showPoster && (
         // eslint-disable-next-line @next/next/no-img-element -- ready-made sizes, nothing to optimise
         <img
-          src={poster ? `${poster}-640.webp` : `/lana/${piece}.webp`}
+          src={design ? picture ?? "/lana/ovillo.webp" : poster ? `${poster}-640.webp` : `/lana/${piece}.webp`}
           srcSet={poster ? `${poster}-240.webp 240w, ${poster}-448.webp 448w, ${poster}-640.webp 640w` : undefined}
           sizes={sizes}
           alt=""

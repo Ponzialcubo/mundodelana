@@ -3,7 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DesignControls, DesignStage } from "@/components/public/DesignStudio";
 import { FadeImage } from "@/components/public/FadeImage";
+import { Swatch } from "@/components/public/Swatch";
+import { studioMemory, useDesign } from "@/components/public/useDesign";
 import { formatPrice } from "@/lib/format-price";
 import { frameStyle } from "@/lib/framing";
 import { keepDraft } from "@/lib/order-draft";
@@ -32,6 +35,19 @@ export function WoolStudio({ pieces, groups }: { pieces: StudioPiece[]; groups: 
   const top = useRef<HTMLDivElement>(null);
   const other = slug === "";
   const piece = pieces.find((p) => p.slug === slug);
+  const api = useDesign(other);
+  const { design, making } = api;
+
+  // Back from signing in, or from «Mis diseños»: straight to the design.
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("diseno")) return;
+    const t = setTimeout(() => {
+      setSlug("");
+      setText(studioMemory.get("md_idea"));
+      top.current?.scrollIntoView({ block: "start" });
+    });
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
 
@@ -59,13 +75,29 @@ export function WoolStudio({ pieces, groups }: { pieces: StudioPiece[]; groups: 
   }
   const toggle = (key: string) => setColors((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key].slice(-MAX_COLORS)));
   const inColors = colors.length ? `en ${colorNames(colors)}` : "";
+  const idea = `${text.trim()}${colors.length ? `${text.trim() ? "\n" : ""}Colores: ${colorNames(colors)}.` : ""}`;
+  async function makeDesign() {
+    // Signing in reloads the page: what was written waits for it.
+    studioMemory.set("md_idea", text);
+    if (await api.make(idea, photo?.file ?? null)) {
+      studioMemory.set("md_idea", "");
+      top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+  function another() {
+    if (!api.signedIn) return api.setNeedsAccount(true);
+    api.startOver();
+    setText("");
+    setPhoto(null);
+    setColors([]);
+  }
   const href = other ? "/encargo?otra=1" : `/encargo?producto=${slug}${colors.length ? `&colores=${colors.join(",")}` : ""}`;
 
   return (
-    <section className="mx-auto w-full max-w-[1304px] px-5 py-12 md:px-8 md:py-16">
+    <section id="a-tu-gusto" className="mx-auto w-full max-w-[1304px] scroll-mt-16 px-5 py-12 md:px-8 md:py-16">
       <div className="mb-6 flex flex-col gap-2 md:mb-8">
         <h2 className="font-serif text-[30px] font-normal leading-[1.08] md:text-[44px]">Elígelo a tu gusto</h2>
-        <p className="max-w-[56ch] text-[15.5px] leading-relaxed text-ink/80 md:text-[17px]">Todo lo que ves lo he tejido yo. Elige una pieza y dime tus colores, o cuéntame otra que tengas en la cabeza.</p>
+        <p className="max-w-[56ch] text-[15.5px] leading-relaxed text-ink/80 md:text-[17px]">Todo lo que ves lo he tejido yo. Elige una pieza y dime tus colores, o cuéntame otra y mira al momento cómo quedaría.</p>
       </div>
 
       <div ref={top} className="grid scroll-mt-20 grid-cols-1 overflow-hidden rounded-[28px] bg-[#DDF0E4] md:grid-cols-[minmax(0,.82fr)_minmax(0,1fr)]">
@@ -75,7 +107,8 @@ export function WoolStudio({ pieces, groups }: { pieces: StudioPiece[]; groups: 
             {piece && (
               <FadeImage key={piece.slug} src={piece.image} alt={piece.name} fill sizes="(min-width: 768px) 520px, 80vw" quality={70} className="object-cover" style={frameStyle(piece)} />
             )}
-            {other && (photo ? (
+            {other && design && <DesignStage key={design.id} api={api} />}
+            {other && !design && (photo ? (
               // eslint-disable-next-line @next/next/no-img-element -- a file of the visitor, still on their device
               <img src={photo.url} alt="Tu foto" className="h-full w-full object-contain" />
             ) : (
@@ -85,17 +118,18 @@ export function WoolStudio({ pieces, groups }: { pieces: StudioPiece[]; groups: 
                 <span className="max-w-[30ch] text-[14.5px] text-ink/80">Tu perro, un dibujo, una captura… Con una imagen lo entiendo a la primera.</span>
               </label>
             ))}
-            {colors.length > 0 && (
+            {colors.length > 0 && !(other && design) && (
               <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-white py-2 pl-2.5 pr-4 text-[14px] font-medium shadow-[0_6px_18px_rgba(59,36,56,.18)]">
                 <span className="flex -space-x-1.5">{colors.map((k) => <Swatch key={k} hex={ORDER_COLORS.find((c) => c.key === k)!.hex} small />)}</span>
                 <span>{inColors}</span>
               </span>
             )}
           </div>
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="font-serif text-[22px] leading-tight md:text-[26px]">{piece ? piece.name : "Otra pieza"}</span>
+          {/* A finished design has its name beside it. */}
+          {!(other && design?.data) && <div className="flex items-baseline justify-between gap-4">
+            <span className="font-serif text-[22px] leading-tight md:text-[26px]">{piece ? piece.name : (making ? "Tu diseño, en camino" : "Otra pieza")}</span>
             <span className="shrink-0 text-[14.5px] text-ink/80">{piece ? formatPrice(piece.price, piece.priceType) : "Te digo precio"}</span>
-          </div>
+          </div>}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6 bg-white/65 p-5 md:p-8">
@@ -108,7 +142,14 @@ export function WoolStudio({ pieces, groups }: { pieces: StudioPiece[]; groups: 
               })}
             </div>
 
-            {other ? (
+            {other && design?.data ? (
+              <DesignControls key={design.id} api={api} photo={photo?.file ?? null} onNew={another} onAsked={() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" })} />
+            ) : other && making ? (
+              <div className="flex flex-col gap-3 rounded-2xl bg-white p-5 md:p-6">
+                <span className="text-[15px] font-semibold">Lo que me has pedido</span>
+                <p className="whitespace-pre-line text-[16px] leading-relaxed text-ink/85">«{design!.prompt}»</p>
+              </div>
+            ) : other ? (
               <div className="flex flex-col gap-4">
                 <label className="flex flex-col gap-2">
                   <span className="text-[15px] font-semibold">¿Qué te gustaría que tejiera?</span>
@@ -155,6 +196,7 @@ export function WoolStudio({ pieces, groups }: { pieces: StudioPiece[]; groups: 
             )}
           </div>
 
+          {!(other && design) && (<>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1.5 text-[15px] font-semibold">
               Colores <span className="font-normal text-ink/75">{colors.length ? inColors : other ? "si los tienes claros, hasta tres" : "como en la foto, o elige hasta tres"}</span>
@@ -171,17 +213,31 @@ export function WoolStudio({ pieces, groups }: { pieces: StudioPiece[]; groups: 
             </div>
           </fieldset>
 
+          {other && api.error && <p role="alert" className="rounded-2xl bg-white px-4 py-3 text-[15px]">{api.error}</p>}
+          {other && api.needsAccount && (
+            <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl bg-pink/45 p-5">
+              <p className="text-[15.5px] leading-relaxed">El primer diseño es sin cuenta. Para hacer más, entra en la tuya: es gratis y ahí se guardan.</p>
+              <Link href={`/acceso?volver=${encodeURIComponent("/?diseno=nuevo#a-tu-gusto")}`} rel="nofollow" className="rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-surface">Entrar o crear cuenta</Link>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            {other && (
+              <button type="button" disabled={api.sending || (idea.length < 3 && !photo)} onClick={makeDesign} className="rounded-full bg-ink px-7 py-4 text-[15.5px] font-medium text-surface transition hover:bg-pink-deep disabled:opacity-55">
+                {api.sending ? "Enviando…" : "Ver cómo quedaría"}
+              </button>
+            )}
             <Link
               href={href}
               rel="nofollow"
-              onClick={() => keepDraft({ text: other ? `${text.trim()}${colors.length ? `${text.trim() ? "\n" : ""}Colores: ${colorNames(colors)}.` : ""}` : "", photo: other ? photo?.file ?? null : null })}
-              className="rounded-full bg-ink px-7 py-4 text-[15.5px] font-medium text-surface transition hover:bg-pink-deep"
+              onClick={() => keepDraft({ text: other ? idea : "", photo: other ? photo?.file ?? null : null })}
+              className={other ? "py-2 text-[15px] font-medium underline decoration-pink decoration-2 underline-offset-4 hover:text-pink-deep" : "rounded-full bg-ink px-7 py-4 text-[15.5px] font-medium text-surface transition hover:bg-pink-deep"}
             >
-              {other ? "Pedir precio" : colors.length ? "Pedirlo con estos colores" : "Pedir una igual"}
+              {other ? "Pedir precio sin diseño" : colors.length ? "Pedirlo con estos colores" : "Pedir una igual"}
             </Link>
             {piece && <Link href={`/producto/${piece.slug}`} className="py-2 text-[14.5px] font-medium underline decoration-pink decoration-2 underline-offset-4 hover:text-pink-deep">Ver más fotos</Link>}
           </div>
+          {other && <p className="text-[13.5px] text-ink/75">Una inteligencia artificial dibuja tu pieza en ganchillo con lo que me cuentes. La foto solo se usa para eso y no se guarda.</p>}
+          </>)}
         </div>
       </div>
     </section>
@@ -195,17 +251,5 @@ function Tile({ piece, on, onPick }: { piece: StudioPiece; on: boolean; onPick: 
     <button type="button" aria-pressed={on} aria-label={piece.name} title={piece.name} onClick={() => onPick(piece.slug)} className={`relative aspect-square overflow-hidden rounded-2xl bg-cream transition ${on ? "ring-[3px] ring-inset ring-ink" : "hover:opacity-85"}`}>
       <Image src={piece.image} alt="" fill sizes="110px" quality={60} className={`object-cover transition ${on ? "scale-90 rounded-xl" : ""}`} style={{ objectPosition: `${piece.focalX * 100}% ${piece.focalY * 100}%` }} />
     </button>
-  );
-}
-
-/** A little ball of yarn of one colour. */
-function Swatch({ hex, on = false, small = false }: { hex: string; on?: boolean; small?: boolean }) {
-  return (
-    <span className={`block rounded-full transition duration-200 ${small ? "h-6 w-6 ring-2 ring-white" : `h-8 w-8 ${on ? "scale-110 ring-2 ring-ink ring-offset-2" : "ring-1 ring-ink/15 hover:scale-110"}`}`}>
-      <svg viewBox="0 0 32 32" className="h-full w-full" aria-hidden="true">
-        <circle cx="16" cy="16" r="16" fill={hex} />
-        <path d="M3 12c8 1 17 6 21 17M8 5c8 3 17 10 20 19M16 1c6 3 12 9 15 15M1 20c5 1 11 5 14 11" fill="none" stroke={hex === "#FFFFFF" || hex === "#EFE3CD" ? "#3B2438" : "#fff"} strokeOpacity={hex === "#FFFFFF" || hex === "#EFE3CD" ? ".22" : ".45"} strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    </span>
   );
 }

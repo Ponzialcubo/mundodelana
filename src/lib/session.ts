@@ -80,3 +80,18 @@ export async function clearCustomerSession() {
   const store = await cookies();
   store.delete(CUSTOMER_COOKIE);
 }
+
+// ---------- Navegador sin cuenta (su primer diseño) ----------
+
+const VISITOR_COOKIE = "md_visitor";
+
+/** Random id of a browser without account, so its first design stays its own. */
+export async function getVisitor(create = false) {
+  const store = await cookies();
+  const now = store.get(VISITOR_COOKIE)?.value;
+  if (now && /^[\w-]{20,60}$/.test(now)) return now;
+  if (!create) return null;
+  const id = crypto.randomUUID();
+  store.set(VISITOR_COOKIE, id, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 180, secure: process.env.NODE_ENV === "production" });
+  return id;
+}

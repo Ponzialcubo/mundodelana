@@ -8,11 +8,14 @@ import { clearDraft, readDraft } from "@/lib/order-draft";
 export function OrderForm({
   phone,
   product,
+  design,
   inColors,
   customer,
 }: {
   phone: string;
   product?: { slug: string; name: string; mainImage: string | null } | null;
+  /** Made by the agent in «Otra cosa». */
+  design?: { id: string; title: string; image: string | null; prompt: string } | null;
   /** Colours chosen in «Elígelo a tu gusto», in words. */
   inColors?: string;
   /** Signed-in customer: fields prefilled, and the order shows up in their account. */
@@ -52,6 +55,7 @@ export function OrderForm({
     // Multipart so the reference photo travels with the text.
     const form = new FormData(e.currentTarget);
     if (product) form.set("productSlug", product.slug);
+    if (design) form.set("designId", design.id);
     try {
       const res = await fetch("/api/encargos", { method: "POST", body: form });
       if (!res.ok) throw new Error();
@@ -117,6 +121,17 @@ export function OrderForm({
               </span>
             </div>
           )}
+          {design && (
+            <div className="flex items-center gap-4 rounded-2xl bg-white p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element -- already small, and private */}
+              {design.image && <img src={design.image} alt="Tu diseño" className="h-32 w-32 shrink-0 rounded-xl object-cover" />}
+              <span className="flex flex-col gap-0.5">
+                <span className="font-serif text-[20px] leading-tight">{design.title}</span>
+                <span className="text-[14.5px] text-ink/80">Tu diseño va con el encargo</span>
+                <Link href={`/?diseno=${design.id}#a-tu-gusto`} className="mt-1 w-fit text-[14.5px] font-medium underline underline-offset-4">Cambiarlo</Link>
+              </span>
+            </div>
+          )}
           <label className="flex flex-col gap-1.5">
             <span className="text-[13px] font-medium text-ink/80">¿Qué te gustaría?</span>
             <textarea
@@ -124,7 +139,7 @@ export function OrderForm({
               name="requestText"
               required
               rows={5}
-              defaultValue={product ? `Me interesa «${product.name}»${inColors ? `, en ${inColors}` : ""}. ` : undefined}
+              defaultValue={product ? `Me interesa «${product.name}»${inColors ? `, en ${inColors}` : ""}. ` : design ? `Quiero una pieza como mi diseño «${design.title}»: ${design.prompt.replace(/\s+/g, " ")}. ` : undefined}
               placeholder="Ej: un amigurumi de mi perro, un teckel marrón con collar rojo, de unos 25 cm, para el cumpleaños de mi madre el 14 de octubre."
               className="rounded-lg border border-ink/16 bg-white px-4 py-3 text-sm outline-none"
             />
@@ -132,7 +147,7 @@ export function OrderForm({
           </label>
 
           <label className="flex flex-col gap-2">
-            <span className="text-[13px] font-medium text-ink/80">Foto de referencia (opcional)</span>
+            <span className="text-[13px] font-medium text-ink/80">{design ? "¿Alguna foto más? (opcional)" : "Foto de referencia (opcional)"}</span>
             <div className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-ink/25 bg-white px-4 py-8 text-center">
               {preview ? (
                 // eslint-disable-next-line @next/next/no-img-element -- a file of the visitor, still on their device

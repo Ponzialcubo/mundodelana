@@ -10,10 +10,10 @@ import type { PieceKey } from "./colors";
  */
 
 /** Point of a closed surface: u goes around (0-1), v from first round to last (0-1). */
-type Surface = (u: number, v: number, out: THREE.Vector3) => void;
+export type Surface = (u: number, v: number, out: THREE.Vector3) => void;
 type Paint = string | ((p: THREE.Vector3, u: number, v: number) => string);
 
-type Part = {
+export type Part = {
   surface: Surface;
   paint: Paint;
   /** Stitch width. */
@@ -21,8 +21,10 @@ type Part = {
   position?: [number, number, number];
   rotation?: [number, number, number];
 };
-type Bead = { position: [number, number, number]; scale: [number, number, number]; color: string; gloss?: boolean; rotation?: [number, number, number] };
-type Recipe = { parts: Part[]; beads?: Bead[]; lift?: number; scale?: number };
+export type Bead = { position: [number, number, number]; scale: [number, number, number]; color: string; gloss?: boolean; rotation?: [number, number, number] };
+/** Yarn sewn over the finished piece: a mouth, whiskers. */
+export type Cord = { points: THREE.Vector3[]; radius: number; color: string };
+export type Recipe = { parts: Part[]; beads?: Bead[]; cords?: Cord[]; lift?: number; scale?: number; /** Moved sideways and in depth. */ shift?: [number, number]; /** Height of the table it stands on. */ floor?: number };
 
 export type Piece = {
   group: THREE.Group;
@@ -30,6 +32,7 @@ export type Piece = {
   setProgress: (t: number) => void;
   /** Where the hook is for the current progress, in the group's space. */
   tip: THREE.Vector3;
+  floor: number;
   stitches: number;
   /** Shared with the yarn shader: where the pointer presses, the ripple of a tap and the loose stitches by the hook. */
   touch: Touch;
@@ -78,21 +81,21 @@ const TAU = Math.PI * 2;
 
 // ---------- Surfaces ----------
 
-const ellipsoid = (rx: number, ry: number, rz: number): Surface => (u, v, o) => {
+export const ellipsoid = (rx: number, ry: number, rz: number): Surface => (u, v, o) => {
   const phi = v * Math.PI;
   const a = u * TAU;
   const s = Math.sin(phi);
   o.set(Math.sin(a) * s * rx, -Math.cos(phi) * ry, Math.cos(a) * s * rz);
 };
 
-const heart: Surface = (u, v, o) => {
+export const heart: Surface = (u, v, o) => {
   ellipsoid(1, 0.92, 0.62)(u, v, o);
   const x = Math.abs(o.x);
   o.y = o.y * 0.95 + x * Math.sqrt(Math.max(0, 1.35 - x)) * 0.72 - 0.3;
   o.x *= 1 - 0.12 * Math.max(0, -o.y);
 };
 
-const star: Surface = (u, v, o) => {
+export const star: Surface = (u, v, o) => {
   const phi = v * Math.PI;
   const a = u * TAU;
   const s = Math.sin(phi);
@@ -110,7 +113,7 @@ const pumpkin: Surface = (u, v, o) => {
   o.set(Math.sin(a) * r, -Math.cos(phi) * (0.8 - dip), Math.cos(a) * r);
 };
 
-const torus = (R: number, r: number): Surface => (u, v, o) => {
+export const torus = (R: number, r: number): Surface => (u, v, o) => {
   const a = u * TAU;
   // Starts and ends at the inner edge.
   const b = v * TAU + Math.PI;
@@ -118,7 +121,7 @@ const torus = (R: number, r: number): Surface => (u, v, o) => {
 };
 
 /** Body of revolution from [radius, height] points, bottom to top. */
-const turned = (points: [number, number][]): Surface => {
+export const turned = (points: [number, number][]): Surface => {
   const curve = new THREE.SplineCurve(points.map(([r, y]) => new THREE.Vector2(r, y)));
   const p = new THREE.Vector2();
   return (u, v, o) => {
@@ -456,7 +459,7 @@ function yarnBall(color: string): { geometry: THREE.BufferGeometry; core: THREE.
   return { geometry, core: new THREE.SphereGeometry(0.93, 32, 24) };
 }
 
-export function buildPiece(kind: PieceKey, colors: Colors, low = false): Piece {
+export function buildPiece(kind: PieceKey, colors: Colors, low = false, made?: Recipe): Piece {
   const group = new THREE.Group();
   const disposables: { dispose: () => void }[] = [];
   const tip = new THREE.Vector3();
@@ -465,7 +468,7 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false): Piece {
   const touch = newTouch();
   feelTouch(yarnMaterial, touch);
 
-  if (kind === "ovillo") {
+  if (kind === "ovillo" && !made) {
     const ball = yarnBall(colors.main);
     const map = plies().clone();
     map.repeat.set(60, 1);
@@ -473,16 +476,16 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false): Piece {
     const coreMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(colors.main).multiplyScalar(0.4), roughness: 1 });
     group.add(new THREE.Mesh(ball.geometry, mat), new THREE.Mesh(ball.core, coreMat));
     disposables.push(ball.geometry, ball.core, mat, coreMat, map);
-    return { group, tip, touch, stitches: 0, setProgress: (t) => group.scale.setScalar(Math.max(0.001, t)), dispose: () => disposables.forEach((d) => d.dispose()) };
+    return { group, tip, touch, floor: -1.2, stitches: 0, setProgress: (t) => group.scale.setScalar(Math.max(0.001, t)), dispose: () => disposables.forEach((d) => d.dispose()) };
   }
 
-  const { parts, beads = [], lift = 0, scale = 1 } = recipe(kind, colors);
+  const { parts, beads = [], cords = [], lift = 0, scale = 1, shift = [0, 0], floor = -1.2 } = made ?? recipe(kind, colors);
   // The globe has twice the stitches of the rest, and smaller.
   const stitch = stitchGeometry(low || kind === "globo");
   const fillMaterial = new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true });
   disposables.push(stitch, fillMaterial);
   const inner = new THREE.Group();
-  inner.position.y = lift;
+  inner.position.set(shift[0], lift, shift[1]);
   inner.scale.setScalar(scale);
   group.add(inner);
 
@@ -558,6 +561,15 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false): Piece {
     return { mesh, scale: bead.scale };
   });
 
+  const cordMeshes = cords.map((cord) => {
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cord.points), cord.points.length * 4, cord.radius, 7);
+    const mat = new THREE.MeshStandardMaterial({ color: cord.color, roughness: 0.95 });
+    const mesh = new THREE.Mesh(g, mat);
+    inner.add(mesh);
+    disposables.push(g, mat);
+    return mesh;
+  });
+
   const FILL_ROW = 40 * 6;
   function setProgress(t: number) {
     const done = Math.round(THREE.MathUtils.clamp(t, 0, 1) * total);
@@ -572,13 +584,16 @@ export function buildPiece(kind: PieceKey, colors: Colors, low = false): Piece {
         p.mesh.getMatrixAt(n - 1, m);
         tip.setFromMatrixPosition(m).applyMatrix4(p.mesh.matrix).multiplyScalar(scale);
         tip.y += lift;
+        tip.x += shift[0];
+        tip.z += shift[1];
       }
     }
     // Eyes and details are sewn on at the very end.
     const sewn = t >= 1 ? 1 : 0;
     beadMeshes.forEach(({ mesh }) => (mesh.visible = sewn === 1));
+    cordMeshes.forEach((mesh) => (mesh.visible = sewn === 1));
   }
   setProgress(1);
 
-  return { group, setProgress, tip, touch, stitches: total, dispose: () => disposables.forEach((d) => d.dispose()) };
+  return { group, setProgress, tip, touch, floor, stitches: total, dispose: () => disposables.forEach((d) => d.dispose()) };
 }

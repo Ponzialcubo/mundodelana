@@ -50,8 +50,12 @@ Web: https://mundolana.es · Panel: https://mundolana.es/admin (detrás de una �
 
 ## El mundo de lana y «Elígelo a tu gusto» real (31 dic 2026)
 - La bola de la portada es la Tierra: `world()` en `crochet.ts`, mapa en `src/lib/wool/world-map.ts` (mares, climas), con nubes, árboles, montañas, ballenas y un corazón en Galicia. Colores en `WORLD` (`colors.ts`). Si se cambia algo del globo hay que rehacer su foto (`public/lana/p/globo-*`) y `public/og.jpg`.
-- «Elígelo a tu gusto» (`WoolStudio`) usa **todas las piezas publicadas con foto**; no hay que mantener nada aparte. Va a `/encargo?producto=&colores=`. «Otra cosa» pasa el texto y la foto al formulario por `src/lib/order-draft.ts` y enseña piezas parecidas comparando palabras (sin IA). Colores orientativos en `ORDER_COLORS`.
-- Imagen orientativa con IA: estudiada, NO activada. El agente no genera imágenes; haría falta una API de pago (Gemini, unos 0,03-0,07 $ por imagen, sin capa gratis) con límite por visitante. Pendiente de que Sergio decida.
+- «Elígelo a tu gusto» (`WoolStudio`) usa **todas las piezas publicadas con foto**; no hay que mantener nada aparte. Va a `/encargo?producto=&colores=`. «Otra cosa» pasa el texto y la foto al formulario por `src/lib/order-draft.ts` y enseña piezas parecidas comparando palabras. Colores orientativos en `ORDER_COLORS`.
+- **Diseños con IA en «Otra cosa»** (31-dic-2026): el agente del servidor no genera imágenes, así que **escribe la pieza como partes tejidas en JSON** (`src/lib/design-prompt.ts`, sonnet) y nuestro motor de ganchillo la dibuja y la teje (`src/lib/wool/design.ts` valida y limita; `design-recipe.ts` la convierte). Sin coste por imagen; tarda 10-75 s.
+  - Cola de uno en uno en `src/lib/designs.ts`, con los límites en `LIMITS`: 1 sin cuenta por navegador (3 al día por IP), 10 al día por cuenta, 80 al día en total. Los fallidos no cuentan.
+  - Tabla `Design`; el primero, sin cuenta, va con la cookie `md_visitor` y pasa a la cuenta al entrar (`/acceso?volver=`). `/cuenta/disenos` los lista. La foto del cliente no se guarda; la captura del diseño sí. Cambiar una lana es instantáneo y no gasta IA.
+  - Va al encargo con `/encargo?diseno=ID` (`Order.designId`) y se ve en 3D en el pedido del panel.
+  - Para afinar las instrucciones: `scripts/probar-disenos.mjs`.
 
 ## Arreglos
 - 2026-11-09: Configuración (`/admin/ajustes`) daba error 500: las pestañas se importaban desde el formulario cliente. Movidas a `src/lib/settings-tabs.ts`.

@@ -37,6 +37,7 @@ model Customer {
 
   orders   Order[]
   messages ContactMessage[]
+  designs  Design[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -223,11 +224,55 @@ model Order {
   customer   Customer? @relation(fields: [customerId], references: [id])
   customerId String?
 
+  design   Design? @relation(fields: [designId], references: [id], onDelete: SetNull)
+  designId String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([state])
   @@index([type])
+}
+
+enum DesignState {
+  GENERANDO
+  LISTO
+  FALLO
+}
+
+/// A piece designed by the server's agent for a visitor in «Otra cosa».
+model Design {
+  id String @id @default(cuid())
+
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerId String?
+  // The first one needs no account: it belongs to a browser until its owner signs in.
+  visitor    String?
+  // Hash, never the address itself. Only for the daily limits.
+  ipHash     String?
+
+  prompt   String
+  // The design this one is a change of.
+  parentId String?
+
+  state DesignState @default(GENERANDO)
+  error String?
+  title String?
+  // Parts of the piece (src/lib/wool/design.ts).
+  data  Json?
+  // Picture of the finished piece, drawn by the visitor's browser.
+  image String?
+  saved Boolean @default(false)
+
+  orders Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId, createdAt])
+  @@index([visitor])
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
 }
 
 model OrderImage {

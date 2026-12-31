@@ -2,10 +2,14 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { buildPiece, type Colors, type Piece } from "@/lib/wool/crochet";
 import type { PieceKey } from "@/lib/wool/colors";
+import type { Design } from "@/lib/wool/design";
+import { designRecipe } from "@/lib/wool/design-recipe";
 
 export type SceneOptions = {
   piece: PieceKey;
   colors: Colors;
+  /** A piece written by the agent, instead of one of ours. */
+  design?: Design;
   /** No movement at all (reduced motion). */
   still: boolean;
   /** Full turns (globe) instead of a gentle sway (characters). */
@@ -23,6 +27,10 @@ export type SceneOptions = {
 
 export type WoolScene = {
   setColors: (c: Colors) => void;
+  /** Another version of the piece, already finished. */
+  setDesign: (d: Design) => void;
+  /** A picture of it as it is now, looking at the front. */
+  picture: () => string;
   /** Drives how much is worked from outside (scroll). */
   setProgress: (t: number) => void;
   /** Works it again from the first stitch. */
@@ -117,6 +125,19 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
   key.position.set(-2.2, 3.2, 3.6);
   const rim = new THREE.DirectionalLight("#e6ccff", 1.2);
   rim.position.set(3, 1.2, -2.4);
+  if (options.design) {
+    // The parts throw a soft shadow on each other: it reads as one stuffed piece.
+    scene.environmentIntensity = 0.42;
+    key.intensity = 2.1;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    key.castShadow = true;
+    key.shadow.mapSize.setScalar(1024);
+    key.shadow.radius = 5;
+    key.shadow.bias = -0.0006;
+    key.shadow.normalBias = 0.03;
+    Object.assign(key.shadow.camera, { left: -1.7, right: 1.7, top: 1.7, bottom: -1.7, near: 1, far: 9 });
+  }
   scene.add(key, rim, new THREE.HemisphereLight("#ffffff", "#e9c3dc", 0.7));
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
@@ -126,13 +147,19 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
   const pivot = new THREE.Group();
   scene.add(pivot);
   let colors = options.colors;
-  let piece: Piece = buildPiece(options.piece, colors, small);
+  const build = (d = options.design) => {
+    const p = buildPiece(options.piece, colors, small, d && designRecipe(d));
+    if (d) p.group.traverse((o) => { o.castShadow = o.receiveShadow = true; });
+    return p;
+  };
+  let piece: Piece = build();
   pivot.add(piece.group);
 
   // Donut and globe lean a little so they are seen from their best side.
-  const baseX = options.piece === "donut" ? 0.95 : options.piece === "globo" ? 0.36 : 0.04;
+  const baseX = options.design ? 0.1 : options.piece === "donut" ? 0.95 : options.piece === "globo" ? 0.36 : 0.04;
   // The globe starts facing home: Spain, with Africa below and America coming round.
-  const baseY = options.piece === "globo" ? 0.1 : options.piece === "osito" || options.piece === "conejo" ? -0.28 : 0;
+  const homeY = () => (options.design ? (options.design.view * Math.PI) / 180 : options.piece === "globo" ? 0.1 : options.piece === "osito" || options.piece === "conejo" ? -0.28 : 0);
+  let baseY = homeY();
 
   // Soft contact shadow.
   const sc = document.createElement("canvas");
@@ -148,7 +175,7 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
   const shadowGeometry = new THREE.PlaneGeometry(2.7, 0.62);
   const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false });
   const shadow = new THREE.Mesh(shadowGeometry, shadowMaterial);
-  shadow.position.set(0, -1.2, -0.3);
+  shadow.position.set(0, piece.floor, -0.3);
   scene.add(shadow);
 
   const hook = buildHook();
@@ -400,7 +427,7 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
       if (c.main === colors.main && c.accent === colors.accent) return;
       colors = c;
       const old = piece;
-      piece = buildPiece(options.piece, colors, small);
+      piece = build();
       piece.setProgress(progress);
       piece.touch.uWaveAt.value.set(0, -1, 0.6);
       piece.touch.uWaveAmp.value = options.still ? 0 : 1.1;
@@ -410,6 +437,33 @@ export function createWoolScene(canvas: HTMLCanvasElement, options: SceneOptions
       strand.mat.color.set(c.main);
       makeBalls();
       schedule();
+    },
+    setDesign(d) {
+      options.design = d;
+      const old = piece;
+      piece = build();
+      baseY = homeY();
+      shadow.position.y = piece.floor;
+      progress = target = 1;
+      piece.setProgress(1);
+      piece.touch.uWaveAt.value.set(0, -1, 0.6);
+      piece.touch.uWaveAmp.value = options.still ? 0 : 1.1;
+      pivot.remove(old.group);
+      pivot.add(piece.group);
+      old.dispose();
+      schedule();
+    },
+    picture() {
+      piece.setProgress(1);
+      hook.group.visible = strand.mesh.visible = false;
+      piece.touch.uForce.value = piece.touch.uLoose.value = piece.touch.uWaveAmp.value = 0;
+      pivot.rotation.set(baseX, baseY, 0);
+      pivot.position.y = 0;
+      renderer.render(scene, camera);
+      const url = canvas.toDataURL("image/webp", 0.9);
+      piece.setProgress(progress);
+      schedule();
+      return url;
     },
     setProgress(t) { target = t; if (calm || !visible || options.still) schedule(); },
     knit() { if (options.still) return; progress = 0; knitFrom = performance.now(); schedule(); },

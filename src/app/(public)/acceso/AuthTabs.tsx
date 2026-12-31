@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { googleSignIn } from "./actions";
 
-export function AuthTabs() {
+export function AuthTabs({ back }: { back: string }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"login" | "registro">("login");
+  const [tab, setTab] = useState<"login" | "registro">(back.includes("diseno") ? "registro" : "login");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -27,7 +27,7 @@ export function AuthTabs() {
       setError(data.error ?? "No se ha podido iniciar sesión");
       return;
     }
-    router.push("/cuenta");
+    router.push(back);
     router.refresh();
   }
 
@@ -52,7 +52,7 @@ export function AuthTabs() {
       setError(data.error ?? "No se ha podido crear la cuenta");
       return;
     }
-    router.push("/cuenta");
+    router.push(back);
     router.refresh();
   }
 
@@ -61,12 +61,12 @@ export function AuthTabs() {
       <div className="flex flex-col gap-2 text-center">
         <h1 className="font-serif text-[28px] font-normal">Tu cuenta de Mundolana</h1>
         <p className="text-[14px] font-light text-ink/75">
-          Sirve para seguir tus encargos y guardar favoritos. No hace falta para pedir: también puedes escribirme
+          Sirve para seguir tus encargos y guardar tus diseños. No hace falta para pedir: también puedes escribirme
           sin más.
         </p>
       </div>
 
-      <form action={googleSignIn}>
+      <form action={googleSignIn.bind(null, back)}>
         <button
           type="submit"
           className="flex w-full items-center justify-center gap-2.5 rounded-full border border-ink/16 bg-white px-6 py-3 text-sm font-medium text-ink"
