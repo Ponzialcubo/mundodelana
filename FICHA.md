@@ -11,6 +11,7 @@ Web: https://mundolana.es · Panel: https://mundolana.es/admin (detrás de una �
 - Salud: `GET /api/health` (comprueba la base de datos). El contenedor tiene healthcheck con ella.
 - Fotos y vídeos subidos: volumen `uploads_data` en `/app/uploads`.
 - Código también en GitHub (`Ponzialcubo/mundodelana`, rama `main`). `deploy.sh` hace `git pull`: si se usa, antes revisar que no pise cambios hechos en el servidor.
+- Administradoras: tabla `Admin`. Entran con contraseña o con Google si el correo (verificado) está en la tabla (`src/lib/admin-google.ts`); al entrar con Google en la tienda, «Mi cuenta» enseña el botón «Panel».
 - Caddy: `/opt/caddy/sites/mundolana.es.caddy`. La puerta del panel (`/admin*`, `/api/admin*`) se gestiona con `/opt/ops-mcp/puerta.sh mundolana.es url|on|off`.
 
 ## Partes visibles (dónde vive cada cosa)

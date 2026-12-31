@@ -1,7 +1,8 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { prisma } from "@/lib/prisma";
-import { createCustomerSession } from "@/lib/session";
+import { adminOfGoogle } from "@/lib/admin-google";
+import { createAdminSession, createCustomerSession } from "@/lib/session";
 
 // Auth.js is used only to run Google's OAuth handshake safely (state/PKCE,
 // token exchange). It never issues its own session: the "signIn" callback
@@ -20,7 +21,7 @@ export const { handlers, signIn } = NextAuth({
   // X-Forwarded-Host it receives instead of the internal container host.
   trustHost: true,
   callbacks: {
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
       if (account?.provider !== "google" || !user.email || !account.providerAccountId) return false;
 
       const existing = await prisma.customer.findFirst({
@@ -41,6 +42,9 @@ export const { handlers, signIn } = NextAuth({
           });
 
       await createCustomerSession(customer.id);
+      // Administrators listed in the panel can also come in with their Google account.
+      const admin = await adminOfGoogle(user.email, profile?.email_verified);
+      if (admin) await createAdminSession(admin.id);
       return true;
     },
   },

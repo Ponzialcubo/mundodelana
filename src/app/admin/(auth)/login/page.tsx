@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { googleSignIn } from "@/app/(public)/acceso/actions";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -76,6 +77,10 @@ export default function AdminLoginPage() {
           >
             {loading ? "Entrando…" : "Entrar"}
           </button>
+        </form>
+
+        <form action={googleSignIn.bind(null, "/admin")}>
+          <button type="submit" className="w-full rounded-full border border-admin-ink/16 bg-white px-6 py-3.5 text-[14.5px] font-medium text-admin-ink">Entrar con Google</button>
         </form>
 
         <span className="text-center text-xs text-admin-faint">Sesión protegida</span>

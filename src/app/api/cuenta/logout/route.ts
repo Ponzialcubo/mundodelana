@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { clearCustomerSession } from "@/lib/session";
+import { clearAdminSession, clearCustomerSession } from "@/lib/session";
 
 export async function POST() {
-  await clearCustomerSession();
+  // Same person, same device: leaving the account leaves the panel too.
+  await Promise.all([clearCustomerSession(), clearAdminSession()]);
   return NextResponse.json({ ok: true });
 }

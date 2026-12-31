@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { getCustomerSession } from "@/lib/session";
+import { getAdminSession, getCustomerSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { AccountNav } from "@/components/account/AccountNav";
 import { LogoutButton } from "@/components/public/LogoutButton";
@@ -16,9 +16,10 @@ export default async function AccountLayout({ children }: { children: React.Reac
   const customerId = await getCustomerSession();
   if (!customerId) redirect("/acceso");
 
-  const [customer, unread] = await Promise.all([
+  const [customer, unread, adminId] = await Promise.all([
     prisma.customer.findUnique({ where: { id: customerId }, select: { name: true, email: true } }),
     prisma.contactMessage.count({ where: { customerId, repliedAt: { not: null }, replySeenAt: null } }),
+    getAdminSession(),
   ]);
   if (!customer) redirect("/acceso");
 
@@ -33,9 +34,12 @@ export default async function AccountLayout({ children }: { children: React.Reac
               <span className="mt-0.5 text-[11px] uppercase tracking-[.14em] text-ink/70">Mi cuenta</span>
             </span>
           </Link>
+          <div className="flex items-center gap-2">
+          {adminId && <a href="/admin" className="rounded-full bg-pink px-4 py-2.5 text-[13.5px] font-medium">Panel</a>}
           <Link href="/catalogo" className="flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-[13.5px] font-medium text-surface">
             Ver tienda <span aria-hidden="true">→</span>
           </Link>
+          </div>
         </div>
       </header>
 
